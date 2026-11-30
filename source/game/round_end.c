@@ -396,7 +396,7 @@ static inline void round_end_print_current_reward(void)
     }
 
     // Increment the reward text until the reward variable is depleted
-    else if (g_game_vars.timer > s_current_reward_start_time + TM_REWARD_DISPLAY_INTERVAL)
+    else if (g_game_vars.timer > s_current_reward_start_time + FRAMES(TM_REWARD_DISPLAY_INTERVAL))
     {
         if (!s_should_increment_curr_reward())
             return;
@@ -424,7 +424,7 @@ static inline void round_end_print_current_reward(void)
         {
             s_current_reward++;
             s_reward_y_offset++;
-            s_current_reward_start_time = g_game_vars.timer + TM_REWARD_INCREMENT_INTERVAL;
+            s_current_reward_start_time = g_game_vars.timer + FRAMES(TM_REWARD_INCREMENT_INTERVAL);
         }
     }
 }
