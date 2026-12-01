@@ -500,7 +500,7 @@ $(function(){initNavTree('round__end_8c_source.html','',''); });
 <div class="line"><a id="l00396" name="l00396"></a><span class="lineno">  396</span>    }</div>
 <div class="line"><a id="l00397" name="l00397"></a><span class="lineno">  397</span> </div>
 <div class="line"><a id="l00398" name="l00398"></a><span class="lineno">  398</span>    <span class="comment">// Increment the reward text until the reward variable is depleted</span></div>
-<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (g_game_vars.timer &gt; s_current_reward_start_time + TM_REWARD_DISPLAY_INTERVAL)</div>
+<div class="line"><a id="l00399" name="l00399"></a><span class="lineno">  399</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (g_game_vars.timer &gt; s_current_reward_start_time + FRAMES(TM_REWARD_DISPLAY_INTERVAL))</div>
 <div class="line"><a id="l00400" name="l00400"></a><span class="lineno">  400</span>    {</div>
 <div class="line"><a id="l00401" name="l00401"></a><span class="lineno">  401</span>        <span class="keywordflow">if</span> (!s_should_increment_curr_reward())</div>
 <div class="line"><a id="l00402" name="l00402"></a><span class="lineno">  402</span>            <span class="keywordflow">return</span>;</div>
@@ -528,7 +528,7 @@ $(function(){initNavTree('round__end_8c_source.html','',''); });
 <div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>        {</div>
 <div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>            s_current_reward++;</div>
 <div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>            s_reward_y_offset++;</div>
-<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>            s_current_reward_start_time = g_game_vars.timer + TM_REWARD_INCREMENT_INTERVAL;</div>
+<div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>            s_current_reward_start_time = g_game_vars.timer + FRAMES(TM_REWARD_INCREMENT_INTERVAL);</div>
 <div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>        }</div>
 <div class="line"><a id="l00429" name="l00429"></a><span class="lineno">  429</span>    }</div>
 <div class="line"><a id="l00430" name="l00430"></a><span class="lineno">  430</span>}</div>
