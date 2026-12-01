@@ -1292,7 +1292,7 @@ $(function(){initNavTree('round_8c_source.html','',''); });
 <div class="line"><a id="l01190" name="l01190"></a><span class="lineno"> 1190</span>            discarded_card_object = card_object_new(<a class="code hl_function" href="round_8c.html#a81b9604048e903b67beb87bf60db1f8e">discard_pop</a>());</div>
 <div class="line"><a id="l01191" name="l01191"></a><span class="lineno"> 1191</span> </div>
 <div class="line"><a id="l01192" name="l01192"></a><span class="lineno"> 1192</span>            <span class="comment">// Set the sprite for the discarded card object. Reuse Id 0 to save a sprite</span></div>
-<div class="line"><a id="l01193" name="l01193"></a><span class="lineno"> 1193</span>            card_object_set_sprite(discarded_card_object, 0);</div>
+<div class="line"><a id="l01193" name="l01193"></a><span class="lineno"> 1193</span>            card_object_set_sprite_face_down(discarded_card_object, g_game_vars.deck, 0);</div>
 <div class="line"><a id="l01194" name="l01194"></a><span class="lineno"> 1194</span>            <a class="code hl_function" href="sprite_8h.html#a673f791a81943a40619c246e8eed8f0f">sprite_object_reset_transform</a>((<a class="code hl_struct" href="structSpriteObject.html">SpriteObject</a>*)discarded_card_object);</div>
 <div class="line"><a id="l01195" name="l01195"></a><span class="lineno"> 1195</span> </div>
 <div class="line"><a id="l01196" name="l01196"></a><span class="lineno"> 1196</span>            discarded_card_object-&gt;tx = int2fx(204);</div>
