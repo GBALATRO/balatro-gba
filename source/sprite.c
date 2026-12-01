@@ -88,6 +88,7 @@ static s16 s_sprite_starting_layers[MAX_SPRITE_TYPE] = {0};
 Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, int tid, u32 pb, int layer)
 {
     Sprite* sprite = POOL_GET(Sprite);
+    GBAL_RETURN_IF_NULL(sprite, NULL);
     s16 sprite_index = sprite_type_get_starting_layer(sprite_type) + layer;
 
     sprite->type = sprite_type;
@@ -103,6 +104,7 @@ Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, int tid, u32 pb,
     }
     else
     {
+        MGBA_FUNC_ERROR("No free sprite in sprite_index %d", sprite_index);
         POOL_FREE(Sprite, sprite);
         return NULL;
     }
@@ -123,6 +125,7 @@ Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, int tid, u32 pb,
 
         if (aff_index == MAX_AFFINES)
         {
+            MGBA_FUNC_ERROR("No more free affine sprites to allocate");
             POOL_FREE(Sprite, sprite);
             return NULL;
         }
@@ -145,7 +148,9 @@ Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, int tid, u32 pb,
 
 void sprite_destroy(Sprite** sprite)
 {
+    GBAL_RETURN_IF_NULL(sprite, RET_NONE);
     if (*sprite == NULL)
+        // Not logging an error because this is not an error
         return;
 
     obj_hide((*sprite)->obj);

@@ -179,7 +179,7 @@ Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, int tid, u32 pb,
 /**
  * @brief Destroy Sprite
  *
- * @param sprite pointer to a pointer of Sprite to destroy. No action if **NULL**.
+ * @param sprite pointer to a pointer of Sprite to destroy. No action if *sprite == NULL.
  */
 void sprite_destroy(Sprite** sprite);
 
