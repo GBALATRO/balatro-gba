@@ -2,14 +2,11 @@
 
 #include "graphic_utils.h"
 #include "item.h"
+#include "pool.h"
 #include "util.h"
 
 #include <maxmod.h>
 #include <stdlib.h>
-
-// Audio
-#include "pool.h"
-#include "soundbank.h"
 
 // Card Sprites and Palettes
 #include "deck_big_gfx.h"
@@ -127,9 +124,16 @@ void card_object_destroy(CardObject** card_object)
 
 void card_object_set_sprite(CardObject* card_object, s16 layer)
 {
-    int tile_index = sprite_get_tid(CARD_SPRITE, layer);
+    int tile_index = sprite_type_alloc_avail_tid(CARD_SPRITE);
+    if (tile_index == UNDEFINED)
+    {
+        MGBA_FUNC_ERROR("Cannot allocate new Card Sprite");
+        return;
+    }
+
 
     Sprite* sprite = sprite_new(
+        CARD_SPRITE,
         ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
         ATTR1_SIZE_32,
         tile_index,
@@ -150,15 +154,23 @@ void card_object_set_sprite(CardObject* card_object, s16 layer)
 
 void card_object_set_sprite_face_down(CardObject* card_object, enum DeckType deck, s16 layer)
 {
-    int tile_index = sprite_get_tid(DECK_SPRITE, layer);
+    int tile_index = sprite_type_alloc_avail_tid(CARD_SPRITE);
+    if (tile_index == UNDEFINED)
+    {
+        MGBA_FUNC_ERROR("Cannot allocate new face down Card Sprite");
+        return;
+    }
+
 
     Sprite* sprite = sprite_new(
+        CARD_SPRITE,
         ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
         ATTR1_SIZE_32,
         tile_index,
         DECK_PB,
-        sprite_get_starting_layer(DECK_SPRITE) + layer
+        layer
     );
+    
     GBAL_RETURN_IF_NULL(sprite, RET_NONE);
 
     memcpy32(

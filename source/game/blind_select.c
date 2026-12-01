@@ -17,8 +17,6 @@
 #include "timer.h"
 #include "util.h"
 
-#include <maxmod.h>
-
 // Palette indices for colors that change at runtime start at 32
 // while indices 0 to 31 are for static colors.
 // The indexing is determined by background_blind_select_gfx.png
@@ -244,32 +242,6 @@ static inline void blind_select_erase_all_blind_reqs_and_rewards(void)
     }
 }
 
-void increment_blind(enum BlindState increment_reason)
-{
-    switch (g_game_vars.current_blind)
-    {
-        // defeated small blind: go to big and raise the big blind's skip tag sprite by one tile
-        case BLIND_TYPE_SMALL:
-            g_game_vars.current_blind = BLIND_TYPE_BIG;
-            g_game_vars.blinds_states[SMALL_BLIND] = increment_reason;
-            g_game_vars.blinds_states[BIG_BLIND] = BLIND_STATE_CURRENT;
-            break;
-        // defeated big blind: go to next boss
-        case BLIND_TYPE_BIG:
-            g_game_vars.current_blind = g_game_vars.next_boss_blind;
-            g_game_vars.blinds_states[BIG_BLIND] = increment_reason;
-            g_game_vars.blinds_states[BOSS_BLIND] = BLIND_STATE_CURRENT;
-            break;
-        // defeated a boss: reset everything
-        default:
-            g_game_vars.current_blind = BLIND_TYPE_SMALL;
-            g_game_vars.blinds_states[SMALL_BLIND] = BLIND_STATE_CURRENT;
-            g_game_vars.blinds_states[BIG_BLIND] = BLIND_STATE_UPCOMING;
-            g_game_vars.blinds_states[BOSS_BLIND] = BLIND_STATE_UPCOMING;
-            break;
-    }
-}
-
 static void blind_select_handle_input(void)
 {
     selection_grid_process_input(&blind_select_selection_grid);
@@ -415,8 +387,9 @@ static inline void blind_select_move_boss_blind_panel(enum ScreenVertDir dir)
 
 static inline void blind_select_reroll_boss_anim_do_reroll(void)
 {
+    // TODO: address rerolling the same boss + handle last unbeaten boss edge case
     reroll_boss_blind();
-    apply_blind_tiles(g_game_vars.next_boss_blind, BOSS_BLIND_TOKEN_LAYER);
+    apply_blind_tiles(g_game_vars.next_boss_blind, sprite_get_tid(blind_select_tokens[BOSS_BLIND]));
     pal_bg_mem[BOSS_BLIND_PANEL_OUTLINE_PAL_IDX] =
         blind_get_color(g_game_vars.next_boss_blind, BLIND_BACKGROUND_MAIN_COLOR_INDEX);
     pal_bg_mem[BOSS_BLIND_PANEL_SHADOW_PAL_IDX] =

@@ -113,12 +113,16 @@ void list_push_back(List* list, void* data)
 
 void list_append_other_list(List* list, List* added_list)
 {
+    if (list_is_empty(added_list))
+        return;
+
     if (list_is_empty(list))
     {
         list->head = added_list->head;
     }
     else
     {
+        added_list->head->prev = list->tail;
         list->tail->next = added_list->head;
     }
 
@@ -292,6 +296,31 @@ ListItr rev_list_itr_create(List* list)
         .next_node = !list_is_empty(list) ? list->tail : NULL,
         .current_node = NULL,
         .direction = LIST_ITR_REVERSE,
+    };
+
+    return itr;
+}
+
+ListItr list_itr_get_reversed(const ListItr* list_itr)
+{
+    enum ListItrDirection new_direction =
+        (list_itr->direction == LIST_ITR_FORWARD) ? LIST_ITR_REVERSE : LIST_ITR_FORWARD;
+
+    ListNode* old_node = list_itr->current_node;
+    ListNode* next_itr_node = NULL;
+    if (old_node)
+    {
+        if (new_direction == LIST_ITR_FORWARD)
+            next_itr_node = old_node->next;
+        else
+            next_itr_node = old_node->prev;
+    }
+
+    ListItr itr = {
+        .list = list_itr->list,
+        .next_node = next_itr_node,
+        .current_node = list_itr->current_node,
+        .direction = new_direction,
     };
 
     return itr;

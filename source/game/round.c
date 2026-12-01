@@ -129,8 +129,6 @@ static bool round_hand_row_on_selection_changed(
 static int round_hand_row_get_size(void);
 
 static int hand_sel_idx_to_card_idx(int selection_index);
-static void start_undiscarded_card_animation(CardObject** undiscarded_card_object);
-static void finish_undiscarded_card_animation(CardObject** undiscarded_card_object);
 
 // clang-format off
 static SelectionGridRow game_round_selection_rows[] = {
@@ -589,7 +587,6 @@ static bool round_hand_row_on_selection_changed(
         {
             swap_cards_in_hand(prev_card_idx, next_card_idx);
             s_moving_card = true;
-            reorder_card_sprites_layers();
 
             /* Not calling sprite_object_set_focus() because focus is handled by
              * cards_in_hand_update_loop() based on the selection grid value...
@@ -723,40 +720,6 @@ static inline void round_process_hand_select_input(void)
     selection_grid_process_input(&game_round_selection_grid);
 }
 
-/**
- * @brief Evaluates if we have won or lost when we can no longer play so that we land on the correct
- *         Game Over screen
- */
-static inline void round_handle_round_over(void)
-{
-    enum GameState next_state = GAME_STATE_ROUND_END;
-
-    if (g_game_vars.score >= blind_get_requirement(g_game_vars.current_blind, g_game_vars.ante))
-    {
-        if (g_game_vars.current_blind > BLIND_TYPE_BIG)
-        {
-            if (g_game_vars.ante < MAX_ANTE)
-            {
-                g_game_vars.ante++;
-                display_ante();
-
-                // mark current boss blind as beaten and allow for reroll
-                set_blind_beaten(g_game_vars.next_boss_blind);
-            }
-            else
-            {
-                next_state = GAME_STATE_WIN;
-            }
-        }
-    }
-    else if (g_game_vars.hands == 0)
-    {
-        next_state = GAME_STATE_LOSE;
-    }
-
-    game_change_state(next_state);
-}
-
 static inline void card_in_hand_loop_handle_discard_and_shuffling(
     int card_idx,
     FIXED* hand_x,
@@ -796,7 +759,7 @@ static inline void card_in_hand_loop_handle_discard_and_shuffling(
 
                 // Remove discarded card from hand and shift the ones after it
                 card_object_destroy(&hand[card_idx]);
-                reorder_card_sprites_layers();
+                shift_null_card_to_end(card_idx);
                 set_hand_top(get_hand_top() - 1);
 
                 s_cards_discarded++;
@@ -804,7 +767,7 @@ static inline void card_in_hand_loop_handle_discard_and_shuffling(
                 g_game_vars.timer = TM_ZERO;
 
                 // Protect against an edge case where `card_idx == hand_top` before discarding. In
-                // that case, calling `reorder_card_sprites_layers` cannot shift the discarded card,
+                // that case, calling `shift_all_null_cards_to_end` cannot shift the discarded card,
                 // and we end up with an element at `card_idx` that is still NULL.
                 if (hand[card_idx] != NULL)
                 {
@@ -1145,14 +1108,7 @@ static inline void card_draw(void)
         get_hand_top() >= MAX_HAND_SIZE - 1)
         return;
 
-    Card* card = deck_pop();
-    CardObject* card_object = card_object_new(card);
-    if (card_object == NULL)
-    {
-        MGBA_FUNC_ERROR("Failed to create drawn card CardObject");
-        deck_push(card); // Get back in there
-        return;
-    }
+    CardObject* card_object = card_object_new(deck_pop());
 
     const FIXED deck_x = int2fx(CARD_DRAW_POS.x);
     const FIXED deck_y = int2fx(CARD_DRAW_POS.y);
@@ -1162,6 +1118,8 @@ static inline void card_draw(void)
 
     set_hand_top(get_hand_top() + 1);
     get_hand_array()[get_hand_top()] = card_object;
+
+    card_object_set_sprite(card_object, get_hand_top());
 
     // Sort the hand after drawing a card
     sort_cards();
@@ -1191,12 +1149,36 @@ static inline void round_process_card_draw(void)
     }
 }
 
+static inline enum GameState check_game_over_state(void)
+{
+    if (g_game_vars.score >= blind_get_requirement(g_game_vars.current_blind, g_game_vars.ante))
+    {
+        if (g_game_vars.current_blind > BLIND_TYPE_BIG && g_game_vars.ante >= MAX_ANTE)
+            return GAME_STATE_WIN;
+    }
+    else if (g_game_vars.hands == 0)
+        return GAME_STATE_LOSE;
+
+    return GAME_STATE_UNDEFINED;
+}
+
 static inline void round_undiscard_loop(void)
 {
     // Discarded cards loop (mainly for shuffling)
     if (hand_nb_held_cards() == 0 && get_hand_state() == HAND_SHUFFLING && s_discard_top >= -1 &&
         g_game_vars.timer > FRAMES(10))
     {
+        // Bybass card shuffling if the game is over (be it win or lose)
+        enum GameState game_over_state = check_game_over_state();
+        if (game_over_state != GAME_STATE_UNDEFINED)
+        {
+            Card* discarded_card = NULL;
+            while ((discarded_card = discard_pop()))
+                deck_push(discarded_card);
+            game_change_state(game_over_state);
+            return;
+        }
+
         // Change the background to the round end background. This is how it works in Balatro, so
         // I'm doing it this way too.
         change_background(BG_ROUND_END, false);
@@ -1213,10 +1195,17 @@ static inline void round_undiscard_loop(void)
         }
 
         // If there are no more discarded cards, stop shuffling
+        // After HAND_SHUFFLING the round is over
         if (s_discard_top == -1 && undiscarded_card_object == NULL)
         {
-            // After HAND_SHUFFLING the round is over
-            round_handle_round_over();
+            if (g_game_vars.current_blind > BLIND_TYPE_BIG)
+            {
+                set_blind_beaten(g_game_vars.next_boss_blind, true);
+                g_game_vars.ante++;
+                display_ante();
+            }
+
+            game_change_state(GAME_STATE_ROUND_END);
         }
     }
 }
@@ -1382,7 +1371,7 @@ static inline void cards_in_hand_update_loop(void)
                         played_push(hand[i]);
                         sprite_destroy(&hand[i]->sprite);
                         hand[i] = NULL;
-                        reorder_card_sprites_layers();
+                        shift_all_null_cards_to_end();
 
                         play_sfx(
                             SFX_CARD_DRAW,
@@ -1624,7 +1613,7 @@ static bool joker_object_score(
             joker_effect->money
         );
         joker_scoring_increment_text_cursor(&cursorPosX);
-        // TODO: Money sound effect
+        // TODO: play_sfx(COIN3_ACCUM)...
     }
     // custom message for Jokers (including retriggers where Jokers will say "Again!")
     // joker_effect->message will have been set if the Joker had anything custom to say
@@ -2170,21 +2159,23 @@ void round_on_init(void)
         CUR_BLIND_TOKEN_POS.x,
         CUR_BLIND_TOKEN_POS.y,
         PLAYING_BLIND_TOKEN_LAYER
-    );
-    if (g_game_vars.playing_blind_token == NULL)
-    {
-        MGBA_FUNC_ERROR("Failed to create round playing blind token");
-    }
-
-    // Hide the blind token sprite for now and display it after the sliding animation
-    sprite_hide(g_game_vars.round_end_blind_token);
-
+    ); // Create the blind token sprite at the top left corner
+    // TODO: Hide blind token and display it after sliding blind rect animation
+    // if (g_game_vars.playing_blind_token != NULL)
+    //{
+    //    sprite_hide(g_game_vars.playing_blind_token); // Hide the blind token sprite for now
+    //}
     sprite_destroy(&g_game_vars.round_end_blind_token);
-    g_game_vars.round_end_blind_token =
-        blind_token_new(g_game_vars.current_blind, 81, 86, ROUND_END_BLIND_TOKEN_LAYER);
-    if (g_game_vars.round_end_blind_token == NULL)
+    g_game_vars.round_end_blind_token = blind_token_new(
+        g_game_vars.current_blind,
+        81,
+        86,
+        ROUND_END_BLIND_TOKEN_LAYER
+    ); // Create the blind token sprite for round end
+
+    if (g_game_vars.round_end_blind_token != NULL)
     {
-        MGBA_FUNC_ERROR("Failed to create round end blind token");
+        sprite_hide(g_game_vars.round_end_blind_token); // Hide the blind token sprite for now
     }
 
     Rect blind_req_text_rect = BLIND_REQ_TEXT_RECT;
@@ -2221,8 +2212,8 @@ void round_on_init(void)
     skip_tag_process_start(SKIP_TAG_EVENT_ON_ROUND_START);
 
     /* Note that since cards_in_hand_update_loop() handles card highlight there's no need
-     * to call a selection changed callback to highlight the initial card like is done in the shop,
-     * this wouldn't work otherwise or for the buttons.
+     * to call a selection changed callback to highlight the initial card, this wouldn't work
+     * otherwise or for the buttons.
      */
     game_round_selection_grid.selection = GAME_PLAYING_INIT_SEL;
 }
@@ -2246,7 +2237,7 @@ void round_on_update(void)
 
     round_process_card_draw();
 
-    round_undiscard_loop();
+    round_discarded_cards_loop();
 
     s_discarded_card = false;
 

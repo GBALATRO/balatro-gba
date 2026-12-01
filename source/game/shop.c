@@ -8,10 +8,8 @@
 
 #include "audio_utils.h"
 #include "background_shop_gfx.h"
-#include "bitset.h"
 #include "button.h"
 #include "game.h"
-#include "game/blind_select.h"
 #include "game/joker_row.h"
 #include "game_variables.h"
 #include "joker.h"
@@ -398,6 +396,7 @@ static inline void shop_buy_item(int shop_item_idx)
     Item* item = (Item*)list_get_at_idx(&s_shop_items_container.contents_list, shop_item_idx);
 
     g_game_vars.money -= item_get_buy_price(item);
+    play_sfx(SFX_COIN1_MONEY_CHNG, MM_BASE_PITCH_RATE, SFX_DEFAULT_VOLUME);
     display_money();
     sprite_object_erase_text_under((SpriteObject*)item);
     sprite_object_set_focus((SpriteObject*)item, false);
@@ -538,6 +537,7 @@ static bool shop_reroll_row_on_selection_changed(
 static inline void shop_reroll(void)
 {
     g_game_vars.money -= s_reroll_cost;
+    play_sfx(SFX_COIN1_MONEY_CHNG, MM_BASE_PITCH_RATE, SFX_DEFAULT_VOLUME);
     display_money(); // Update the money display
 
     List* shop_items_list = &s_shop_items_container.contents_list;
@@ -599,7 +599,6 @@ static void next_round_on_pressed(void)
 
 static void reroll_on_pressed(void)
 {
-    // TODO: Add money sound effect
     shop_reroll();
 }
 
@@ -959,8 +958,6 @@ void shop_on_exit(void)
     }
 
     list_clear(shop_items_list);
-
-    increment_blind(BLIND_STATE_DEFEATED); // TODO: Move to game_round_end()?
 
     state_machine_remove(&shop_sm);
 }

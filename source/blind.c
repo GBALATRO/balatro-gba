@@ -9,12 +9,12 @@
 #include "game.h"
 #include "game/common_ui.h"
 #include "graphic_utils.h"
-#include "hand.h"
 #include "list.h"
+#include "mgba_logger.h"
 #include "random.h"
-#include "stdbool.h"
 #include "util.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <tonc.h>
 
@@ -172,7 +172,7 @@ enum BlindType roll_blind_type(bool showdown)
     return random_blind->type;
 }
 
-void set_blind_beaten(enum BlindType type)
+void set_blind_beaten(enum BlindType type, bool is_beaten)
 {
     bool showdown = (type >= BLIND_TYPE_SHOWDOWN);
     List* p_unbeaten_blinds = showdown ? &s_unbeaten_showdown_blinds : &s_unbeaten_boss_blinds;
@@ -191,9 +191,21 @@ void set_blind_beaten(enum BlindType type)
         beaten_idx++;
     }
 
-    if (beaten_idx < list_get_len(p_unbeaten_blinds))
+    // If Blind needs to be marked as beaten, we have to find it in the list first to remove it
+    if (is_beaten)
     {
-        list_remove_at_idx(p_unbeaten_blinds, beaten_idx);
+        if (beaten_idx < list_get_len(p_unbeaten_blinds))
+        {
+            list_remove_at_idx(p_unbeaten_blinds, beaten_idx);
+        }
+    }
+    // Else, Blind needs to not be present in the list so we can add it
+    else
+    {
+        if (beaten_idx >= list_get_len(p_unbeaten_blinds))
+        {
+            list_push_back(p_unbeaten_blinds, &s_blind_type_map[type]);
+        }
     }
 }
 
@@ -246,9 +258,8 @@ void apply_blind_colors(enum BlindType type)
     );
 }
 
-void apply_blind_tiles(enum BlindType type, enum BlindTokenLayers layer)
+void apply_blind_tiles(enum BlindType type, int tile_index)
 {
-    int tile_index = sprite_get_tid(BLIND_TOKEN_SPRITE, layer);
     u32 spritesheet_idx = get_blind_spritesheet_idx(type);
     u32 sprite_idx = (type < BLIND_TYPE_MARK) ? type % BLIND_TOKENS_PER_SPRITESHEET : 0;
     memcpy32(
@@ -262,14 +273,22 @@ void apply_blind_tiles(enum BlindType type, enum BlindTokenLayers layer)
 
 Sprite* blind_token_new(enum BlindType type, int x, int y, enum BlindTokenLayers layer)
 {
-    apply_blind_tiles(type, layer);
+    int tile_index = sprite_type_alloc_avail_tid(BLIND_TOKEN_SPRITE);
+    if (tile_index == UNDEFINED)
+    {
+        MGBA_FUNC_ERROR("Cannot allocate new Blind Token Sprite");
+        return NULL;
+    }
+
+    apply_blind_tiles(type, tile_index);
 
     Sprite* sprite = sprite_new(
+        BLIND_TOKEN_SPRITE,
         ATTR0_SQUARE | ATTR0_4BPP,
         ATTR1_SIZE_32x32,
-        sprite_get_tid(BLIND_TOKEN_SPRITE, layer),
+        tile_index,
         get_blind_pb(type),
-        sprite_get_starting_layer(BLIND_TOKEN_SPRITE) + layer
+        layer
     );
 
     GBAL_RETURN_IF_NULL(sprite, NULL);
@@ -277,4 +296,30 @@ Sprite* blind_token_new(enum BlindType type, int x, int y, enum BlindTokenLayers
     sprite_position(sprite, x, y);
 
     return sprite;
+}
+
+void increment_blind(enum BlindState increment_reason)
+{
+    switch (g_game_vars.current_blind)
+    {
+        // defeated small blind: go to big and raise the big blind's skip tag sprite by one tile
+        case BLIND_TYPE_SMALL:
+            g_game_vars.current_blind = BLIND_TYPE_BIG;
+            g_game_vars.blinds_states[SMALL_BLIND] = increment_reason;
+            g_game_vars.blinds_states[BIG_BLIND] = BLIND_STATE_CURRENT;
+            break;
+        // defeated big blind: go to next boss
+        case BLIND_TYPE_BIG:
+            g_game_vars.current_blind = g_game_vars.next_boss_blind;
+            g_game_vars.blinds_states[BIG_BLIND] = increment_reason;
+            g_game_vars.blinds_states[BOSS_BLIND] = BLIND_STATE_CURRENT;
+            break;
+        // defeated a boss: reset everything
+        default:
+            g_game_vars.current_blind = BLIND_TYPE_SMALL;
+            g_game_vars.blinds_states[SMALL_BLIND] = BLIND_STATE_CURRENT;
+            g_game_vars.blinds_states[BIG_BLIND] = BLIND_STATE_UPCOMING;
+            g_game_vars.blinds_states[BOSS_BLIND] = BLIND_STATE_UPCOMING;
+            break;
+    }
 }

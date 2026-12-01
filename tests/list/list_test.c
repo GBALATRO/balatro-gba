@@ -59,6 +59,7 @@ void push_back_one_entry(void)
     assert(list_get_at_idx(&my_cool_list, 0) == &test_data);
     assert(list_get_at_idx(&my_cool_list, 1) == NULL);
     assert(!list_is_empty(&my_cool_list));
+
     // clear the list
     list_clear(&my_cool_list);
 
@@ -286,6 +287,244 @@ void push_back_three_remove_push_front_three_entries(void)
     assert(list_is_empty(&my_cool_list));
 }
 
+// Test creating iterators from another one and reversing its direction
+// - list_init
+// - list_push_back
+// - list_itr_next
+// - list_itr_get_reversed
+// - list_itr_remove_current_node
+// - list_clear
+// - list_is_empty
+void test_list_itr_get_reversed(void)
+{
+    // All tests will happen on the List [4, 2, 0, 9]
+    List list = list_init();
+    int test_data1 = 4;
+    int test_data2 = 2;
+    int test_data3 = 0;
+    int test_data4 = 9;
+    list_push_back(&list, &test_data1);
+    list_push_back(&list, &test_data2);
+    list_push_back(&list, &test_data3);
+    list_push_back(&list, &test_data4);
+
+    // Test 1
+
+    // Position normal iterator at the beginning of the List
+    ListItr itr = list_itr_create(&list);
+    assert(list_itr_next(&itr) == &test_data1);
+    
+    // Reverse iterator should then point to nothing since it would be facing backwards and there
+    // is nothing before a List's head
+    ListItr reverse_itr = list_itr_get_reversed(&itr);
+    assert(list_itr_next(&reverse_itr) == NULL);
+
+    // Test 2
+
+    // Position normal iterator at the end of the List
+    assert(list_itr_next(&itr) == &test_data2);
+    assert(list_itr_next(&itr) == &test_data3);
+    assert(list_itr_next(&itr) == &test_data4);
+    assert(list_itr_next(&itr) == NULL);
+
+    // Reverse iterator should now be located at the tail
+    reverse_itr = list_itr_get_reversed(&itr);
+    assert(reverse_itr.current_node == list.tail);
+
+    // Check that reverse iterator iterates over the whole list in reverse order as expected,
+    // Excluding the last element since we're positioned on it
+    assert(list_itr_next(&reverse_itr) == &test_data3);
+    assert(list_itr_next(&reverse_itr) == &test_data2);
+    assert(list_itr_next(&reverse_itr) == &test_data1);
+    assert(list_itr_next(&reverse_itr) == NULL);
+
+    // Test 3
+
+    // Reverse the iterator again so it points towards the end of the List
+    reverse_itr = list_itr_get_reversed(&reverse_itr);
+    assert(reverse_itr.current_node == list.head);
+
+    // remove element 3, reverse again
+    assert(list_itr_next(&reverse_itr) == &test_data2);
+    assert(list_itr_next(&reverse_itr) == &test_data3);
+    list_itr_remove_current_node(&reverse_itr);
+    reverse_itr = list_itr_get_reversed(&reverse_itr);
+
+    // Because of how list_itr_remove_current_node works, the reversed iterator should be
+    // positioned at index 2 and point to index 1 after the deletion
+    assert(list_itr_next(&reverse_itr) == &test_data1);
+    assert(list_itr_next(&reverse_itr) == NULL);
+
+    // List should now look like [4, 2, 9]
+    itr = list_itr_create(&list);
+    assert(list_itr_next(&itr) == &test_data1);
+    assert(list_itr_next(&itr) == &test_data2);
+    assert(list_itr_next(&itr) == &test_data4);
+    assert(list_itr_next(&itr) == NULL);
+
+    // Test 4
+
+    // Make the reversed iterator change direction again to go in the normal order
+    // and try to iterate normally after deleting the List's head
+    reverse_itr = list_itr_get_reversed(&reverse_itr);
+    assert(reverse_itr.current_node == list.head);
+    list_itr_remove_current_node(&reverse_itr);
+    assert(list_itr_next(&reverse_itr) == &test_data2);
+    assert(list_itr_next(&reverse_itr) == &test_data4);
+    assert(list_itr_next(&reverse_itr) == NULL);
+
+    // List should now look like [2, 9]
+    itr = list_itr_create(&list);
+    assert(list_itr_next(&itr) == &test_data2);
+    assert(list_itr_next(&itr) == &test_data4);
+    assert(list_itr_next(&itr) == NULL);
+
+    // Clear List
+    list_clear(&list);
+    assert(list_is_empty(&list));
+}
+
+// Test appending a list at the end of another
+// - list_init
+// - list_push_back
+// - list_get_len
+// - list_get_at_idx
+// - list_append_other_list
+// - list_clear
+// - list_is_empty
+void test_list_append_other(void)
+{
+    // Prepare first list to append to
+    List list1 = list_init();
+    int test_data1 = 137;
+    int test_data2 = 1312;
+    list_push_back(&list1, &test_data1);
+    list_push_back(&list1, &test_data2);
+    assert(list_get_len(&list1) == 2);
+    assert(list_get_at_idx(&list1, 0) == &test_data1);
+    assert(list_get_at_idx(&list1, 1) == &test_data2);
+
+    // Prepare other list
+    List list2 = list_init();
+    int other_data1 = 42;
+    int other_data2 = 308;
+    list_push_back(&list2, &other_data1);
+    list_push_back(&list2, &other_data2);
+    assert(list_get_len(&list2) == 2);
+    assert(list_get_at_idx(&list2, 0) == &other_data1);
+    assert(list_get_at_idx(&list2, 1) == &other_data2);
+
+    // Append
+    list_append_other_list(&list1, &list2);
+    assert(list_get_len(&list1) == 4);
+
+    ListItr itr = list_itr_create(&list1);
+    assert(list_itr_next(&itr) == &test_data1);
+    assert(list_itr_next(&itr) == &test_data2);
+    assert(list_itr_next(&itr) == &other_data1);
+    assert(list_itr_next(&itr) == &other_data2);
+    assert(list_itr_next(&itr) == NULL);
+
+    itr = rev_list_itr_create(&list1);
+    assert(list_itr_next(&itr) == &other_data2);
+    assert(list_itr_next(&itr) == &other_data1);
+    assert(list_itr_next(&itr) == &test_data2);
+    assert(list_itr_next(&itr) == &test_data1);
+    assert(list_itr_next(&itr) == NULL);
+
+    // clear the lists (need only list1, as the nodes of list2 are included and point to the same
+    // memory in the pool)
+    list_clear(&list1);
+
+    // verify no data
+    assert(list1.head == NULL);
+    assert(list1.tail == NULL);
+    assert(list_is_empty(&list1));
+}
+
+// Test appending a list at the end of an empty one
+// - list_init
+// - list_push_back
+// - list_get_len
+// - list_get_at_idx
+// - list_append_other_list
+// - list_clear
+// - list_is_empty
+void test_list_append_other_first_is_empty(void)
+{
+    // Prepare lists
+    List list1 = list_init();
+    List list2 = list_init();
+    assert(list_get_len(&list1) == 0);
+    assert(list_get_len(&list2) == 0);
+
+    // Fill list2
+    int test_data1 = 42;
+    int test_data2 = 308;
+    list_push_back(&list2, &test_data1);
+    list_push_back(&list2, &test_data2);
+    assert(list_get_len(&list2) == 2);
+    assert(list_get_at_idx(&list2, 0) == &test_data1);
+    assert(list_get_at_idx(&list2, 1) == &test_data2);
+
+    // Append empty <- filled (something happens!)
+    // list1 and list2 now point entirely to the same memory in the pool
+    list_append_other_list(&list1, &list2);
+    assert(list_get_len(&list1) == list_get_len(&list2));
+    assert(list_get_at_idx(&list1, 0) == list_get_at_idx(&list2, 0));
+    assert(list_get_at_idx(&list1, 1) == list_get_at_idx(&list2, 1));
+
+    // clear the lists
+    list_clear(&list1);
+
+    // verify no data
+    assert(list1.head == NULL);
+    assert(list1.tail == NULL);
+    assert(list_is_empty(&list1));
+}
+
+// Test appending an empty list at the end of a non-empty one
+// - list_init
+// - list_push_back
+// - list_get_len
+// - list_get_at_idx
+// - list_append_other_list
+// - list_clear
+// - list_is_empty
+void test_list_append_other_second_is_empty(void)
+{
+    // Prepare lists
+    List list1 = list_init();
+    List list2 = list_init();
+    assert(list_get_len(&list1) == 0);
+    assert(list_get_len(&list2) == 0);
+
+    // Append empty <- empty (nothing happens)
+    list_append_other_list(&list1, &list2);
+    assert(list_get_len(&list1) == 0);
+
+    // Fill list1
+    int test_data1 = 137;
+    int test_data2 = 1312;
+    list_push_back(&list1, &test_data1);
+    list_push_back(&list1, &test_data2);
+    assert(list_get_len(&list1) == 2);
+    assert(list_get_at_idx(&list1, 0) == &test_data1);
+    assert(list_get_at_idx(&list1, 1) == &test_data2);
+
+    // Append filled <- empty (nothing happens)
+    list_append_other_list(&list1, &list2);
+    assert(list_get_len(&list1) == 2);
+
+    // clear the lists
+    list_clear(&list1);
+
+    // verify no data
+    assert(list1.head == NULL);
+    assert(list1.tail == NULL);
+    assert(list_is_empty(&list1));
+}
+
 // Test inserting at head, middle, and tail of list
 // - list_init
 // - list_push_back
@@ -423,8 +662,6 @@ void test_list_insertion(void)
         }
         index++;
     }
-
-    printf("\n");
 
     ListItr rev_itr = rev_list_itr_create(&my_cool_list);
     index = initial_list_size + 2;
@@ -743,6 +980,18 @@ int main(void)
 
     printf("Testing List Complete Exercise.\n");
     push_back_three_remove_push_front_three_entries();
+
+    printf("Testing List Iterator Reversing.\n");
+    test_list_itr_get_reversed();
+
+    printf("Testing List Append Non-Empty into Non-Empty.\n");
+    test_list_append_other();
+
+    printf("Testing List Append Non-Empty into Empty.\n");
+    test_list_append_other_first_is_empty();
+
+    printf("Testing List Append Empty into Non-Empty.\n");
+    test_list_append_other_second_is_empty();
 
     printf("Testing List Insertion.\n");
     test_list_insertion();
