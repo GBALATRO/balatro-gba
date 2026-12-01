@@ -6,6 +6,7 @@
 #include "hand.h"
 #include "joker.h"
 #include "list.h"
+#include "mgba_logger.h"
 #include "skip_tag.h"
 #include "util.h"
 

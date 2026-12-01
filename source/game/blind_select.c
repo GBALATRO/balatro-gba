@@ -9,6 +9,7 @@
 #include "game_variables.h"
 #include "graphic_utils.h"
 #include "layout.h"
+#include "mgba_logger.h"
 #include "selection_grid.h"
 #include "skip_tag.h"
 #include "soundbank.h"

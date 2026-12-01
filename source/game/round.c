@@ -16,6 +16,7 @@
 #include "joker.h"
 #include "layout.h"
 #include "list.h"
+#include "mgba_logger.h"
 #include "selection_grid.h"
 #include "skip_tag.h"
 #include "soundbank.h"
@@ -103,6 +104,13 @@ static const BG_POINT CARD_DISCARD_PNT           = {240,     70};
 static const BG_POINT HAND_START_POS             = {120,     90};
 static const BG_POINT HAND_PLAY_POS              = {120,     70};
 // clang-format on
+
+/*******************************************************************************
+ * Static forward declarations
+ ******************************************************************************/
+
+static void start_undiscarded_card_animation(CardObject** undiscarded_card_object);
+static void finish_undiscarded_card_animation(CardObject** undiscarded_card_object);
 
 /*******************************************************************************
  * ROUND SELECTIONGRID
@@ -2237,7 +2245,7 @@ void round_on_update(void)
 
     round_process_card_draw();
 
-    round_discarded_cards_loop();
+    round_undiscard_loop();
 
     s_discarded_card = false;
 

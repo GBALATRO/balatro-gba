@@ -131,14 +131,13 @@ void card_object_set_sprite(CardObject* card_object, s16 layer)
         return;
     }
 
-
     Sprite* sprite = sprite_new(
         CARD_SPRITE,
         ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
         ATTR1_SIZE_32,
         tile_index,
         CARD_PB,
-        sprite_get_starting_layer(CARD_SPRITE) + layer
+        sprite_type_get_starting_layer(CARD_SPRITE) + layer
     );
     GBAL_RETURN_IF_NULL(sprite, RET_NONE);
 
@@ -161,7 +160,6 @@ void card_object_set_sprite_face_down(CardObject* card_object, enum DeckType dec
         return;
     }
 
-
     Sprite* sprite = sprite_new(
         CARD_SPRITE,
         ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
@@ -170,7 +168,7 @@ void card_object_set_sprite_face_down(CardObject* card_object, enum DeckType dec
         DECK_PB,
         layer
     );
-    
+
     GBAL_RETURN_IF_NULL(sprite, RET_NONE);
 
     memcpy32(
