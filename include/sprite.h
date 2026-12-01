@@ -199,6 +199,16 @@ int sprite_get_tid(Sprite* sprite);
  */
 int sprite_type_alloc_avail_tid(enum SpriteType sprite_type);
 
+/** 
+ * @brief Free a previously allocated tile index for a specified sprite type.
+ * 
+ * @param sprite_type   The type the TID was previously allocated for.
+ *                      If the tid was allocated for a different sprite type, errors will occur.
+ * @param tid   The allocated tid. Can be a tid that was not allocated or already freed,
+ *              it will result in a no-op.
+ */
+void sprite_type_free_tid(enum SpriteType sprite_type, int tid);
+
 /**
  * @brief Get the starting layer of a certain type of sprite
  *

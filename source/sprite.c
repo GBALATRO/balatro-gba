@@ -162,7 +162,7 @@ void sprite_destroy(Sprite** sprite)
 
     s_used_sprites[(*sprite)->idx] = NULL;
 
-    bitset_set_idx(s_sprite_used_tid_slots_bitsets[(*sprite)->type], (*sprite)->tid_slot, false);
+    sprite_type_free_tid((*sprite)->type, (*sprite)->tid_slot);
 
     POOL_FREE(Sprite, *sprite);
 
@@ -187,6 +187,12 @@ int sprite_type_alloc_avail_tid(enum SpriteType sprite_type)
     }
 
     return s_sprite_starting_tids[sprite_type] + tid_slot * s_sprite_sizes[sprite_type];
+}
+
+void sprite_type_free_tid(enum SpriteType sprite_type, int tid)
+{
+    GBAL_RETURN_IF_ASSERT_FAILS(tid != UNDEFINED, RET_NONE);
+    bitset_set_idx(s_sprite_used_tid_slots_bitsets[sprite_type], tid, false);
 }
 
 s16 sprite_type_get_starting_layer(enum SpriteType sprite_type)
