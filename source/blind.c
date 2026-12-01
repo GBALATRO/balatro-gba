@@ -291,7 +291,12 @@ Sprite* blind_token_new(enum BlindType type, int x, int y, enum BlindTokenLayers
         layer
     );
 
-    GBAL_RETURN_IF_NULL(sprite, NULL);
+    if (sprite == NULL)
+    {
+        MGBA_FUNC_ERROR("Unexpected sprite == NULL");
+        sprite_type_free_tid(BLIND_TOKEN_SPRITE, tile_index);
+        return NULL;
+    }
 
     sprite_position(sprite, x, y);
 

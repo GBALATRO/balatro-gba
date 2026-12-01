@@ -120,7 +120,12 @@ void skip_tag_set_sprite(SkipTag* tag, s16 layer)
         sprite_type_get_starting_layer(SKIP_TAG_SPRITE) + layer
     );
 
-    GBAL_RETURN_IF_NULL(sprite, RET_NONE);
+    if (sprite == NULL)
+    {
+        MGBA_FUNC_ERROR("Unexpected sprite == NULL");
+        sprite_type_free_tid(SKIP_TAG_SPRITE, tile_index);
+        return;
+    }
 
     memcpy32(
         &tile_mem[TILE_MEM_OBJ_CHARBLOCK0_IDX][tile_index],

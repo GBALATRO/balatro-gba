@@ -139,7 +139,12 @@ void card_object_set_sprite(CardObject* card_object, s16 layer)
         CARD_PB,
         sprite_type_get_starting_layer(CARD_SPRITE) + layer
     );
-    GBAL_RETURN_IF_NULL(sprite, RET_NONE);
+    if (sprite == NULL)
+    {
+        MGBA_FUNC_ERROR("Unexpected sprite == NULL");
+        sprite_type_free_tid(CARD_SPRITE, tile_index);
+        return;
+    }
 
     const unsigned int* card_tiles = s_more_readable ? deck_big_gfxTiles : deck_gfxTiles;
     memcpy32(
@@ -169,7 +174,12 @@ void card_object_set_sprite_face_down(CardObject* card_object, enum DeckType dec
         layer
     );
 
-    GBAL_RETURN_IF_NULL(sprite, RET_NONE);
+    if (sprite == NULL)
+    {
+        MGBA_FUNC_ERROR("Unexpected sprite == NULL");
+        sprite_type_free_tid(CARD_SPRITE, tile_index);
+        return;
+    }
 
     memcpy32(
         &tile_mem[TILE_MEM_OBJ_CHARBLOCK0_IDX][tile_index],

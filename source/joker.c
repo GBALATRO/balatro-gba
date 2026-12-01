@@ -216,7 +216,7 @@ JokerObject* joker_object_new(Joker* joker)
 
     sprite_object_init((SpriteObject*)joker_object);
 
-    int layer = 0;
+    int layer = UNDEFINED;
     for (int i = MAX_ACTIVE_JOKERS - 1; i >= 0; i--)
     {
         if (!s_used_layers[i])
@@ -227,6 +227,14 @@ JokerObject* joker_object_new(Joker* joker)
         }
     }
 
+    if (layer == UNDEFINED)
+    {
+        MGBA_FUNC_ERROR("No free Joker Sprite layer");
+        sprite_object_destroy((SpriteObject*)joker_object);
+        POOL_FREE(JokerObject, joker_object);
+        return NULL;
+    }
+
     joker_object->joker = joker;
     joker_object->type = ITEM_TYPE_JOKER;
     joker_object->is_owned = false;
@@ -235,33 +243,44 @@ JokerObject* joker_object_new(Joker* joker)
     if (tile_index == UNDEFINED)
     {
         MGBA_FUNC_ERROR("Cannot allocate new Joker Sprite");
+        s_used_layers[layer] = false;
+        sprite_object_destroy((SpriteObject*)joker_object);
+        POOL_FREE(JokerObject, joker_object);
         return NULL;
     }
 
     int joker_spritesheet_idx = s_joker_get_spritesheet_idx(joker->id);
     int joker_idx = s_joker_get_sprite_idx_in_sheet(joker->id, joker_spritesheet_idx);
     int joker_pb = s_allocate_pb_if_needed(joker->id);
-    s_joker_pb_add_sprite_user(joker_pb);
+    Sprite* sprite = sprite_new(
+        JOKER_SPRITE,
+        ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
+        ATTR1_SIZE_32,
+        tile_index,
+        joker_pb,
+        layer
+    );
+    if (sprite == NULL)
+    {
+        MGBA_FUNC_ERROR("Unexpected sprite == NULL");
+        // TODO: Remove sprite user?
+        if (s_joker_pb_get_num_sprite_users(joker_pb) == 0)
+            s_joker_spritesheet_pb_map[joker_spritesheet_idx] = UNDEFINED;
+        sprite_type_free_tid(JOKER_SPRITE, tile_index);
+        s_used_layers[layer] = false;
+        sprite_object_destroy((SpriteObject*)joker_object);
+        POOL_FREE(JokerObject, joker_object);
+        return NULL;
+    }
 
+    s_joker_pb_add_sprite_user(joker_pb);
     memcpy32(
         &tile_mem[TILE_MEM_OBJ_CHARBLOCK0_IDX][tile_index],
         &joker_gfxTiles[joker_spritesheet_idx][joker_idx * TILE_SIZE * JOKER_SPRITE_TILES],
         TILE_SIZE * JOKER_SPRITE_TILES
     );
 
-    sprite_object_set_sprite(
-        (SpriteObject*)joker_object,
-        // TODO after #598: NULL-check
-        sprite_new(
-            JOKER_SPRITE,
-            ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
-            ATTR1_SIZE_32,
-            tile_index,
-            joker_pb,
-            layer
-        )
-    );
-
+    sprite_object_set_sprite((SpriteObject*)joker_object, sprite);
     return joker_object;
 }
 

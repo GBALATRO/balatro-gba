@@ -195,7 +195,7 @@ int sprite_get_tid(Sprite* sprite);
  * @brief Allocate an available tile index for a certain SpriteType and mark it as used
  *
  * @param sprite_type
- * @return index in tiles memory where to put the sprite tiles
+ * @return index in tiles memory where to put the sprite tiles, or UNDEFINED on failure
  */
 int sprite_type_alloc_avail_tid(enum SpriteType sprite_type);
 
@@ -204,8 +204,8 @@ int sprite_type_alloc_avail_tid(enum SpriteType sprite_type);
  * 
  * @param sprite_type   The type the TID was previously allocated for.
  *                      If the tid was allocated for a different sprite type, errors will occur.
- * @param tid   The allocated tid. Can be a tid that was not allocated or already freed,
- *              it will result in a no-op.
+ * @param tid   A tile index returned by sprite_type_alloc_avail_tid for this type.
+ *              Freeing a valid index that is not allocated is a no-op.
  */
 void sprite_type_free_tid(enum SpriteType sprite_type, int tid);
 

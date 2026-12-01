@@ -126,6 +126,7 @@ Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, int tid, u32 pb,
         if (aff_index == MAX_AFFINES)
         {
             MGBA_FUNC_ERROR("No more free affine sprites to allocate");
+            s_used_sprites[sprite_index] = NULL;
             POOL_FREE(Sprite, sprite);
             return NULL;
         }
@@ -162,7 +163,7 @@ void sprite_destroy(Sprite** sprite)
 
     s_used_sprites[(*sprite)->idx] = NULL;
 
-    sprite_type_free_tid((*sprite)->type, (*sprite)->tid_slot);
+    bitset_set_idx(s_sprite_used_tid_slots_bitsets[(*sprite)->type], (*sprite)->tid_slot, false);
 
     POOL_FREE(Sprite, *sprite);
 
@@ -191,8 +192,18 @@ int sprite_type_alloc_avail_tid(enum SpriteType sprite_type)
 
 void sprite_type_free_tid(enum SpriteType sprite_type, int tid)
 {
-    GBAL_RETURN_IF_ASSERT_FAILS(tid != UNDEFINED, RET_NONE);
-    bitset_set_idx(s_sprite_used_tid_slots_bitsets[sprite_type], tid, false);
+    GBAL_RETURN_IF_ASSERT_FAILS((unsigned int)sprite_type < MAX_SPRITE_TYPE, RET_NONE);
+    int offset = tid - (int)s_sprite_starting_tids[sprite_type];
+    GBAL_RETURN_IF_ASSERT_FAILS(
+        offset >= 0 && offset % s_sprite_sizes[sprite_type] == 0 &&
+            offset / s_sprite_sizes[sprite_type] < s_sprite_counts[sprite_type],
+        RET_NONE
+    );
+    bitset_set_idx(
+        s_sprite_used_tid_slots_bitsets[sprite_type],
+        offset / s_sprite_sizes[sprite_type],
+        false
+    );
 }
 
 s16 sprite_type_get_starting_layer(enum SpriteType sprite_type)
