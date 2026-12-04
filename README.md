@@ -1,8 +1,9 @@
 <div align="center">
 
-<a href="https://github.com/GBALATRO/balatro-gba/releases"><img width="96" height="128" alt="newjoker" src="https://github.com/user-attachments/assets/cc88e4b2-9ff4-4793-8dc5-ed3a01669a77"/></a>
+<!-- Click the Card to go to the Balatro Wiki -->
+<a href="https://balatrowiki.org/"><img width="96" height="128" alt="newjoker" src="https://github.com/user-attachments/assets/cc88e4b2-9ff4-4793-8dc5-ed3a01669a77"/></a>
 
-# <ins>Balatro-GBA</ins> 
+# **<ins>Balatro-GBA</ins>** 
 
 [![Build Status](https://img.shields.io/github/actions/workflow/status/GBALATRO/balatro-gba/build_ci_workflow.yml?style=flat&logo=github&branch=main&label=Builds&labelColor=gray&color=default&maxAge=7200)](https://github.com/GBALATRO/balatro-gba/actions)
 [![Open Issues](https://img.shields.io/github/issues/GBALATRO/balatro-gba?style=flat&color=red&label=Issues&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2Ij48cGF0aCBmaWxsPSJ3aGl0ZSIgZD0iTTggOS41YTEuNSAxLjUgMCAxIDAgMC0zIDEuNSAxLjUgMCAwIDAgMCAzWiI+PC9wYXRoPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNOCAwYTggOCAwIDEgMSAwIDE2QTggOCAwIDAgMSA4IDBaTTEuNSA4YTYuNSA2LjUgMCAxIDAgMTMgMCA2LjUgNi41IDAgMCAwLTEzIDBaIj48L3BhdGg+PC9zdmc+)](https://github.com/GBALATRO/balatro-gba/issues)
@@ -11,15 +12,13 @@
 
 ## <ins>Disclaimer:</ins>
 
-This project is a non-profit fan demake of Balatro for the Game Boy Advance, meant to recreate it as accurately as possible including all the visuals that make it satisfying to play. It is <ins>**not affiliated with or endorsed by Playstack or LocalThunk** and **it is not to be sold**</ins>.  This version is a **minimal tech-demo**, intended for those who already own and know the official game. Refer to the Balatro wiki below for descriptions of game mechanics and joker effects.  All rights remain with the original holders. 
+This project is a non-profit fan demake of Balatro for the Game Boy Advance, meant to **recreate** it as accurately as possible including all the visuals that make it satisfying to play. It is <ins>**not affiliated with or endorsed by Playstack or LocalThunk** and **it is not to be sold**</ins>.  This version is a **minimal tech-demo**, intended for those who already own and know the official game.  
 
-<a href="https://balatrowiki.org/">
-  <img src="https://custom-icon-badges.demolab.com/badge/Balatro%20Wiki-194c84?logo=bigjoker&logoColor=fff" alt="Balatro Wiki" width="185">
-</a>
+**<ins>All rights remain with their original holders.</ins>**
 
 ---
 
-### <ins>Please buy the official full version from these sources below:</ins>
+### <ins>Please buy the official full version from one these sources below to support Localthunk and Playstack:</ins>
 
 [![Balatro on Steam](https://custom-icon-badges.demolab.com/badge/Steam-194c84?logo=steam&logoColor=fff)](https://store.steampowered.com/app/2379780/Balatro/)
 [![Balatro on Google Play](https://custom-icon-badges.demolab.com/badge/Google%20Play-414141?logo=Google-play&logoColor=fff)](https://play.google.com/store/apps/details?id=com.playstack.balatro.android)
@@ -32,16 +31,23 @@ This project is a non-profit fan demake of Balatro for the Game Boy Advance, mea
 ---
 
 <a href="https://github.com/cellos51/balatro-gba/releases/">
-  <img src="https://custom-icon-badges.demolab.com/badge/Download_ROMs_from_the_Releases_tab-8A2BE2?logo=download&logoColor=fff" alt="Download Roms from Release tab" width="500">
+  <img src="https://custom-icon-badges.demolab.com/badge/Download_ROMs_from_the_Releases_tab-194c84?logo=download&logoColor=fff" alt="Download Roms from Release tab" width="475">
 </a>
 
-See **[CONTRIBUTING.md](https://github.com/GBALATRO/balatro-gba/blob/main/CONTRIBUTING.md)** for build instructions for Docker, Linux, MacOS, and Windows.
+## See **[CONTRIBUTING.md](https://github.com/GBALATRO/balatro-gba/blob/main/CONTRIBUTING.md)** for build instructions for Docker, Linux, MacOS, and Windows.
+
+<a href="https://github.com/GBALATRO/balatro-gba/wiki">
+  <img src="https://custom-icon-badges.demolab.com/badge/GBALATRO%20Wiki-194c84?logo=bigjoker&logoColor=fff" alt="GBALATRO Wiki" width="185">
+</a>
 
 ---
 
+<!-- Example Gameplay Video, Needs updated as features get added. -->
 https://github.com/user-attachments/assets/54a9e2e9-1a02-48d5-bb9d-5ab257a7e03b
 
 </div>
+
+<div align="center">
 
 ## <ins>Controls:</ins>
 
@@ -57,11 +63,13 @@ https://github.com/user-attachments/assets/54a9e2e9-1a02-48d5-bb9d-5ab257a7e03b
 
 (Hold B: Display Joker Description - **_Shop Only_**)
 
+</div>
+
 <div align="center">
   
 ---
   
-## <ins>If you would like to contribute, please read [CONTRIBUTING.md](https://github.com/GBALATRO/balatro-gba/blob/main/CONTRIBUTING.md) first.</ins>
+## <ins>If you would like to contribute, please read [CONTRIBUTING.md](https://github.com/GBALATRO/balatro-gba/blob/main/CONTRIBUTING.md)</ins>
 
 # **<ins>Credits:</ins>**
 
@@ -70,12 +78,21 @@ https://github.com/user-attachments/assets/54a9e2e9-1a02-48d5-bb9d-5ab257a7e03b
 ## **<ins>Game:</ins>**
 This GBA implementation - **started by @cellos51** - is based on Balatro, which is designed/created by LocalThunk and published by Playstack.
 See repository contributors list for code contribution credits to this GBA implementation.
+> The use of **Github Copilot** has been kept minimal.
+<!-- AI usage is addressed, although technically not required due to Github commit history. It is good practice to implement this now so people are aware upfront. Github Copilot was used to correct bugs -->
+
 ## **<ins>Music:</ins>**
 Music arrangement is made by @cellos51 and @MeirGavish based on original Balatro soundtrack by [LouisF](https://louisfmusic.com/) and [Transcription by MrCrimit](https://musescore.com/user/8237321/scores/14590660).
+
 ## **<ins>Imagery:</ins>**
 Sprites and backgrounds are based on original Balatro imagery created by LocalThunk.
-See [Joker Art Discussion](https://github.com/GBALATRO/balatro-gba/discussions/69) for credits of the joker sprites.
+See [Joker Art Discussion](https://github.com/GBALATRO/balatro-gba/discussions/69) for full credits of the joker sprites.
+
+> **Sprite Team Leaders: @GreenNinja2525, @MeirGavish, @MathisMartin31**
+
+> **Sprite Team: @NoWhammies10, @noctowlhoot, @Mega-Evolved-Ziquinho, @theturtlemafia, @cellos51, @GreenNinja2525, @MeirGavish, @MathisMartin31**
+
 ## **<ins>Sounds:</ins>**
 The mult and xmult sound effects: [Toy records#06-E3-02.wav by poissonmort](https://freesound.org/s/253249/) used under License: Attribution 4.0
 
-All other sound effects were created by LocalThunk and are used under Creative Commons - CC0 license. 
+**All other sound effects were created by LocalThunk and are used under Creative Commons - CC0 license.**
