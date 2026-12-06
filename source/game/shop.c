@@ -317,7 +317,11 @@ static void shop_create_top_row_items(void)
     for (int i = 0; i < MAX_SHOP_ITEMS; i++)
     {
         Item* item = shop_create_top_row_item();
-        GBAL_RETURN_IF_NULL(item, RET_NONE);
+        if (item == NULL)
+        {
+            MGBA_FUNC_ERROR("Failed to create top row item");
+            continue;
+        }
 
         list_push_back(&new_shop_items, (SpriteObject*)item);
     }
