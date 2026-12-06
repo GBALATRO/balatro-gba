@@ -124,32 +124,18 @@ void card_object_destroy(CardObject** card_object)
 
 void card_object_set_sprite(CardObject* card_object, s16 layer)
 {
-    int tid_slot = sprite_type_alloc_tid_slot(CARD_SPRITE);
-    if (tid_slot == UNDEFINED)
-    {
-        MGBA_FUNC_ERROR("Cannot allocate new Card Sprite");
-        return;
-    }
-
-    int tile_index = tid_slot_to_tid(CARD_SPRITE, tid_slot);
     Sprite* sprite = sprite_new(
         CARD_SPRITE,
         ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
         ATTR1_SIZE_32,
-        tile_index,
         CARD_PB,
         sprite_type_get_starting_layer(CARD_SPRITE) + layer
     );
-    if (sprite == NULL)
-    {
-        MGBA_FUNC_ERROR("Unexpected sprite == NULL");
-        sprite_type_free_tid_slot(CARD_SPRITE, tid_slot);
-        return;
-    }
+    GBAL_RETURN_IF_NULL(sprite, RET_NONE);
 
     const unsigned int* card_tiles = s_more_readable ? deck_big_gfxTiles : deck_gfxTiles;
     memcpy32(
-        &tile_mem[TILE_MEM_OBJ_CHARBLOCK0_IDX][tile_index],
+        &tile_mem[TILE_MEM_OBJ_CHARBLOCK0_IDX][sprite_get_tid(sprite)],
         &card_tiles[CARD_SPRITE_LUT[card_object->card->suit][card_object->card->rank] * TILE_SIZE],
         TILE_SIZE * CARD_SPRITE_TILES
     );
@@ -159,32 +145,18 @@ void card_object_set_sprite(CardObject* card_object, s16 layer)
 
 void card_object_set_sprite_face_down(CardObject* card_object, enum DeckType deck, s16 layer)
 {
-    int tid_slot = sprite_type_alloc_tid_slot(CARD_SPRITE);
-    if (tid_slot == UNDEFINED)
-    {
-        MGBA_FUNC_ERROR("Cannot allocate new face down Card Sprite");
-        return;
-    }
-
-    int tile_index = tid_slot_to_tid(CARD_SPRITE, tid_slot);
     Sprite* sprite = sprite_new(
         CARD_SPRITE,
         ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
         ATTR1_SIZE_32,
-        tile_index,
         DECK_PB,
         layer
     );
 
-    if (sprite == NULL)
-    {
-        MGBA_FUNC_ERROR("Unexpected sprite == NULL");
-        sprite_type_free_tid_slot(CARD_SPRITE, tid_slot);
-        return;
-    }
+    GBAL_RETURN_IF_NULL(sprite, RET_NONE);
 
     memcpy32(
-        &tile_mem[TILE_MEM_OBJ_CHARBLOCK0_IDX][tile_index],
+        &tile_mem[TILE_MEM_OBJ_CHARBLOCK0_IDX][sprite_get_tid(sprite)],
         &decks_face_down_gfxTiles[DECK_SPRITE_LUT[deck] * TILE_SIZE],
         TILE_SIZE * CARD_SPRITE_TILES
     );
