@@ -1116,7 +1116,15 @@ static inline void card_draw(void)
         get_hand_top() >= MAX_HAND_SIZE - 1)
         return;
 
-    CardObject* card_object = card_object_new(deck_pop());
+    Card* card = deck_pop();
+    CardObject* card_object = card_object_new(card);
+
+    if (card_object == NULL)
+    {
+        MGBA_FUNC_ERROR("Failed to create card_object for drawn card");
+        deck_push(card); // Get back in there
+        return;
+    }
 
     const FIXED deck_x = int2fx(CARD_DRAW_POS.x);
     const FIXED deck_y = int2fx(CARD_DRAW_POS.y);
@@ -2167,19 +2175,23 @@ void round_on_init(void)
         CUR_BLIND_TOKEN_POS.x,
         CUR_BLIND_TOKEN_POS.y,
         PLAYING_BLIND_TOKEN_LAYER
-    ); // Create the blind token sprite at the top left corner
-    // TODO: Hide blind token and display it after sliding blind rect animation
-    // if (g_game_vars.playing_blind_token != NULL)
-    //{
-    //    sprite_hide(g_game_vars.playing_blind_token); // Hide the blind token sprite for now
-    //}
+    );
+
+    if (g_game_vars.playing_blind_token == NULL)
+    {
+        MGBA_FUNC_ERROR("Failed to create round playing blind token");
+    }
+
+    // Hide the blind token sprite for now and display it after the sliding animation
+    sprite_hide(g_game_vars.round_end_blind_token);
+
     sprite_destroy(&g_game_vars.round_end_blind_token);
-    g_game_vars.round_end_blind_token = blind_token_new(
-        g_game_vars.current_blind,
-        81,
-        86,
-        ROUND_END_BLIND_TOKEN_LAYER
-    ); // Create the blind token sprite for round end
+    g_game_vars.round_end_blind_token =
+        blind_token_new(g_game_vars.current_blind, 81, 86, ROUND_END_BLIND_TOKEN_LAYER);
+    if (g_game_vars.round_end_blind_token == NULL)
+    {
+        MGBA_FUNC_ERROR("Failed to create round end blind token");
+    }
 
     if (g_game_vars.round_end_blind_token != NULL)
     {
