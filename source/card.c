@@ -124,13 +124,14 @@ void card_object_destroy(CardObject** card_object)
 
 void card_object_set_sprite(CardObject* card_object, s16 layer)
 {
-    int tile_index = sprite_type_alloc_avail_tid(CARD_SPRITE);
-    if (tile_index == UNDEFINED)
+    int tid_slot = sprite_type_alloc_tid_slot(CARD_SPRITE);
+    if (tid_slot == UNDEFINED)
     {
         MGBA_FUNC_ERROR("Cannot allocate new Card Sprite");
         return;
     }
 
+    int tile_index = tid_slot_to_tid(CARD_SPRITE, tid_slot);
     Sprite* sprite = sprite_new(
         CARD_SPRITE,
         ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
@@ -142,7 +143,7 @@ void card_object_set_sprite(CardObject* card_object, s16 layer)
     if (sprite == NULL)
     {
         MGBA_FUNC_ERROR("Unexpected sprite == NULL");
-        sprite_type_free_tid(CARD_SPRITE, tile_index);
+        sprite_type_free_tid_slot(CARD_SPRITE, tid_slot);
         return;
     }
 
@@ -158,13 +159,14 @@ void card_object_set_sprite(CardObject* card_object, s16 layer)
 
 void card_object_set_sprite_face_down(CardObject* card_object, enum DeckType deck, s16 layer)
 {
-    int tile_index = sprite_type_alloc_avail_tid(CARD_SPRITE);
-    if (tile_index == UNDEFINED)
+    int tid_slot = sprite_type_alloc_tid_slot(CARD_SPRITE);
+    if (tid_slot == UNDEFINED)
     {
         MGBA_FUNC_ERROR("Cannot allocate new face down Card Sprite");
         return;
     }
 
+    int tile_index = tid_slot_to_tid(CARD_SPRITE, tid_slot);
     Sprite* sprite = sprite_new(
         CARD_SPRITE,
         ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
@@ -177,7 +179,7 @@ void card_object_set_sprite_face_down(CardObject* card_object, enum DeckType dec
     if (sprite == NULL)
     {
         MGBA_FUNC_ERROR("Unexpected sprite == NULL");
-        sprite_type_free_tid(CARD_SPRITE, tile_index);
+        sprite_type_free_tid_slot(CARD_SPRITE, tid_slot);
         return;
     }
 

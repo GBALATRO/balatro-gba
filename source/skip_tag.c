@@ -104,13 +104,14 @@ void skip_tag_set_sprite(SkipTag* tag, s16 layer)
         pb_init = true;
     }
 
-    int tile_index = sprite_type_alloc_avail_tid(SKIP_TAG_SPRITE);
-    if (tile_index == UNDEFINED)
+    int tid_slot = sprite_type_alloc_tid_slot(SKIP_TAG_SPRITE);
+    if (tid_slot == UNDEFINED)
     {
         MGBA_FUNC_ERROR("Cannot allocate new Skip Tag Sprite");
         return;
     }
 
+    int tile_index = tid_slot_to_tid(SKIP_TAG_SPRITE, tid_slot);
     Sprite* sprite = sprite_new(
         SKIP_TAG_SPRITE,
         ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
@@ -123,7 +124,7 @@ void skip_tag_set_sprite(SkipTag* tag, s16 layer)
     if (sprite == NULL)
     {
         MGBA_FUNC_ERROR("Unexpected sprite == NULL");
-        sprite_type_free_tid(SKIP_TAG_SPRITE, tile_index);
+        sprite_type_free_tid_slot(SKIP_TAG_SPRITE, tid_slot);
         return;
     }
 

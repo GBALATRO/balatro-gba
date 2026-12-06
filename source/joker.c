@@ -239,8 +239,8 @@ JokerObject* joker_object_new(Joker* joker)
     joker_object->type = ITEM_TYPE_JOKER;
     joker_object->is_owned = false;
 
-    int tile_index = sprite_type_alloc_avail_tid(JOKER_SPRITE);
-    if (tile_index == UNDEFINED)
+    int tid_slot = sprite_type_alloc_tid_slot(JOKER_SPRITE);
+    if (tid_slot == UNDEFINED)
     {
         MGBA_FUNC_ERROR("Cannot allocate new Joker Sprite");
         s_used_layers[layer] = false;
@@ -249,6 +249,7 @@ JokerObject* joker_object_new(Joker* joker)
         return NULL;
     }
 
+    int tile_index = tid_slot_to_tid(JOKER_SPRITE, tid_slot);
     int joker_spritesheet_idx = s_joker_get_spritesheet_idx(joker->id);
     int joker_idx = s_joker_get_sprite_idx_in_sheet(joker->id, joker_spritesheet_idx);
     int joker_pb = s_allocate_pb_if_needed(joker->id);
@@ -266,7 +267,7 @@ JokerObject* joker_object_new(Joker* joker)
         // TODO: Remove sprite user?
         if (s_joker_pb_get_num_sprite_users(joker_pb) == 0)
             s_joker_spritesheet_pb_map[joker_spritesheet_idx] = UNDEFINED;
-        sprite_type_free_tid(JOKER_SPRITE, tile_index);
+        sprite_type_free_tid_slot(JOKER_SPRITE, tid_slot);
         s_used_layers[layer] = false;
         sprite_object_destroy((SpriteObject*)joker_object);
         POOL_FREE(JokerObject, joker_object);

@@ -147,6 +147,12 @@ Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, int tid, u32 pb,
     return sprite;
 }
 
+int tid_slot_to_tid(enum SpriteType sprite_type, int tid_slot)
+{
+    // TODO IN THIS PR: Input checks?
+    return s_sprite_starting_tids[sprite_type] + tid_slot * s_sprite_sizes[sprite_type];
+}
+
 void sprite_destroy(Sprite** sprite)
 {
     GBAL_RETURN_IF_NULL(sprite, RET_NONE);
@@ -173,10 +179,10 @@ void sprite_destroy(Sprite** sprite)
 int sprite_get_tid(Sprite* sprite)
 {
     GBAL_RETURN_IF_NULL(sprite, UNDEFINED);
-    return s_sprite_starting_tids[sprite->type] + sprite->tid_slot * s_sprite_sizes[sprite->type];
+    return tid_slot_to_tid(sprite->type, sprite->tid_slot);
 }
 
-int sprite_type_alloc_avail_tid(enum SpriteType sprite_type)
+int sprite_type_alloc_tid_slot(enum SpriteType sprite_type)
 {
     // Get first available free tid slot
     int tid_slot = bitset_set_next_free_idx(s_sprite_used_tid_slots_bitsets[sprite_type]);
@@ -184,24 +190,18 @@ int sprite_type_alloc_avail_tid(enum SpriteType sprite_type)
     if (tid_slot == UNDEFINED)
     {
         MGBA_FUNC_ERROR("Maximum sprite count for type %d exceeded", sprite_type);
-        return tid_slot;
     }
 
-    return s_sprite_starting_tids[sprite_type] + tid_slot * s_sprite_sizes[sprite_type];
+    return tid_slot;
 }
 
-void sprite_type_free_tid(enum SpriteType sprite_type, int tid)
+void sprite_type_free_tid_slot(enum SpriteType sprite_type, int tid_slot)
 {
-    GBAL_RETURN_IF_ASSERT_FAILS((unsigned int)sprite_type < MAX_SPRITE_TYPE, RET_NONE);
-    int offset = tid - (int)s_sprite_starting_tids[sprite_type];
-    GBAL_RETURN_IF_ASSERT_FAILS(
-        offset >= 0 && offset % s_sprite_sizes[sprite_type] == 0 &&
-            offset / s_sprite_sizes[sprite_type] < s_sprite_counts[sprite_type],
-        RET_NONE
-    );
+    GBAL_RETURN_IF_ASSERT_FAILS(sprite_type < MAX_SPRITE_TYPE, RET_NONE);
+    GBAL_RETURN_IF_ASSERT_FAILS(tid_slot >= 0, RET_NONE);
     bitset_set_idx(
         s_sprite_used_tid_slots_bitsets[sprite_type],
-        offset / s_sprite_sizes[sprite_type],
+        tid_slot,
         false
     );
 }

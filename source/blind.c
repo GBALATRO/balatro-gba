@@ -273,13 +273,14 @@ void apply_blind_tiles(enum BlindType type, int tile_index)
 
 Sprite* blind_token_new(enum BlindType type, int x, int y, enum BlindTokenLayers layer)
 {
-    int tile_index = sprite_type_alloc_avail_tid(BLIND_TOKEN_SPRITE);
-    if (tile_index == UNDEFINED)
+    int tid_slot = sprite_type_alloc_tid_slot(BLIND_TOKEN_SPRITE);
+    if (tid_slot == UNDEFINED)
     {
         MGBA_FUNC_ERROR("Cannot allocate new Blind Token Sprite");
         return NULL;
     }
 
+    int tile_index = tid_slot_to_tid(BLIND_TOKEN_SPRITE, tid_slot);
     apply_blind_tiles(type, tile_index);
 
     Sprite* sprite = sprite_new(
@@ -294,7 +295,7 @@ Sprite* blind_token_new(enum BlindType type, int x, int y, enum BlindTokenLayers
     if (sprite == NULL)
     {
         MGBA_FUNC_ERROR("Unexpected sprite == NULL");
-        sprite_type_free_tid(BLIND_TOKEN_SPRITE, tile_index);
+        sprite_type_free_tid_slot(BLIND_TOKEN_SPRITE, tid_slot);
         return NULL;
     }
 

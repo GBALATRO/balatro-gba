@@ -176,6 +176,9 @@ typedef struct
  */
 Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, int tid, u32 pb, int layer);
 
+// TODO IN THIS PR: Document?
+int tid_slot_to_tid(enum SpriteType sprite_type, int tid_slot);
+
 /**
  * @brief Destroy Sprite
  *
@@ -191,23 +194,24 @@ void sprite_destroy(Sprite** sprite);
  */
 int sprite_get_tid(Sprite* sprite);
 
+
 /**
- * @brief Allocate an available tile index for a certain SpriteType and mark it as used
+ * @brief Allocate an available TID slot for a certain SpriteType and mark it as used
  *
  * @param sprite_type
- * @return index in tiles memory where to put the sprite tiles, or UNDEFINED on failure
+ * @return TID slot, or UNDEFINED on failure
  */
-int sprite_type_alloc_avail_tid(enum SpriteType sprite_type);
+int sprite_type_alloc_tid_slot(enum SpriteType sprite_type);
 
 /** 
- * @brief Free a previously allocated tile index for a specified sprite type.
+ * @brief Free a previously allocated TID slot for a specified sprite type.
  * 
  * @param sprite_type   The type the TID was previously allocated for.
  *                      If the tid was allocated for a different sprite type, errors will occur.
- * @param tid   A tile index returned by sprite_type_alloc_avail_tid for this type.
- *              Freeing a valid index that is not allocated is a no-op.
+ * @param tid_slot   A TID slot returned by sprite_type_alloc_tid_slot for this type.
+ *                   Freeing a valid slot that is not allocated is a no-op.
  */
-void sprite_type_free_tid(enum SpriteType sprite_type, int tid);
+void sprite_type_free_tid_slot(enum SpriteType sprite_type, int tid_slot);
 
 /**
  * @brief Get the starting layer of a certain type of sprite
