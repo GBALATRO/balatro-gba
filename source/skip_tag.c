@@ -114,7 +114,7 @@ void skip_tag_set_sprite(SkipTag* tag, s16 layer)
 
     if (sprite == NULL)
     {
-        MGBA_FUNC_ERROR("Unexpected sprite == NULL");
+        MGBA_FUNC_ERROR("Cannot allocate new Skip Tag Sprite");
         return;
     }
 
