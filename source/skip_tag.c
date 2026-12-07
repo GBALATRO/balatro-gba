@@ -104,6 +104,8 @@ void skip_tag_set_sprite(SkipTag* tag, s16 layer)
         pb_init = true;
     }
 
+    sprite_destroy(&tag->sprite);
+
     Sprite* sprite = sprite_new(
         SKIP_TAG_SPRITE,
         ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
