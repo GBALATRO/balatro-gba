@@ -111,7 +111,7 @@ void skip_tag_set_sprite(SkipTag* tag, s16 layer)
         ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
         ATTR1_SIZE_16,
         SKIP_TAGS_PB,
-        sprite_type_get_starting_layer(SKIP_TAG_SPRITE) + layer
+        layer
     );
 
     if (sprite == NULL)
