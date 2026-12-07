@@ -2187,9 +2187,6 @@ void round_on_init(void)
         MGBA_FUNC_ERROR("Failed to create round playing blind token");
     }
 
-    // Hide the blind token sprite for now and display it after the sliding animation
-    sprite_hide(g_game_vars.round_end_blind_token);
-
     sprite_destroy(&g_game_vars.round_end_blind_token);
     g_game_vars.round_end_blind_token =
         blind_token_new(g_game_vars.current_blind, 81, 86, ROUND_END_BLIND_TOKEN_LAYER);
@@ -2200,7 +2197,8 @@ void round_on_init(void)
 
     if (g_game_vars.round_end_blind_token != NULL)
     {
-        sprite_hide(g_game_vars.round_end_blind_token); // Hide the blind token sprite for now
+        // Hide the blind token sprite for now and display it at round end
+        sprite_hide(g_game_vars.round_end_blind_token);
     }
 
     Rect blind_req_text_rect = BLIND_REQ_TEXT_RECT;
