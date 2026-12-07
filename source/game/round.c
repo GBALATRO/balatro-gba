@@ -1231,7 +1231,12 @@ static inline void start_undiscarded_card_animation(CardObject** undiscarded_car
 {
     Card* undiscarded_card = discard_pop();
     *undiscarded_card_object = card_object_new(undiscarded_card);
-    GBAL_RETURN_IF_NULL(*undiscarded_card_object, RET_NONE);
+    if (*undiscarded_card_object == NULL)
+    {
+        MGBA_FUNC_ERROR("Failed to create CardObject for undiscarded card");
+        deck_push(undiscarded_card);
+        return;
+    }
 
     // Set the sprite for the discarded card object. Reuse Id 0 to save a sprite
     card_object_set_sprite_face_down(*undiscarded_card_object, g_game_vars.deck, 0);
