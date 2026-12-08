@@ -160,6 +160,7 @@ Macros</h2></td></tr>
 <tr class="memitem:a1b9bc7d7e842f0cdfcd35ac4868ae8ad" id="r_a1b9bc7d7e842f0cdfcd35ac4868ae8ad"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b9bc7d7e842f0cdfcd35ac4868ae8ad">JOKER_EFFECT_FLAG_RETRIGGER</a>&#160;&#160;&#160;(1 &lt;&lt; 4)</td></tr>
 <tr class="memitem:a668c8167c05ee0193745544dc851bd15" id="r_a668c8167c05ee0193745544dc851bd15"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a668c8167c05ee0193745544dc851bd15">JOKER_EFFECT_FLAG_EXPIRE</a>&#160;&#160;&#160;(1 &lt;&lt; 5)</td></tr>
 <tr class="memitem:ae15391f0bda56f312d2df0c62d9ba4cc" id="r_ae15391f0bda56f312d2df0c62d9ba4cc"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae15391f0bda56f312d2df0c62d9ba4cc">JOKER_EFFECT_FLAG_MESSAGE</a>&#160;&#160;&#160;(1 &lt;&lt; 6)</td></tr>
+<tr class="memitem:a8933c5502906618d4017c6bc8244959a" id="r_a8933c5502906618d4017c6bc8244959a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8933c5502906618d4017c6bc8244959a">BASIC_JOKER_ID</a>&#160;&#160;&#160;0</td></tr>
 <tr class="memitem:a97aaff1eb587449552d96574456a55fb" id="r_a97aaff1eb587449552d96574456a55fb"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a97aaff1eb587449552d96574456a55fb">STENCIL_JOKER_ID</a>&#160;&#160;&#160;15</td></tr>
 <tr class="memitem:a0f05e77a8c5ce55e125d89107ad7c0a0" id="r_a0f05e77a8c5ce55e125d89107ad7c0a0"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f05e77a8c5ce55e125d89107ad7c0a0">SHORTCUT_JOKER_ID</a>&#160;&#160;&#160;48</td></tr>
 <tr class="memitem:a79273c58d083c37fb166e06047541f8e" id="r_a79273c58d083c37fb166e06047541f8e"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a79273c58d083c37fb166e06047541f8e">BRAINSTORM_JOKER_ID</a>&#160;&#160;&#160;41</td></tr>
@@ -230,8 +231,6 @@ Functions</h2></td></tr>
 <tr class="memdesc:a03dbc1f69bd0f3a66f0e7e4538e871ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destroy a <a class="el" href="structJokerObject.html">JokerObject</a> item, free its resources, and make it available to be rolled.  <br /></td></tr>
 <tr class="memitem:a4f5b0f33d5ace505ec627aec81604503" id="r_a4f5b0f33d5ace505ec627aec81604503"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4f5b0f33d5ace505ec627aec81604503">joker_object_print_description</a> (<a class="el" href="structItem.html">Item</a> *joker_object, Rect dest_rect)</td></tr>
 <tr class="memdesc:a4f5b0f33d5ace505ec627aec81604503"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print the description of the requested <a class="el" href="structJoker.html">Joker</a> centered within the specified Rect.  <br /></td></tr>
-<tr class="memitem:a9fe9dafc821fe79ab60d41dce624b5ef" id="r_a9fe9dafc821fe79ab60d41dce624b5ef"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9fe9dafc821fe79ab60d41dce624b5ef">joker_roll_id_with_rarity</a> (int joker_rarity)</td></tr>
-<tr class="memdesc:a9fe9dafc821fe79ab60d41dce624b5ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rolls a random <a class="el" href="structJoker.html">Joker</a> among the available ones of a certain rarity.  <br /></td></tr>
 <tr class="memitem:a86a39c089c0a193da1aae3f2abd885b4" id="r_a86a39c089c0a193da1aae3f2abd885b4"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a86a39c089c0a193da1aae3f2abd885b4">joker_roll_id</a> (enum JokerRarity joker_rarity, enum <a class="el" href="random_8h.html#a73381af6639eb302e772129df6f83d47">RngSequence</a> key)</td></tr>
 <tr class="memdesc:a86a39c089c0a193da1aae3f2abd885b4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Rolls a random <a class="el" href="structJoker.html">Joker</a> among the available ones of a certain rarity.  <br /></td></tr>
 <tr class="memitem:afeaee7bccd2b1da5a262b4c124a34f2a" id="r_afeaee7bccd2b1da5a262b4c124a34f2a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afeaee7bccd2b1da5a262b4c124a34f2a">joker_set_rollable</a> (int joker_id, bool rollable)</td></tr>
@@ -247,6 +246,22 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition in file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
 </div><a name="doc-define-members" id="doc-define-members"></a><h2 id="header-doc-define-members" class="groupheader">Macro Definition Documentation</h2>
+<a id="a8933c5502906618d4017c6bc8244959a" name="a8933c5502906618d4017c6bc8244959a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8933c5502906618d4017c6bc8244959a">&#9670;&#160;</a></span>BASIC_JOKER_ID</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define BASIC_JOKER_ID&#160;&#160;&#160;0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00073">73</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
+
+</div>
+</div>
 <a id="a75794686dce70f0ebf1aae9e890adddf" name="a75794686dce70f0ebf1aae9e890adddf"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a75794686dce70f0ebf1aae9e890adddf">&#9670;&#160;</a></span>BLUEPRINT_JOKER_ID</h2>
 
@@ -259,7 +274,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00078">78</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00079">79</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
 
 </div>
 </div>
@@ -275,7 +290,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00075">75</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00076">76</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
 
 </div>
 </div>
@@ -307,7 +322,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00077">77</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00078">78</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
 
 </div>
 </div>
@@ -483,7 +498,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00076">76</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00077">77</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
 
 </div>
 </div>
@@ -515,7 +530,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00074">74</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00075">75</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
 
 </div>
 </div>
@@ -531,7 +546,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00073">73</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00074">74</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
 
 </div>
 </div>
@@ -564,7 +579,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00121">121</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00122">122</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
 
 </div>
 </div>
@@ -580,7 +595,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00114">114</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8h_source.html#l00115">115</a> of file <a class="el" href="joker_8h_source.html">joker.h</a>.</p>
 
 </div>
 </div>
@@ -633,7 +648,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker__effects_8c_source.html#l00248">248</a> of file <a class="el" href="joker__effects_8c_source.html">joker_effects.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker__effects_8c_source.html#l00243">243</a> of file <a class="el" href="joker__effects_8c_source.html">joker_effects.c</a>.</p>
 
 </div>
 </div>
@@ -652,7 +667,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker__effects_8c_source.html#l00257">257</a> of file <a class="el" href="joker__effects_8c_source.html">joker_effects.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker__effects_8c_source.html#l00252">252</a> of file <a class="el" href="joker__effects_8c_source.html">joker_effects.c</a>.</p>
 
 </div>
 </div>
@@ -671,7 +686,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00127">127</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00132">132</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -699,7 +714,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>UNDEFINED if error occurred, the joker's sell value otherwise </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00190">190</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00196">196</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -732,7 +747,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00133">133</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00139">139</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -760,7 +775,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>UNDEFINED if error occurred, the joker's sell value otherwise </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00197">197</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00203">203</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -825,7 +840,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00333">333</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00348">348</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -844,7 +859,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00260">260</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00275">275</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -871,7 +886,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00282">282</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00297">297</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -899,7 +914,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>UNDEFINED in case of error, the buy price of the joker otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00317">317</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00332">332</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -927,7 +942,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>const string containing the name of the <a class="el" href="structJoker.html">Joker</a>, NULL if joker data is invalid </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00147">147</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00153">153</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -956,7 +971,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>struct containing values of all info on this <a class="el" href="structJoker.html">Joker</a>'s rarity</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="item_8h.html#ac87fd14bcb534194daf3c501450e714e" title="Returns the colors and name of the Item&#39;s subtype.">item_get_subtype_info</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00157">157</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00163">163</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -984,7 +999,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>UNDEFINED in case of error, the sell price of the joker otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00325">325</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00340">340</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -1003,7 +1018,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00479">479</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00500">500</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -1022,7 +1037,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00205">205</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00211">211</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -1055,7 +1070,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the number of lines the description was actually printed on </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00297">297</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00312">312</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -1083,7 +1098,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Newly created <span class="tt">Item*</span> (<a class="el" href="structJokerObject.html">JokerObject</a>) or NULL if none available. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00415">415</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00432">432</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -1106,7 +1121,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00312">312</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00327">327</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -1127,7 +1142,7 @@ Functions</h2></td></tr>
 
 <p>Reset rollable jokers to include all jokers in the registry. </p>
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00370">370</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00385">385</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -1158,35 +1173,9 @@ Functions</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>rolled <a class="el" href="structJoker.html">Joker</a> ID </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>rolled <a class="el" href="structJoker.html">Joker</a> ID, defaults to BASIC_JOKER_ID if there are no rollable jokers of <code class="param">joker_rarity</code> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00381">381</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
-
-</div>
-</div>
-<a id="a9fe9dafc821fe79ab60d41dce624b5ef" name="a9fe9dafc821fe79ab60d41dce624b5ef"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9fe9dafc821fe79ab60d41dce624b5ef">&#9670;&#160;</a></span>joker_roll_id_with_rarity()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int joker_roll_id_with_rarity </td>
-          <td>(</td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>joker_rarity</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Rolls a random <a class="el" href="structJoker.html">Joker</a> among the available ones of a certain rarity. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">joker_rarity</td><td>the rarity of the joker we want to roll</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>rolled joker ID </dd></dl>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00396">396</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>
@@ -1218,7 +1207,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00342">342</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="joker_8c_source.html#l00357">357</a> of file <a class="el" href="joker_8c_source.html">joker.c</a>.</p>
 
 </div>
 </div>

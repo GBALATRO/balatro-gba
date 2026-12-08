@@ -1,7 +1,5 @@
 var NAVTREEINDEX3 =
 {
-"structCardObject.html":[2,0,7],
-"structContainedHandTypes.html":[2,0,8],
 "structGameVariables.html":[2,0,9],
 "structGameVariables.html#a83489b2d1b26c9738f94b4956977ae4c":[2,0,9,0],
 "structHand.html":[2,0,10],

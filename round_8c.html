@@ -141,6 +141,7 @@ $(function(){initNavTree('round_8c.html','',''); });
 <code>#include &quot;<a class="el" href="joker_8h_source.html">joker.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="layout_8h_source.html">layout.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="list_8h_source.html">list.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="mgba__logger_8h_source.html">mgba_logger.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="selection__grid_8h_source.html">selection_grid.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="skip__tag_8h_source.html">skip_tag.h</a>&quot;</code><br />
 <code>#include &quot;soundbank.h&quot;</code><br />
@@ -199,6 +200,8 @@ Enumerations</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:ae59e65c27e7a44111da022842c0903a1" id="r_ae59e65c27e7a44111da022842c0903a1"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae59e65c27e7a44111da022842c0903a1">start_undiscarded_card_animation</a> (<a class="el" href="structCardObject.html">CardObject</a> **undiscarded_card_object)</td></tr>
+<tr class="memitem:a1d6025b05eb8062d1d82e11f8153ea4a" id="r_a1d6025b05eb8062d1d82e11f8153ea4a"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d6025b05eb8062d1d82e11f8153ea4a">finish_undiscarded_card_animation</a> (<a class="el" href="structCardObject.html">CardObject</a> **undiscarded_card_object)</td></tr>
 <tr class="memitem:a036703144fbf1adfee1a4f50392b3349" id="r_a036703144fbf1adfee1a4f50392b3349"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a036703144fbf1adfee1a4f50392b3349">round_button_row_get_size</a> (void)</td></tr>
 <tr class="memitem:aedaed92f4351e71fe0e751f4b0fcf3ea" id="r_aedaed92f4351e71fe0e751f4b0fcf3ea"><td class="memItemLeft" align="right" valign="top">static bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aedaed92f4351e71fe0e751f4b0fcf3ea">round_button_row_on_selection_changed</a> (<a class="el" href="structSelectionGrid.html">SelectionGrid</a> *selection_grid, int row_idx, const Selection *prev_selection, const Selection *new_selection)</td></tr>
 <tr class="memitem:a26caf1ae25f3fb8634ea4e2cb722ad9f" id="r_a26caf1ae25f3fb8634ea4e2cb722ad9f"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a26caf1ae25f3fb8634ea4e2cb722ad9f">round_button_row_on_key_hit</a> (<a class="el" href="structSelectionGrid.html">SelectionGrid</a> *selection_grid, Selection *selection)</td></tr>
@@ -262,7 +265,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:a0629b6ce6e9dfa19f2887d9eaed5bdf2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw the next card at the top of the Deck and play a little <a class="el" href="structSprite.html" title="Sprite struct for GBA hardware specifics.">Sprite</a> animation to position it in our hand.  <br /></td></tr>
 <tr class="memitem:a755a272ecf6b0f195b379e6ffb569087" id="r_a755a272ecf6b0f195b379e6ffb569087"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a755a272ecf6b0f195b379e6ffb569087">round_process_card_draw</a> (void)</td></tr>
 <tr class="memitem:acc88d05ea42edf6c357bb046cd352be2" id="r_acc88d05ea42edf6c357bb046cd352be2"><td class="memItemLeft" align="right" valign="top">static enum GameState&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc88d05ea42edf6c357bb046cd352be2">check_game_over_state</a> (void)</td></tr>
-<tr class="memitem:a95860dc441bef4fa5b9128777af0da55" id="r_a95860dc441bef4fa5b9128777af0da55"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a95860dc441bef4fa5b9128777af0da55">round_discarded_cards_loop</a> (void)</td></tr>
+<tr class="memitem:a07864594fc955deb1d728ec04da00e31" id="r_a07864594fc955deb1d728ec04da00e31"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a07864594fc955deb1d728ec04da00e31">round_undiscard_loop</a> (void)</td></tr>
 <tr class="memitem:a468da60e7935bcc932401b5ce979400c" id="r_a468da60e7935bcc932401b5ce979400c"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a468da60e7935bcc932401b5ce979400c">select_cards_in_played_hand</a> (void)</td></tr>
 <tr class="memitem:a6727b1a010a1a719f8957bb450b1e4c3" id="r_a6727b1a010a1a719f8957bb450b1e4c3"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6727b1a010a1a719f8957bb450b1e4c3">cards_in_hand_update_loop</a> (void)</td></tr>
 <tr class="memitem:a38f2591bfcb7d4d25787f7803417c32d" id="r_a38f2591bfcb7d4d25787f7803417c32d"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38f2591bfcb7d4d25787f7803417c32d">round_ui_text_update</a> (void)</td></tr>
@@ -360,7 +363,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00042">42</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00043">43</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -376,7 +379,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00041">41</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00042">42</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -392,7 +395,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00040">40</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00041">41</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -408,7 +411,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00060">60</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00061">61</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -424,7 +427,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00058">58</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00059">59</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -440,7 +443,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00059">59</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00060">60</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -456,7 +459,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00036">36</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00037">37</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -472,7 +475,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00035">35</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00036">36</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -488,7 +491,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00055">55</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00056">56</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -504,7 +507,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00063">63</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00064">64</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -520,7 +523,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00062">62</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00063">63</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -536,7 +539,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00064">64</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00065">65</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -552,7 +555,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00070">70</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00071">71</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -568,7 +571,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00052">52</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00053">53</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -584,7 +587,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00045">45</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00046">46</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -600,7 +603,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00046">46</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00047">47</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -616,7 +619,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00047">47</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00048">48</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -632,7 +635,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00034">34</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00035">35</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -648,7 +651,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00033">33</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00034">34</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -664,7 +667,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00071">71</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00072">72</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -680,7 +683,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00069">69</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00070">70</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -696,7 +699,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00061">61</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00062">62</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -712,7 +715,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00037">37</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00038">38</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -728,7 +731,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00038">38</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00039">39</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -744,7 +747,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00039">39</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00040">40</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -760,7 +763,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00053">53</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00054">54</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -777,7 +780,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00193">193</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00201">201</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -808,7 +811,7 @@ Variables</h2></td></tr>
 <p>Determines whether the "Discard" button can be pressed or not. </p>
 <dl class="section return"><dt>Returns</dt><dd>true if the hand can be discarded, false otherwise </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00432">432</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00440">440</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -838,7 +841,7 @@ Variables</h2></td></tr>
 <p>Determines whether the "Play" button can be pressed or not. </p>
 <dl class="section return"><dt>Returns</dt><dd>true if the hand can be played, false otherwise </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00445">445</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00453">453</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -867,7 +870,7 @@ Variables</h2></td></tr>
 
 <p>Draw the next card at the top of the Deck and play a little <a class="el" href="structSprite.html" title="Sprite struct for GBA hardware specifics.">Sprite</a> animation to position it in our hand. </p>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01105">1105</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01113">1113</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -908,7 +911,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00723">723</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00731">731</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -935,7 +938,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01274">1274</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01314">1314</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -983,7 +986,7 @@ Variables</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>true if a scoring <a class="el" href="structJoker.html">Joker</a> was encountered, false if not </dd></dl>
 <dl class="section see"><dt>See also</dt><dd>JokerEvent </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01638">1638</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01678">1678</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1010,7 +1013,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01152">1152</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01168">1168</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1040,7 +1043,7 @@ Variables</h2></td></tr>
 <p>Remove and recover the last discarded card. </p>
 <dl class="section return"><dt>Returns</dt><dd>pointer to the <a class="el" href="structCardObject.html">CardObject</a> representing the last discarded card </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00294">294</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00302">302</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1076,7 +1079,34 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a2d3ef1230d3b5dad1661ef539c7c1a52" title="Push a new card to play at the end of the associated array.">played_push</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00282">282</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00290">290</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+
+</div>
+</div>
+<a id="a1d6025b05eb8062d1d82e11f8153ea4a" name="a1d6025b05eb8062d1d82e11f8153ea4a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1d6025b05eb8062d1d82e11f8153ea4a">&#9670;&#160;</a></span>finish_undiscarded_card_animation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void finish_undiscarded_card_animation </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structCardObject.html">CardObject</a> **</td>          <td class="paramname"><span class="paramname"><em>undiscarded_card_object</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01262">1262</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1098,7 +1128,7 @@ Variables</h2></td></tr>
 <p>Get the index of the last discarded card. </p>
 <dl class="section return"><dt>Returns</dt><dd>int </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00270">270</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00278">278</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1138,7 +1168,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00319">319</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00327">327</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1160,7 +1190,7 @@ Variables</h2></td></tr>
 <p>Get the number of cards played. </p>
 <dl class="section return"><dt>Returns</dt><dd>int </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00253">253</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00261">261</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1182,7 +1212,7 @@ Variables</h2></td></tr>
 <p>Get the index of the last played card. </p>
 <dl class="section return"><dt>Returns</dt><dd>int </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00248">248</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00256">256</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1204,7 +1234,7 @@ Variables</h2></td></tr>
 <p>Get the index of the card that is currently being scored. </p>
 <dl class="section return"><dt>Returns</dt><dd>int </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00301">301</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00309">309</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1240,7 +1270,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The index within the hand stack array. Note that the result is not valid if hand size is 0. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00710">710</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00718">718</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1276,7 +1306,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01508">1508</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01548">1548</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1303,7 +1333,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01495">1495</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01535">1535</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1334,7 +1364,7 @@ Variables</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>bool </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a6110e31a259ba9c8d30f5bb493ba8a0e" title="Iterate over the Jokers List until we encounter one that scores for the specified event.">check_and_score_joker_for_event</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01696">1696</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01736">1736</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1370,7 +1400,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>bool </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01972">1972</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l02012">2012</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1405,7 +1435,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01927">1927</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01967">1967</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1436,7 +1466,7 @@ Variables</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>true if the <a class="el" href="structJoker.html">Joker</a> scoring loop has returned early </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a6110e31a259ba9c8d30f5bb493ba8a0e" title="Iterate over the Jokers List until we encounter one that scores for the specified event.">check_and_score_joker_for_event</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01782">1782</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01822">1822</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1466,7 +1496,7 @@ Variables</h2></td></tr>
 <p>Score all played cards in order, then Jokers after each one. </p>
 <dl class="section return"><dt>Returns</dt><dd>true if the Cards scoring loop has returned early. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01713">1713</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01753">1753</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1497,7 +1527,7 @@ Variables</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>true if the <a class="el" href="structJoker.html">Joker</a> scoring loop has returned early </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a6110e31a259ba9c8d30f5bb493ba8a0e" title="Iterate over the Jokers List until we encounter one that scores for the specified event.">check_and_score_joker_for_event</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01896">1896</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01936">1936</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1528,7 +1558,7 @@ Variables</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>true if the <a class="el" href="structJoker.html">Joker</a> scoring loop has returned early </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a6110e31a259ba9c8d30f5bb493ba8a0e" title="Iterate over the Jokers List until we encounter one that scores for the specified event.">check_and_score_joker_for_event</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01832">1832</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01872">1872</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1559,7 +1589,7 @@ Variables</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>true if the <a class="el" href="structJoker.html">Joker</a> scoring loop has returned early </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a6110e31a259ba9c8d30f5bb493ba8a0e" title="Iterate over the Jokers List until we encounter one that scores for the specified event.">check_and_score_joker_for_event</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01869">1869</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01909">1909</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1586,7 +1616,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01656">1656</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01696">1696</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1613,7 +1643,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l02028">2028</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l02068">2068</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1648,7 +1678,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00263">263</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00271">271</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1675,7 +1705,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00661">661</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00669">669</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1706,7 +1736,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00696">696</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00704">704</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1747,7 +1777,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00671">671</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00679">679</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1778,7 +1808,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00666">666</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00674">674</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1799,7 +1829,7 @@ Variables</h2></td></tr>
 
 <p>Change to the round card playing background. </p>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00405">405</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00413">413</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1820,7 +1850,7 @@ Variables</h2></td></tr>
 
 <p>Change to the round card selection background. </p>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00343">343</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00351">351</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1849,34 +1879,7 @@ Variables</h2></td></tr>
 
 <p>"Discard" button implementation. </p>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00469">469</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
-
-</div>
-</div>
-<a id="a95860dc441bef4fa5b9128777af0da55" name="a95860dc441bef4fa5b9128777af0da55"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a95860dc441bef4fa5b9128777af0da55">&#9670;&#160;</a></span>round_discarded_cards_loop()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">void round_discarded_cards_loop </td>
-          <td>(</td>
-          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01165">1165</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00477">477</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1905,7 +1908,7 @@ Variables</h2></td></tr>
 
 <p>Triggers the discard of the currently selected cards in hand. </p>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00455">455</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00463">463</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1934,7 +1937,7 @@ Variables</h2></td></tr>
 
 <p>Triggers the playing of the currently selected cards in hand. </p>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00499">499</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00507">507</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1961,7 +1964,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00526">526</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00534">534</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -1992,7 +1995,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00625">625</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00633">633</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2033,7 +2036,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00549">549</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00557">557</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2063,7 +2066,7 @@ Variables</h2></td></tr>
 <p>Determines if the round is over, be it because we lost or won the round. </p>
 <dl class="section return"><dt>Returns</dt><dd>true if the round is over, false if we can still play. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01019">1019</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01027">1027</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2084,7 +2087,7 @@ Variables</h2></td></tr>
 
 <p>Round state initialization. </p>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l02128">2128</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l02168">2168</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2105,7 +2108,7 @@ Variables</h2></td></tr>
 
 <p>Round state update. </p>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l02202">2202</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l02244">2244</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2134,7 +2137,7 @@ Variables</h2></td></tr>
 
 <p>"Play" button implementation. </p>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00515">515</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00523">523</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2161,7 +2164,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01134">1134</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01150">1150</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2188,7 +2191,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01467">1467</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01507">1507</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2215,7 +2218,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00718">718</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00726">726</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2242,7 +2245,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01025">1025</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01033">1033</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2271,7 +2274,7 @@ Variables</h2></td></tr>
 
 <p>"Rank" sorting button implementation. </p>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00483">483</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00491">491</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2300,7 +2303,7 @@ Variables</h2></td></tr>
 
 <p>"Suit" sorting button implementation. </p>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00491">491</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00499">499</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2327,7 +2330,34 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01396">1396</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01436">1436</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+
+</div>
+</div>
+<a id="a07864594fc955deb1d728ec04da00e31" name="a07864594fc955deb1d728ec04da00e31"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a07864594fc955deb1d728ec04da00e31">&#9670;&#160;</a></span>round_undiscard_loop()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void round_undiscard_loop </td>
+          <td>(</td>
+          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01181">1181</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2354,7 +2384,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00863">863</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00871">871</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2381,7 +2411,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01232">1232</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01272">1272</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2408,7 +2438,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00816">816</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00824">824</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2435,7 +2465,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00871">871</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00879">879</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2462,7 +2492,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00998">998</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01006">1006</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2489,7 +2519,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00978">978</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00986">986</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2516,7 +2546,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00909">909</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00917">917</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2543,7 +2573,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00940">940</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00948">948</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2570,7 +2600,34 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00306">306</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00314">314</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+
+</div>
+</div>
+<a id="ae59e65c27e7a44111da022842c0903a1" name="ae59e65c27e7a44111da022842c0903a1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae59e65c27e7a44111da022842c0903a1">&#9670;&#160;</a></span>start_undiscarded_card_animation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void start_undiscarded_card_animation </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="structCardObject.html">CardObject</a> **</td>          <td class="paramname"><span class="paramname"><em>undiscarded_card_object</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01230">1230</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2591,7 +2648,7 @@ Variables</h2></td></tr>
 
 <p>Checks whether the score that would result from the current Chips and Mult exceeds the current <a class="el" href="structBlind.html" title="Data structure containing data about a BlindType.">Blind</a>'s score requirement, and applies the flaming effect if needed. </p>
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01444">1444</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l01484">1484</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2616,7 +2673,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00085">85</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00086">86</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2640,7 +2697,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00086">86</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00087">87</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2664,7 +2721,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00102">102</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00103">103</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2688,7 +2745,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00101">101</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00102">102</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2712,7 +2769,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00546">546</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00554">554</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2736,7 +2793,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00159">159</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00167">167</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2765,14 +2822,14 @@ Variables</h2></td></tr>
 <div class="line">    {SORT_BY_SUIT_BTN_BORDER_PAL_IDX, SORT_BTNS_PAL_IDX,     <a class="code hl_function" href="#a73803514e67988c3a977aed2bc55e218">round_sort_by_suit_on_pressed</a>, NULL            },</div>
 <div class="line">    {DISCARD_BTN_BORDER_PAL_IDX,      DISCARD_BTN_PAL_IDX,   <a class="code hl_function" href="#ad479b5e67a193e5f1e4ca863f574ca69">round_discard_on_pressed</a>,      <a class="code hl_function" href="#ab8ce5e3b4efa05d10da22bf8e9e81599">can_discard_hand</a>},</div>
 <div class="line">}</div>
-<div class="ttc" id="around_8c_html_a73803514e67988c3a977aed2bc55e218"><div class="ttname"><a href="#a73803514e67988c3a977aed2bc55e218">round_sort_by_suit_on_pressed</a></div><div class="ttdeci">static void round_sort_by_suit_on_pressed(void)</div><div class="ttdoc">&quot;Suit&quot; sorting button implementation.</div><div class="ttdef"><b>Definition</b> <a href="round_8c_source.html#l00491">round.c:491</a></div></div>
-<div class="ttc" id="around_8c_html_a76e39297cc4cf2df4a70c98e0eb2419a"><div class="ttname"><a href="#a76e39297cc4cf2df4a70c98e0eb2419a">round_play_hand_on_pressed</a></div><div class="ttdeci">static void round_play_hand_on_pressed(void)</div><div class="ttdoc">&quot;Play&quot; button implementation.</div><div class="ttdef"><b>Definition</b> <a href="round_8c_source.html#l00515">round.c:515</a></div></div>
-<div class="ttc" id="around_8c_html_a96da9e5f8367ece054bc074316493ecf"><div class="ttname"><a href="#a96da9e5f8367ece054bc074316493ecf">can_play_hand</a></div><div class="ttdeci">static bool can_play_hand(void)</div><div class="ttdoc">Determines whether the &quot;Play&quot; button can be pressed or not.</div><div class="ttdef"><b>Definition</b> <a href="round_8c_source.html#l00445">round.c:445</a></div></div>
-<div class="ttc" id="around_8c_html_ab8ce5e3b4efa05d10da22bf8e9e81599"><div class="ttname"><a href="#ab8ce5e3b4efa05d10da22bf8e9e81599">can_discard_hand</a></div><div class="ttdeci">static bool can_discard_hand(void)</div><div class="ttdoc">Determines whether the &quot;Discard&quot; button can be pressed or not.</div><div class="ttdef"><b>Definition</b> <a href="round_8c_source.html#l00432">round.c:432</a></div></div>
-<div class="ttc" id="around_8c_html_ad090acba1576d760547ce689f2d543e5"><div class="ttname"><a href="#ad090acba1576d760547ce689f2d543e5">round_sort_by_rank_on_pressed</a></div><div class="ttdeci">static void round_sort_by_rank_on_pressed(void)</div><div class="ttdoc">&quot;Rank&quot; sorting button implementation.</div><div class="ttdef"><b>Definition</b> <a href="round_8c_source.html#l00483">round.c:483</a></div></div>
-<div class="ttc" id="around_8c_html_ad479b5e67a193e5f1e4ca863f574ca69"><div class="ttname"><a href="#ad479b5e67a193e5f1e4ca863f574ca69">round_discard_on_pressed</a></div><div class="ttdeci">static void round_discard_on_pressed(void)</div><div class="ttdoc">&quot;Discard&quot; button implementation.</div><div class="ttdef"><b>Definition</b> <a href="round_8c_source.html#l00469">round.c:469</a></div></div>
+<div class="ttc" id="around_8c_html_a73803514e67988c3a977aed2bc55e218"><div class="ttname"><a href="#a73803514e67988c3a977aed2bc55e218">round_sort_by_suit_on_pressed</a></div><div class="ttdeci">static void round_sort_by_suit_on_pressed(void)</div><div class="ttdoc">&quot;Suit&quot; sorting button implementation.</div><div class="ttdef"><b>Definition</b> <a href="round_8c_source.html#l00499">round.c:499</a></div></div>
+<div class="ttc" id="around_8c_html_a76e39297cc4cf2df4a70c98e0eb2419a"><div class="ttname"><a href="#a76e39297cc4cf2df4a70c98e0eb2419a">round_play_hand_on_pressed</a></div><div class="ttdeci">static void round_play_hand_on_pressed(void)</div><div class="ttdoc">&quot;Play&quot; button implementation.</div><div class="ttdef"><b>Definition</b> <a href="round_8c_source.html#l00523">round.c:523</a></div></div>
+<div class="ttc" id="around_8c_html_a96da9e5f8367ece054bc074316493ecf"><div class="ttname"><a href="#a96da9e5f8367ece054bc074316493ecf">can_play_hand</a></div><div class="ttdeci">static bool can_play_hand(void)</div><div class="ttdoc">Determines whether the &quot;Play&quot; button can be pressed or not.</div><div class="ttdef"><b>Definition</b> <a href="round_8c_source.html#l00453">round.c:453</a></div></div>
+<div class="ttc" id="around_8c_html_ab8ce5e3b4efa05d10da22bf8e9e81599"><div class="ttname"><a href="#ab8ce5e3b4efa05d10da22bf8e9e81599">can_discard_hand</a></div><div class="ttdeci">static bool can_discard_hand(void)</div><div class="ttdoc">Determines whether the &quot;Discard&quot; button can be pressed or not.</div><div class="ttdef"><b>Definition</b> <a href="round_8c_source.html#l00440">round.c:440</a></div></div>
+<div class="ttc" id="around_8c_html_ad090acba1576d760547ce689f2d543e5"><div class="ttname"><a href="#ad090acba1576d760547ce689f2d543e5">round_sort_by_rank_on_pressed</a></div><div class="ttdeci">static void round_sort_by_rank_on_pressed(void)</div><div class="ttdoc">&quot;Rank&quot; sorting button implementation.</div><div class="ttdef"><b>Definition</b> <a href="round_8c_source.html#l00491">round.c:491</a></div></div>
+<div class="ttc" id="around_8c_html_ad479b5e67a193e5f1e4ca863f574ca69"><div class="ttname"><a href="#ad479b5e67a193e5f1e4ca863f574ca69">round_discard_on_pressed</a></div><div class="ttdeci">static void round_discard_on_pressed(void)</div><div class="ttdoc">&quot;Discard&quot; button implementation.</div><div class="ttdef"><b>Definition</b> <a href="round_8c_source.html#l00477">round.c:477</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00181">181</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00189">189</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2802,7 +2859,7 @@ Variables</h2></td></tr>
 <div class="line">}</div>
 <div class="ttc" id="autil_8h_html_a3494fcb52c3d0ca1bf610facc8c81514"><div class="ttname"><a href="util_8h.html#a3494fcb52c3d0ca1bf610facc8c81514">NUM_ELEM_IN_ARR</a></div><div class="ttdeci">#define NUM_ELEM_IN_ARR(arr)</div><div class="ttdoc">Get the number of elements in an array.</div><div class="ttdef"><b>Definition</b> <a href="util_8h_source.html#l00055">util.h:55</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00161">161</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00169">169</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2852,7 +2909,7 @@ Variables</h2></td></tr>
 <div class="ttc" id="ajoker__row_8h_html_a98f49a8ea7b0012762d22095ec095b27"><div class="ttname"><a href="joker__row_8h.html#a98f49a8ea7b0012762d22095ec095b27">jokers_sel_row_on_key_transit</a></div><div class="ttdeci">void jokers_sel_row_on_key_transit(SelectionGrid *selection_grid, Selection *selection)</div><div class="ttdoc">Handle button inputs on the Jokers&#39; row at the top of the game screen.</div><div class="ttdef"><b>Definition</b> <a href="joker__row_8c_source.html#l00096">joker_row.c:96</a></div></div>
 <div class="ttc" id="ajoker__row_8h_html_acc859dcba03228c03eb23ab24f215557"><div class="ttname"><a href="joker__row_8h.html#acc859dcba03228c03eb23ab24f215557">jokers_sel_row_get_size</a></div><div class="ttdeci">int jokers_sel_row_get_size(void)</div><div class="ttdoc">Returns the size of the Jokers&#39; row at the top of the game screen. Is equal to the number of Jokers o...</div><div class="ttdef"><b>Definition</b> <a href="joker__row_8c_source.html#l00011">joker_row.c:11</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00134">134</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00142">142</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2876,7 +2933,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00095">95</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00096">96</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2900,7 +2957,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00104">104</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00105">105</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2924,7 +2981,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00097">97</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00098">98</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2948,7 +3005,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00096">96</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00097">97</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2974,7 +3031,7 @@ Variables</h2></td></tr>
 <b>Initial value:</b><div class="fragment"><div class="line">=</div>
 <div class="line">    {28, 28, 28, 28, 27, 21, 18, 15, 13, 12, 10, 9, 9, 8, 8, 7}</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00213">213</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00221">221</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -2998,7 +3055,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00103">103</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00104">104</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3022,7 +3079,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00099">99</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00100">100</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3046,7 +3103,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00206">206</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00214">214</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3070,7 +3127,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00098">98</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00099">99</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3094,7 +3151,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00540">540</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00548">548</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3118,7 +3175,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00541">541</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00549">549</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3142,7 +3199,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00242">242</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00250">250</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3166,7 +3223,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00241">241</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00249">249</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3190,7 +3247,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00220">220</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00228">228</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3214,7 +3271,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00221">221</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00229">229</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3238,7 +3295,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00239">239</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00247">247</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3262,7 +3319,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00229">229</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00237">237</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3286,7 +3343,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00230">230</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00238">238</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3310,7 +3367,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00228">228</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00236">236</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3334,7 +3391,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00234">234</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00242">242</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3358,7 +3415,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00235">235</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00243">243</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3382,7 +3439,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00536">536</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00544">544</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3406,7 +3463,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00217">217</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00225">225</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3430,7 +3487,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00218">218</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00226">226</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3454,7 +3511,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00225">225</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00233">233</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3478,7 +3535,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00233">233</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00241">241</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3502,7 +3559,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00224">224</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00232">232</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3526,7 +3583,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00547">547</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00555">555</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3550,7 +3607,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00238">238</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00246">246</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3574,7 +3631,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00232">232</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00240">240</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3598,7 +3655,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00074">74</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00075">75</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3622,7 +3679,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00073">73</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00074">74</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3646,7 +3703,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00075">75</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00076">76</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3670,7 +3727,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00072">72</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00073">73</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>
@@ -3694,7 +3751,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00084">84</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="round_8c_source.html#l00085">85</a> of file <a class="el" href="round_8c_source.html">round.c</a>.</p>
 
 </div>
 </div>

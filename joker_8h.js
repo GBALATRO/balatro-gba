@@ -16,6 +16,5 @@ var joker_8h =
     [ "joker_object_roll_new", "joker_8h.html#a4439898bd765192c92b3d9f61a7a4934", null ],
     [ "joker_reset_rollable_jokers", "joker_8h.html#a918b93ef719d3c3bbd8cd08d5793467b", null ],
     [ "joker_roll_id", "joker_8h.html#a86a39c089c0a193da1aae3f2abd885b4", null ],
-    [ "joker_roll_id_with_rarity", "joker_8h.html#a9fe9dafc821fe79ab60d41dce624b5ef", null ],
     [ "joker_set_rollable", "joker_8h.html#afeaee7bccd2b1da5a262b4c124a34f2a", null ]
 ];

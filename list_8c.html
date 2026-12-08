@@ -131,6 +131,7 @@ $(function(){initNavTree('list_8c.html','',''); });
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &quot;<a class="el" href="list_8h_source.html">list.h</a>&quot;</code><br />
 <code>#include &quot;pool.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="util_8h_source.html">util.h</a>&quot;</code><br />
 <code>#include &lt;stdbool.h&gt;</code><br />
 </div>
 <p><a href="list_8c_source.html">Go to the source code of this file.</a></p>
@@ -191,7 +192,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section warning"><dt>Warning</dt><dd>After appending the lists point to the same memory so <code class="param">added_list</code> must no longer be used. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00110">110</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00114">114</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -219,7 +220,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00044">44</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00045">45</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -251,7 +252,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>a pointer to the data at the index of the list, or NULL if out-of-bounds </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00238">238</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00242">242</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -278,7 +279,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The number of elements in the list </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00233">233</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00237">237</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -301,7 +302,7 @@ Functions</h2></td></tr>
 <p>If using this function to reset a list, the list must be freed with <a class="el" href="list_8h.html#aac53d4a634fec0aa2adad813d0497056">list_clear</a> to ensure the list's nodes are deleted properly.</p>
 <dl class="section return"><dt>Returns</dt><dd>A <a class="el" href="structList.html">List</a> with head and tail reset. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00038">38</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00039">39</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -357,7 +358,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00129">129</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00133">133</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -384,7 +385,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">true</span> if the <span class="tt">list</span> is empty, <span class="tt">false</span> otherwise. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00062">62</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00063">63</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -411,7 +412,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A new <a class="el" href="structListItr.html">ListItr</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00276">276</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00280">280</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -439,7 +440,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A new <a class="el" href="structListItr.html">ListItr</a> going the other way compared to <code class="param">list_itr</code> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00300">300</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00304">304</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -466,7 +467,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A pointer to the data pointer at the next <a class="el" href="structListNode.html">ListNode</a> if valid, otherwise return NULL. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00325">325</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00329">329</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -494,7 +495,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>When working with <a class="el" href="structListItr.html">ListItr</a>, use this and not list_remove_at() as it will "break" the iterator. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00351">351</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00355">355</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -525,7 +526,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00089">89</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00091">91</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -556,7 +557,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00067">67</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00068">68</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -588,7 +589,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">true</span> if successfully removed, <span class="tt">false</span> if out-of-bounds </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00256">256</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00260">260</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -621,7 +622,7 @@ Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">true</span> if successfully removed, <span class="tt">false</span> otherwise</dd></dl>
 <dl class="section note"><dt>Note</dt><dd>When working with <a class="el" href="structListItr.html">ListItr</a>, use <a class="el" href="list_8h.html#aadae204b696ed083c90efeb417d786f9">list_itr_remove_current_node()</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00360">360</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00364">364</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -660,7 +661,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>true if successful, false otherwise </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00167">167</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00171">171</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -687,7 +688,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A new reverse <a class="el" href="structListItr.html">ListItr</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00288">288</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00292">292</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -723,7 +724,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A pointer to the <a class="el" href="structListNode.html">ListNode</a> in the itr, otherwise return NULL. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00331">331</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00335">335</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>
@@ -763,7 +764,7 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00205">205</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="list_8c_source.html#l00209">209</a> of file <a class="el" href="list_8c_source.html">list.c</a>.</p>
 
 </div>
 </div>

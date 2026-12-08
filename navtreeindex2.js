@@ -1,6 +1,5 @@
 var NAVTREEINDEX2 =
 {
-"round__end_8h.html#a625231ef60109824b58c47114251838f":[3,0,0,0,7,2],
 "round__end_8h.html#a6daee480f50bafb796cf8b20afa035e4":[3,0,0,0,7,3],
 "round__end_8h_source.html":[3,0,0,0,7],
 "run__setup_8c.html":[3,0,1,0,8],
@@ -175,6 +174,7 @@ var NAVTREEINDEX2 =
 "sprite_8h.html#a2b9d31fbf635a9bad37324b4f2ec13bb":[3,0,0,32,29],
 "sprite_8h.html#a30997cd0fdc5182591687e67f8bc5d1d":[3,0,0,32,22],
 "sprite_8h.html#a34b18a8546f66dee7a80f6192c9b0e92":[3,0,0,32,15],
+"sprite_8h.html#a363457f3e97cd46d3f7ce19b8a905513":[3,0,0,32,13],
 "sprite_8h.html#a3d9b736910a0c0671e495dda62be7f91":[3,0,0,32,26],
 "sprite_8h.html#a3edbd74ad587968318be34d9b844b77f":[3,0,0,32,7],
 "sprite_8h.html#a43e5185b520edf52fc97fff458e125ad":[3,0,0,32,24],
@@ -189,13 +189,11 @@ var NAVTREEINDEX2 =
 "sprite_8h.html#a73a20232ad5676c64b3dc1e548f2bdcf":[3,0,0,32,30],
 "sprite_8h.html#a7b5d01a3c39b22115156c4fa9dd0833a":[3,0,0,32,37],
 "sprite_8h.html#a7f2b500b525475e7ef275a0e7be336fe":[3,0,0,32,31],
-"sprite_8h.html#a81cfa62e4bc51393122143c6719a45f2":[3,0,0,32,13],
 "sprite_8h.html#a892674d2db5b33bb55aacffa2686632a":[3,0,0,32,5],
-"sprite_8h.html#a8a492638702a875ee0ef617347189c37":[3,0,0,32,41],
+"sprite_8h.html#a8a492638702a875ee0ef617347189c37":[3,0,0,32,40],
 "sprite_8h.html#a8e569f7a24f5cde918e8f44d6d91e0f7":[3,0,0,32,18],
 "sprite_8h.html#a90329a888f65192cc5170085b65ebfde":[3,0,0,32,25],
 "sprite_8h.html#a929ee43cec0d826ecaef2feedf80d1f6":[3,0,0,32,32],
-"sprite_8h.html#a975238847110cebb0ff162229dccffd4":[3,0,0,32,40],
 "sprite_8h.html#aa1adb2bd898e4c580e1c522b6a158eba":[3,0,0,32,16],
 "sprite_8h.html#aa9d27d44b0c3310d61bebbc88b443b4c":[3,0,0,32,6],
 "sprite_8h.html#abbbc989fe5cd8e1e93f9784e1048be47":[3,0,0,32,3],
@@ -203,7 +201,7 @@ var NAVTREEINDEX2 =
 "sprite_8h.html#ac3c2226b95154c39a1c33ef1522582eb":[3,0,0,32,33],
 "sprite_8h.html#ac6fa10729dffeb6a192492f13c25e31a":[3,0,0,32,2],
 "sprite_8h.html#acb3a96bb99ff09035c9225c525aefc37":[3,0,0,32,11],
-"sprite_8h.html#ad3c9e98e114be7ad77b926de9a6558e5":[3,0,0,32,42],
+"sprite_8h.html#ad3c9e98e114be7ad77b926de9a6558e5":[3,0,0,32,41],
 "sprite_8h.html#ad743f7cf53e97be480a0755f582d1b72":[3,0,0,32,34],
 "sprite_8h.html#aeae667aa51109000495c9a7f19fa08e8":[3,0,0,32,4],
 "sprite_8h.html#aec29df852662063447ff72082fb3ad30":[3,0,0,32,36],
@@ -249,5 +247,7 @@ var NAVTREEINDEX2 =
 "structButton.html#aaec238974eccbed85d01a5c3a87173ce":[2,0,5,1],
 "structButton.html#abea673d241d333d2f16530ac12b36b6d":[2,0,5,0],
 "structButton.html#adc347f33aade3a610b370714fdf4b954":[2,0,5,2],
-"structCard.html":[2,0,6]
+"structCard.html":[2,0,6],
+"structCardObject.html":[2,0,7],
+"structContainedHandTypes.html":[2,0,8]
 };

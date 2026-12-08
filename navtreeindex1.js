@@ -95,10 +95,9 @@ var NAVTREEINDEX1 =
 "joker_8h.html#a86a39c089c0a193da1aae3f2abd885b4":[3,0,0,22,15],
 "joker_8h.html#a8b9b299a1562004677bb920d77cc15b4":[3,0,0,22,10],
 "joker_8h.html#a918b93ef719d3c3bbd8cd08d5793467b":[3,0,0,22,14],
-"joker_8h.html#a9fe9dafc821fe79ab60d41dce624b5ef":[3,0,0,22,16],
 "joker_8h.html#a9ff60f2d0edba2f59d48aa435f7696f1":[3,0,0,22,5],
 "joker_8h.html#aebbc9fa38d68dc0a11ef46880ef17c4a":[3,0,0,22,11],
-"joker_8h.html#afeaee7bccd2b1da5a262b4c124a34f2a":[3,0,0,22,17],
+"joker_8h.html#afeaee7bccd2b1da5a262b4c124a34f2a":[3,0,0,22,16],
 "joker_8h_source.html":[3,0,0,22],
 "joker__effects_8c_source.html":[3,0,1,15],
 "joker__gfx_8h_source.html":[3,0,0,23],
@@ -249,5 +248,6 @@ var NAVTREEINDEX1 =
 "round__end_8c_source.html":[3,0,1,0,7],
 "round__end_8h.html":[3,0,0,0,7],
 "round__end_8h.html#a000474efd0b7647d94ed154a1c800cd9":[3,0,0,0,7,0],
-"round__end_8h.html#a41c5b70a03ad2340a8d2a21ebb837f59":[3,0,0,0,7,1]
+"round__end_8h.html#a41c5b70a03ad2340a8d2a21ebb837f59":[3,0,0,0,7,1],
+"round__end_8h.html#a625231ef60109824b58c47114251838f":[3,0,0,0,7,2]
 };

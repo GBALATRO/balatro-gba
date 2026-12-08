@@ -67,7 +67,7 @@ var searchData=
   ['sprite_5fget_5fwidth_64',['sprite_get_width',['../sprite_8h.html#a1da4094cf80f8db62d6cf4a0380acc9d',1,'sprite.c']]],
   ['sprite_5fhide_65',['sprite_hide',['../sprite_8h.html#acb3a96bb99ff09035c9225c525aefc37',1,'sprite.c']]],
   ['sprite_5finit_66',['sprite_init',['../sprite_8h.html#a564c9484883d28c4904b382c2eec5db9',1,'sprite.c']]],
-  ['sprite_5fnew_67',['sprite_new',['../sprite_8h.html#a81cfa62e4bc51393122143c6719a45f2',1,'sprite.c']]],
+  ['sprite_5fnew_67',['sprite_new',['../sprite_8h.html#a363457f3e97cd46d3f7ce19b8a905513',1,'sprite.c']]],
   ['sprite_5fobject_5fbounce_68',['sprite_object_bounce',['../sprite_8h.html#a65a9ae3ec0662399ccd3743953736740',1,'sprite.c']]],
   ['sprite_5fobject_5fdestroy_69',['sprite_object_destroy',['../sprite_8h.html#a34b18a8546f66dee7a80f6192c9b0e92',1,'sprite.c']]],
   ['sprite_5fobject_5ferase_5ftext_5funder_70',['sprite_object_erase_text_under',['../sprite_8h.html#aa1adb2bd898e4c580e1c522b6a158eba',1,'sprite.c']]],
@@ -94,12 +94,11 @@ var searchData=
   ['sprite_5fobject_5fupdate_5fall_91',['sprite_object_update_all',['../sprite_8h.html#a7b5d01a3c39b22115156c4fa9dd0833a',1,'sprite.c']]],
   ['sprite_5fposition_92',['sprite_position',['../sprite_8h.html#a1ee0e1521651d9a8fd7773a6b4ba127e',1,'sprite.h']]],
   ['sprite_5fswap_5flayers_93',['sprite_swap_layers',['../sprite_8h.html#a5d4aaea5e2a5cb782ba5721742429cb5',1,'sprite.c']]],
-  ['sprite_5ftype_5falloc_5favail_5ftid_94',['sprite_type_alloc_avail_tid',['../sprite_8h.html#a975238847110cebb0ff162229dccffd4',1,'sprite.c']]],
-  ['sprite_5ftype_5fget_5fstarting_5flayer_95',['sprite_type_get_starting_layer',['../sprite_8h.html#a8a492638702a875ee0ef617347189c37',1,'sprite.c']]],
-  ['sprite_5funhide_96',['sprite_unhide',['../sprite_8h.html#ad3c9e98e114be7ad77b926de9a6558e5',1,'sprite.c']]],
-  ['state_5fmachine_5fchange_5fstate_97',['state_machine_change_state',['../state__machine_8h.html#ac887ec8b325e136d801a6d1c30e55d15',1,'state_machine.c']]],
-  ['state_5fmachine_5fregister_98',['state_machine_register',['../state__machine_8h.html#ac3b2a011559ddbcb1f949f0da73ac239',1,'state_machine.c']]],
-  ['state_5fmachine_5fremove_99',['state_machine_remove',['../state__machine_8h.html#aa9b1230f7acdd39a63af8065b6729b5a',1,'state_machine.c']]],
-  ['state_5fmachine_5fupdate_100',['state_machine_update',['../state__machine_8h.html#ad9adae7509d62d10d3f0ad00356ea1e2',1,'state_machine.c']]],
-  ['swap_5fcards_5fin_5fhand_101',['swap_cards_in_hand',['../hand_8h.html#a62aab8570b58813e94d12b33124ccf6c',1,'swap_cards_in_hand(int idx_a, int idx_b):&#160;hand.c'],['../hand_8c.html#a62aab8570b58813e94d12b33124ccf6c',1,'swap_cards_in_hand(int idx_a, int idx_b):&#160;hand.c']]]
+  ['sprite_5ftype_5fget_5fstarting_5flayer_94',['sprite_type_get_starting_layer',['../sprite_8h.html#a8a492638702a875ee0ef617347189c37',1,'sprite.c']]],
+  ['sprite_5funhide_95',['sprite_unhide',['../sprite_8h.html#ad3c9e98e114be7ad77b926de9a6558e5',1,'sprite.c']]],
+  ['state_5fmachine_5fchange_5fstate_96',['state_machine_change_state',['../state__machine_8h.html#ac887ec8b325e136d801a6d1c30e55d15',1,'state_machine.c']]],
+  ['state_5fmachine_5fregister_97',['state_machine_register',['../state__machine_8h.html#ac3b2a011559ddbcb1f949f0da73ac239',1,'state_machine.c']]],
+  ['state_5fmachine_5fremove_98',['state_machine_remove',['../state__machine_8h.html#aa9b1230f7acdd39a63af8065b6729b5a',1,'state_machine.c']]],
+  ['state_5fmachine_5fupdate_99',['state_machine_update',['../state__machine_8h.html#ad9adae7509d62d10d3f0ad00356ea1e2',1,'state_machine.c']]],
+  ['swap_5fcards_5fin_5fhand_100',['swap_cards_in_hand',['../hand_8h.html#a62aab8570b58813e94d12b33124ccf6c',1,'swap_cards_in_hand(int idx_a, int idx_b):&#160;hand.c'],['../hand_8c.html#a62aab8570b58813e94d12b33124ccf6c',1,'swap_cards_in_hand(int idx_a, int idx_b):&#160;hand.c']]]
 ];

@@ -13,7 +13,7 @@ var sprite_8h =
     [ "sprite_get_width", "sprite_8h.html#a1da4094cf80f8db62d6cf4a0380acc9d", null ],
     [ "sprite_hide", "sprite_8h.html#acb3a96bb99ff09035c9225c525aefc37", null ],
     [ "sprite_init", "sprite_8h.html#a564c9484883d28c4904b382c2eec5db9", null ],
-    [ "sprite_new", "sprite_8h.html#a81cfa62e4bc51393122143c6719a45f2", null ],
+    [ "sprite_new", "sprite_8h.html#a363457f3e97cd46d3f7ce19b8a905513", null ],
     [ "sprite_object_bounce", "sprite_8h.html#a65a9ae3ec0662399ccd3743953736740", null ],
     [ "sprite_object_destroy", "sprite_8h.html#a34b18a8546f66dee7a80f6192c9b0e92", null ],
     [ "sprite_object_erase_text_under", "sprite_8h.html#aa1adb2bd898e4c580e1c522b6a158eba", null ],
@@ -40,7 +40,6 @@ var sprite_8h =
     [ "sprite_object_update_all", "sprite_8h.html#a7b5d01a3c39b22115156c4fa9dd0833a", null ],
     [ "sprite_position", "sprite_8h.html#a1ee0e1521651d9a8fd7773a6b4ba127e", null ],
     [ "sprite_swap_layers", "sprite_8h.html#a5d4aaea5e2a5cb782ba5721742429cb5", null ],
-    [ "sprite_type_alloc_avail_tid", "sprite_8h.html#a975238847110cebb0ff162229dccffd4", null ],
     [ "sprite_type_get_starting_layer", "sprite_8h.html#a8a492638702a875ee0ef617347189c37", null ],
     [ "sprite_unhide", "sprite_8h.html#ad3c9e98e114be7ad77b926de9a6558e5", null ]
 ];

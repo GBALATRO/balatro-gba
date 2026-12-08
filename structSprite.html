@@ -145,7 +145,7 @@ Data Fields</h2></td></tr>
 <tr class="memitem:a956e7bd37e48f4198fbb8cc60d1a5a13" id="r_a956e7bd37e48f4198fbb8cc60d1a5a13"><td class="memItemLeft" align="right" valign="top">u16&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a956e7bd37e48f4198fbb8cc60d1a5a13">mode</a></td></tr>
 <tr class="memdesc:a956e7bd37e48f4198fbb8cc60d1a5a13"><td class="mdescLeft">&#160;</td><td class="mdescRight">The mode of the sprite (regular, affine, etc.), set when the sprite is created corresponds to A0 &amp; ATTR0_MODE_MASK.  <br /></td></tr>
 <tr class="memitem:a1ef2c7d5cb76e0ae57e0d4f4da25dba3" id="r_a1ef2c7d5cb76e0ae57e0d4f4da25dba3"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1ef2c7d5cb76e0ae57e0d4f4da25dba3">tid_slot</a></td></tr>
-<tr class="memdesc:a1ef2c7d5cb76e0ae57e0d4f4da25dba3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Index of the <a class="el" href="structSprite.html" title="Sprite struct for GBA hardware specifics.">Sprite</a>'s tile data in memory, relative to the <a class="el" href="structSprite.html" title="Sprite struct for GBA hardware specifics.">Sprite</a> type's starting tid.  <br /></td></tr>
+<tr class="memdesc:a1ef2c7d5cb76e0ae57e0d4f4da25dba3"><td class="mdescLeft">&#160;</td><td class="mdescRight">The index of the tile memory slot the sprite's tiles are stored for its sprite type. Each sprite type has predefined slots allocated in tile memory, each slot large enough for the tiles of a single sprite. Each sprite is allocated a slot for its tiles for its lifetime.  <br /></td></tr>
 <tr class="memitem:a512f6f4e61eb39be0deccb3bb841048c" id="r_a512f6f4e61eb39be0deccb3bb841048c"><td class="memItemLeft" align="right" valign="top">enum <a class="el" href="sprite_8h.html#ac6fa10729dffeb6a192492f13c25e31a">SpriteType</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a512f6f4e61eb39be0deccb3bb841048c">type</a></td></tr>
 <tr class="memdesc:a512f6f4e61eb39be0deccb3bb841048c"><td class="mdescLeft">&#160;</td><td class="mdescRight">type of the <a class="el" href="structSprite.html" title="Sprite struct for GBA hardware specifics.">Sprite</a>, used to free the tid when destroyed  <br /></td></tr>
 </table>
@@ -256,9 +256,9 @@ Data Fields</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Index of the <a class="el" href="structSprite.html" title="Sprite struct for GBA hardware specifics.">Sprite</a>'s tile data in memory, relative to the <a class="el" href="structSprite.html" title="Sprite struct for GBA hardware specifics.">Sprite</a> type's starting tid. </p>
+<p>The index of the tile memory slot the sprite's tiles are stored for its sprite type. Each sprite type has predefined slots allocated in tile memory, each slot large enough for the tiles of a single sprite. Each sprite is allocated a slot for its tiles for its lifetime. </p>
 
-<p class="definition">Definition at line <a class="el" href="sprite_8h_source.html#l00095">95</a> of file <a class="el" href="sprite_8h_source.html">sprite.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sprite_8h_source.html#l00098">98</a> of file <a class="el" href="sprite_8h_source.html">sprite.h</a>.</p>
 
 </div>
 </div>
@@ -276,7 +276,7 @@ Data Fields</h2></td></tr>
 
 <p>type of the <a class="el" href="structSprite.html" title="Sprite struct for GBA hardware specifics.">Sprite</a>, used to free the tid when destroyed </p>
 
-<p class="definition">Definition at line <a class="el" href="sprite_8h_source.html#l00100">100</a> of file <a class="el" href="sprite_8h_source.html">sprite.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sprite_8h_source.html#l00103">103</a> of file <a class="el" href="sprite_8h_source.html">sprite.h</a>.</p>
 
 </div>
 </div>

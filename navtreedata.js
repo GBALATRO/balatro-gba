@@ -65,8 +65,8 @@ var NAVTREEINDEX =
 [
 "affine__background_8c_source.html",
 "hand_8c.html#ae939d94185e29e1bbf44072c5d37c273",
-"round__end_8h.html#a625231ef60109824b58c47114251838f",
-"structCardObject.html"
+"round__end_8h.html#a6daee480f50bafb796cf8b20afa035e4",
+"structGameVariables.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';
