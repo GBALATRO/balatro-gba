@@ -106,9 +106,14 @@ void joker_init()
 Joker* joker_new(u8 id)
 {
     if (id >= get_joker_registry_size())
+    {
+        MGBA_FUNC_ERROR("Invalid joker id %d", id);
         return NULL;
+    }
 
     Joker* joker = POOL_GET(Joker);
+    GBAL_RETURN_IF_NULL(joker, NULL);
+
     const JokerInfo* jinfo = get_joker_registry_entry(id);
 
     joker->id = id;
@@ -126,6 +131,7 @@ Joker* joker_new(u8 id)
 
 void joker_destroy(Joker** joker)
 {
+    GBAL_RETURN_IF_NULL(joker, RET_NONE);
     POOL_FREE(Joker, *joker);
     *joker = NULL;
 }
@@ -206,54 +212,63 @@ JokerObject* joker_object_new(Joker* joker)
 {
     GBAL_RETURN_IF_NULL(joker, NULL);
     JokerObject* joker_object = POOL_GET(JokerObject);
+    GBAL_RETURN_IF_NULL(joker_object, NULL);
 
     sprite_object_init((SpriteObject*)joker_object);
 
-    int layer = 0;
+    int layer = UNDEFINED;
     for (int i = MAX_ACTIVE_JOKERS - 1; i >= 0; i--)
     {
         if (!s_used_layers[i])
         {
             layer = i;
-            s_used_layers[i] = true; // Mark this layer as used
+            s_used_layers[i] = true;
             break;
         }
+    }
+
+    if (layer == UNDEFINED)
+    {
+        MGBA_FUNC_ERROR("No free Joker Sprite layer");
+        sprite_object_destroy((SpriteObject*)joker_object);
+        POOL_FREE(JokerObject, joker_object);
+        return NULL;
     }
 
     joker_object->joker = joker;
     joker_object->type = ITEM_TYPE_JOKER;
     joker_object->is_owned = false;
 
-    int tile_index = sprite_type_alloc_avail_tid(JOKER_SPRITE);
-    if (tile_index == UNDEFINED)
-    {
-        MGBA_FUNC_ERROR("Cannot allocate new Joker Sprite");
-        return NULL;
-    }
-
     int joker_spritesheet_idx = s_joker_get_spritesheet_idx(joker->id);
     int joker_idx = s_joker_get_sprite_idx_in_sheet(joker->id, joker_spritesheet_idx);
     int joker_pb = s_allocate_pb_if_needed(joker->id);
-    s_joker_pb_add_sprite_user(joker_pb);
+    Sprite* sprite = sprite_new(
+        JOKER_SPRITE,
+        ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
+        ATTR1_SIZE_32,
+        joker_pb,
+        layer
+    );
 
+    if (sprite == NULL)
+    {
+        MGBA_FUNC_ERROR("Failed to allocate sprite");
+        if (s_joker_pb_get_num_sprite_users(joker_pb) == 0)
+            s_joker_spritesheet_pb_map[joker_spritesheet_idx] = UNDEFINED;
+        s_used_layers[layer] = false;
+        sprite_object_destroy((SpriteObject*)joker_object);
+        POOL_FREE(JokerObject, joker_object);
+        return NULL;
+    }
+
+    s_joker_pb_add_sprite_user(joker_pb);
     memcpy32(
-        &tile_mem[TILE_MEM_OBJ_CHARBLOCK0_IDX][tile_index],
+        &tile_mem[TILE_MEM_OBJ_CHARBLOCK0_IDX][sprite_get_tid(sprite)],
         &joker_gfxTiles[joker_spritesheet_idx][joker_idx * TILE_SIZE * JOKER_SPRITE_TILES],
         TILE_SIZE * JOKER_SPRITE_TILES
     );
 
-    sprite_object_set_sprite(
-        (SpriteObject*)joker_object,
-        sprite_new(
-            JOKER_SPRITE,
-            ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
-            ATTR1_SIZE_32,
-            tile_index,
-            joker_pb,
-            layer
-        )
-    );
-
+    sprite_object_set_sprite((SpriteObject*)joker_object, sprite);
     return joker_object;
 }
 
@@ -382,23 +397,22 @@ int joker_roll_id(enum JokerRarity joker_rarity, enum RngSequence key)
 {
     // Now determine how many jokers are available based on the rarity
     int jokers_avail_size = get_num_rollable_jokers();
+    int fallback_joker_id = BASIC_JOKER_ID;
 
     if (jokers_avail_size == 0)
-        return UNDEFINED;
+    {
+        MGBA_FUNC_WARN("Absolutely no rollable jokers left");
+        return fallback_joker_id;
+    }
 
     int matching_joker_ids[jokers_avail_size];
-    int fallback_random_idx = rng_get_u32(key) % jokers_avail_size;
-    int fallback_random_joker_id = UNDEFINED;
     int match_count = 0;
 
     BitsetItr itr = bitset_itr_create(&s_rollable_jokers_bitset);
 
-    int i = 0;
-    int joker_id = UNDEFINED;
+    int joker_id = fallback_joker_id;
     while ((joker_id = bitset_itr_next(&itr)) != UNDEFINED)
     {
-        if (i++ == fallback_random_idx)
-            fallback_random_joker_id = joker_id;
         const JokerInfo* info = get_joker_registry_entry(joker_id);
         if (info->rarity == joker_rarity)
         {
@@ -406,17 +420,17 @@ int joker_roll_id(enum JokerRarity joker_rarity, enum RngSequence key)
         }
     }
 
-    int selected_joker_id = (match_count > 0) ? matching_joker_ids[rng_get_u32(key) % match_count]
-                                              : fallback_random_joker_id;
+    if (match_count <= 0)
+    {
+        MGBA_FUNC_WARN("No rollable joker id of rarity %d", joker_rarity);
+        return fallback_joker_id;
+    }
 
-    return selected_joker_id;
+    return matching_joker_ids[rng_get_u32(key) % match_count];
 }
 
 Item* joker_object_roll_new(enum RngSequence key)
 {
-    if (no_rollable_jokers())
-        return NULL;
-
     int joker_id = 0;
 #ifdef TEST_JOKER_ID0 // Allow defining an ID for a joker to always appear in shop and be tested
     if (joker_is_rollable(TEST_JOKER_ID0))
@@ -436,13 +450,20 @@ Item* joker_object_roll_new(enum RngSequence key)
         joker_id = joker_roll_id(joker_get_random_rarity(key), key);
     }
 
-    // If for some reason only no joker is left, don't make another
-    if (joker_id == UNDEFINED)
+    Joker* joker = joker_new(joker_id);
+    GBAL_RETURN_IF_NULL(joker, NULL);
+
+    Item* joker_object = (Item*)joker_object_new(joker);
+    if (joker_object == NULL)
+    {
+        MGBA_FUNC_ERROR("Failed to create JokerObject of ID %d", joker_id);
+        joker_destroy(&joker);
         return NULL;
+    }
 
     joker_set_rollable(joker_id, false);
 
-    return (Item*)joker_object_new(joker_new(joker_id));
+    return joker_object;
 }
 
 /**

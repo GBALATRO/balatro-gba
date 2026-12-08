@@ -16,6 +16,7 @@
 #include "joker.h"
 #include "layout.h"
 #include "list.h"
+#include "mgba_logger.h"
 #include "selection_grid.h"
 #include "skip_tag.h"
 #include "soundbank.h"
@@ -103,6 +104,13 @@ static const BG_POINT CARD_DISCARD_PNT           = {240,     70};
 static const BG_POINT HAND_START_POS             = {120,     90};
 static const BG_POINT HAND_PLAY_POS              = {120,     70};
 // clang-format on
+
+/*******************************************************************************
+ * Static forward declarations
+ ******************************************************************************/
+
+static void start_undiscarded_card_animation(CardObject** undiscarded_card_object);
+static void finish_undiscarded_card_animation(CardObject** undiscarded_card_object);
 
 /*******************************************************************************
  * ROUND SELECTIONGRID
@@ -1108,7 +1116,15 @@ static inline void card_draw(void)
         get_hand_top() >= MAX_HAND_SIZE - 1)
         return;
 
-    CardObject* card_object = card_object_new(deck_pop());
+    Card* card = deck_pop();
+    CardObject* card_object = card_object_new(card);
+
+    if (card_object == NULL)
+    {
+        MGBA_FUNC_ERROR("Failed to create card_object for drawn card");
+        deck_push(card); // Get back in there
+        return;
+    }
 
     const FIXED deck_x = int2fx(CARD_DRAW_POS.x);
     const FIXED deck_y = int2fx(CARD_DRAW_POS.y);
@@ -1162,7 +1178,7 @@ static inline enum GameState check_game_over_state(void)
     return GAME_STATE_UNDEFINED;
 }
 
-static inline void round_discarded_cards_loop(void)
+static inline void round_undiscard_loop(void)
 {
     // Discarded cards loop (mainly for shuffling)
     if (hand_nb_held_cards() == 0 && get_hand_state() == HAND_SHUFFLING && s_discard_top >= -1 &&
@@ -1184,38 +1200,19 @@ static inline void round_discarded_cards_loop(void)
         change_background(BG_ROUND_END, false);
 
         // We take each discarded card and put it back into the deck with a short animation
-        static CardObject* discarded_card_object = NULL;
-        if (s_discard_top >= 0 && discarded_card_object == NULL)
+        static CardObject* undiscarded_card_object = NULL;
+        if (s_discard_top >= 0 && undiscarded_card_object == NULL)
         {
-            discarded_card_object = card_object_new(discard_pop());
-
-            // Set the sprite for the discarded card object. Reuse Id 0 to save a sprite
-            card_object_set_sprite_face_down(discarded_card_object, g_game_vars.deck, 0);
-            sprite_object_reset_transform((SpriteObject*)discarded_card_object);
-
-            discarded_card_object->tx = int2fx(204);
-            discarded_card_object->ty = int2fx(112);
-            discarded_card_object->x = int2fx(240);
-            discarded_card_object->y = int2fx(80);
+            start_undiscarded_card_animation(&undiscarded_card_object);
         }
-        else
+        else if (undiscarded_card_object->y >= undiscarded_card_object->ty)
         {
-            if (discarded_card_object->y >= discarded_card_object->ty)
-            {
-                deck_push(discarded_card_object->card); // Put the card back into the deck
-                card_object_destroy(&discarded_card_object);
-
-                play_sfx(
-                    SFX_CARD_DRAW,
-                    MM_BASE_PITCH_RATE + PITCH_STEP_UNDISCARD_SFX,
-                    SFX_DEFAULT_VOLUME
-                );
-            }
+            finish_undiscarded_card_animation(&undiscarded_card_object);
         }
 
         // If there are no more discarded cards, stop shuffling
         // After HAND_SHUFFLING the round is over
-        if (s_discard_top == -1 && discarded_card_object == NULL)
+        if (s_discard_top == -1 && undiscarded_card_object == NULL)
         {
             if (g_game_vars.current_blind > BLIND_TYPE_BIG)
             {
@@ -1227,6 +1224,49 @@ static inline void round_discarded_cards_loop(void)
             game_change_state(GAME_STATE_ROUND_END);
         }
     }
+}
+
+// @p undiscarded_card_object needs to be a pointer to pointer so destroy works properly
+static inline void start_undiscarded_card_animation(CardObject** undiscarded_card_object)
+{
+    Card* undiscarded_card = discard_pop();
+    *undiscarded_card_object = card_object_new(undiscarded_card);
+    if (*undiscarded_card_object == NULL)
+    {
+        MGBA_FUNC_ERROR("Failed to create CardObject for undiscarded card");
+        deck_push(undiscarded_card);
+        return;
+    }
+
+    // Set the sprite for the discarded card object. Reuse Id 0 to save a sprite
+    card_object_set_sprite_face_down(*undiscarded_card_object, g_game_vars.deck, 0);
+    if ((*undiscarded_card_object)->sprite == NULL)
+    {
+        MGBA_FUNC_ERROR("Failed to set sprite for undiscarded card");
+        card_object_destroy(undiscarded_card_object);
+
+        // Skip the animation and push directly into the deck.
+        deck_push(undiscarded_card);
+        return;
+    }
+
+    sprite_object_reset_transform((SpriteObject*)*undiscarded_card_object);
+
+    (*undiscarded_card_object)->tx = int2fx(204);
+    (*undiscarded_card_object)->ty = int2fx(112);
+    (*undiscarded_card_object)->x = int2fx(240);
+    (*undiscarded_card_object)->y = int2fx(80);
+}
+
+// @p undiscarded_card_object needs to be a pointer to pointer so destroy works properly
+static inline void finish_undiscarded_card_animation(CardObject** undiscarded_card_object)
+{
+    GBAL_RETURN_IF_NULL(undiscarded_card_object, RET_NONE);
+    GBAL_RETURN_IF_NULL(*undiscarded_card_object, RET_NONE);
+    deck_push((*undiscarded_card_object)->card);
+    card_object_destroy(undiscarded_card_object);
+
+    play_sfx(SFX_CARD_DRAW, MM_BASE_PITCH_RATE + PITCH_STEP_UNDISCARD_SFX, SFX_DEFAULT_VOLUME);
 }
 
 static inline void select_cards_in_played_hand(void)
@@ -2140,23 +2180,25 @@ void round_on_init(void)
         CUR_BLIND_TOKEN_POS.x,
         CUR_BLIND_TOKEN_POS.y,
         PLAYING_BLIND_TOKEN_LAYER
-    ); // Create the blind token sprite at the top left corner
-    // TODO: Hide blind token and display it after sliding blind rect animation
-    // if (g_game_vars.playing_blind_token != NULL)
-    //{
-    //    sprite_hide(g_game_vars.playing_blind_token); // Hide the blind token sprite for now
-    //}
+    );
+
+    if (g_game_vars.playing_blind_token == NULL)
+    {
+        MGBA_FUNC_ERROR("Failed to create round playing blind token");
+    }
+
     sprite_destroy(&g_game_vars.round_end_blind_token);
-    g_game_vars.round_end_blind_token = blind_token_new(
-        g_game_vars.current_blind,
-        81,
-        86,
-        ROUND_END_BLIND_TOKEN_LAYER
-    ); // Create the blind token sprite for round end
+    g_game_vars.round_end_blind_token =
+        blind_token_new(g_game_vars.current_blind, 81, 86, ROUND_END_BLIND_TOKEN_LAYER);
+    if (g_game_vars.round_end_blind_token == NULL)
+    {
+        MGBA_FUNC_ERROR("Failed to create round end blind token");
+    }
 
     if (g_game_vars.round_end_blind_token != NULL)
     {
-        sprite_hide(g_game_vars.round_end_blind_token); // Hide the blind token sprite for now
+        // Hide the blind token sprite for now and display it at round end
+        sprite_hide(g_game_vars.round_end_blind_token);
     }
 
     Rect blind_req_text_rect = BLIND_REQ_TEXT_RECT;
@@ -2218,7 +2260,7 @@ void round_on_update(void)
 
     round_process_card_draw();
 
-    round_discarded_cards_loop();
+    round_undiscard_loop();
 
     s_discarded_card = false;
 
