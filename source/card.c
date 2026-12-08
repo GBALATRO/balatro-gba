@@ -65,6 +65,7 @@ bool get_cards_more_readable(void)
 Card* card_new(u8 suit, u8 rank)
 {
     Card* card = POOL_GET(Card);
+    GBAL_RETURN_IF_NULL(card, NULL);
 
     card->suit = suit;
     card->rank = rank;
@@ -74,6 +75,8 @@ Card* card_new(u8 suit, u8 rank)
 
 void card_destroy(Card** card)
 {
+    GBAL_RETURN_IF_NULL(card, RET_NONE);
+    GBAL_RETURN_IF_NULL(*card, RET_NONE);
     POOL_FREE(Card, *card);
     *card = NULL;
 }
@@ -100,6 +103,7 @@ u8 card_get_value(Card* card)
 CardObject* card_object_new(Card* card)
 {
     CardObject* card_object = POOL_GET(CardObject);
+    GBAL_RETURN_IF_NULL(card_object, NULL);
     sprite_object_init((SpriteObject*)card_object);
     card_object->card = card;
 
@@ -111,8 +115,8 @@ CardObject* card_object_new(Card* card)
 
 void card_object_destroy(CardObject** card_object)
 {
-    if (*card_object == NULL)
-        return;
+    GBAL_RETURN_IF_NULL(card_object, RET_NONE);
+    GBAL_RETURN_IF_NULL(*card_object, RET_NONE);
     sprite_object_destroy((SpriteObject*)(*card_object));
     POOL_FREE(CardObject, *card_object);
     *card_object = NULL;
@@ -120,51 +124,41 @@ void card_object_destroy(CardObject** card_object)
 
 void card_object_set_sprite(CardObject* card_object, s16 layer)
 {
-    int tile_index = sprite_type_alloc_avail_tid(CARD_SPRITE);
-    if (tile_index == UNDEFINED)
-    {
-        MGBA_FUNC_ERROR("Cannot allocate new Card Sprite");
-        return;
-    }
-
-    const unsigned int* card_tiles = s_more_readable ? deck_big_gfxTiles : deck_gfxTiles;
-    memcpy32(
-        &tile_mem[TILE_MEM_OBJ_CHARBLOCK0_IDX][tile_index],
-        &card_tiles[CARD_SPRITE_LUT[card_object->card->suit][card_object->card->rank] * TILE_SIZE],
-        TILE_SIZE * CARD_SPRITE_TILES
-    );
     Sprite* sprite = sprite_new(
         CARD_SPRITE,
         ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
         ATTR1_SIZE_32,
-        tile_index,
         CARD_PB,
-        layer
+        sprite_type_get_starting_layer(CARD_SPRITE) + layer
     );
+    GBAL_RETURN_IF_NULL(sprite, RET_NONE);
+
+    const unsigned int* card_tiles = s_more_readable ? deck_big_gfxTiles : deck_gfxTiles;
+    memcpy32(
+        &tile_mem[TILE_MEM_OBJ_CHARBLOCK0_IDX][sprite_get_tid(sprite)],
+        &card_tiles[CARD_SPRITE_LUT[card_object->card->suit][card_object->card->rank] * TILE_SIZE],
+        TILE_SIZE * CARD_SPRITE_TILES
+    );
+
     sprite_object_set_sprite((SpriteObject*)card_object, sprite);
 }
 
 void card_object_set_sprite_face_down(CardObject* card_object, enum DeckType deck, s16 layer)
 {
-    int tile_index = sprite_type_alloc_avail_tid(CARD_SPRITE);
-    if (tile_index == UNDEFINED)
-    {
-        MGBA_FUNC_ERROR("Cannot allocate new face down Card Sprite");
-        return;
-    }
-
-    memcpy32(
-        &tile_mem[TILE_MEM_OBJ_CHARBLOCK0_IDX][tile_index],
-        &decks_face_down_gfxTiles[DECK_SPRITE_LUT[deck] * TILE_SIZE],
-        TILE_SIZE * CARD_SPRITE_TILES
-    );
     Sprite* sprite = sprite_new(
         CARD_SPRITE,
         ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
         ATTR1_SIZE_32,
-        tile_index,
         DECK_PB,
         layer
+    );
+
+    GBAL_RETURN_IF_NULL(sprite, RET_NONE);
+
+    memcpy32(
+        &tile_mem[TILE_MEM_OBJ_CHARBLOCK0_IDX][sprite_get_tid(sprite)],
+        &decks_face_down_gfxTiles[DECK_SPRITE_LUT[deck] * TILE_SIZE],
+        TILE_SIZE * CARD_SPRITE_TILES
     );
     sprite_object_set_sprite((SpriteObject*)card_object, sprite);
 }

@@ -84,16 +84,33 @@ static List sprite_objects_list = LIST_DEFAULT;
  */
 static s16 s_sprite_starting_layers[MAX_SPRITE_TYPE] = {0};
 
+static int sprite_type_alloc_tid_slot(enum SpriteType sprite_type);
+static void sprite_type_free_tid_slot(enum SpriteType sprite_type, int tid_slot);
+static int tid_slot_to_tid(enum SpriteType sprite_type, int tid_slot);
+
 // Sprite methods
-Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, int tid, u32 pb, int layer)
+Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, u32 pb, int layer)
 {
     Sprite* sprite = POOL_GET(Sprite);
+    GBAL_RETURN_IF_NULL(sprite, NULL);
     s16 sprite_index = sprite_type_get_starting_layer(sprite_type) + layer;
+
+    int tid_slot = sprite_type_alloc_tid_slot(sprite_type);
+
+    if (tid_slot == UNDEFINED)
+    {
+        MGBA_FUNC_ERROR("Failed to allocate tid slot for sprite of type %d", sprite_type);
+        POOL_FREE(Sprite, sprite);
+        return NULL;
+    }
+
+    int tid = tid_slot_to_tid(sprite_type, tid_slot);
 
     sprite->type = sprite_type;
     sprite->obj = NULL;
     sprite->aff = NULL;
-    sprite->tid_slot = (tid - s_sprite_starting_tids[sprite_type]) / s_sprite_sizes[sprite_type];
+    sprite->tid_slot = tid_slot;
+
     sprite->idx = sprite_index;
     sprite->mode = a0 & ATTR0_MODE_MASK;
 
@@ -103,6 +120,8 @@ Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, int tid, u32 pb,
     }
     else
     {
+        MGBA_FUNC_ERROR("No free sprite in sprite_index %d", sprite_index);
+        sprite_type_free_tid_slot(sprite_type, tid_slot);
         POOL_FREE(Sprite, sprite);
         return NULL;
     }
@@ -123,7 +142,10 @@ Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, int tid, u32 pb,
 
         if (aff_index == MAX_AFFINES)
         {
+            MGBA_FUNC_ERROR("No more free affine sprites to allocate");
+            s_used_sprites[sprite_index] = NULL;
             POOL_FREE(Sprite, sprite);
+            sprite_type_free_tid_slot(sprite_type, tid_slot);
             return NULL;
         }
 
@@ -143,9 +165,19 @@ Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, int tid, u32 pb,
     return sprite;
 }
 
+/**
+ * @brief Converts the index of a TID slot to the index in tile memory where the tiles are stored
+ */
+static inline int tid_slot_to_tid(enum SpriteType sprite_type, int tid_slot)
+{
+    return s_sprite_starting_tids[sprite_type] + tid_slot * s_sprite_sizes[sprite_type];
+}
+
 void sprite_destroy(Sprite** sprite)
 {
+    GBAL_RETURN_IF_NULL(sprite, RET_NONE);
     if (*sprite == NULL)
+        // Not logging an error because this is not an error
         return;
 
     obj_hide((*sprite)->obj);
@@ -157,7 +189,7 @@ void sprite_destroy(Sprite** sprite)
 
     s_used_sprites[(*sprite)->idx] = NULL;
 
-    bitset_set_idx(s_sprite_used_tid_slots_bitsets[(*sprite)->type], (*sprite)->tid_slot, false);
+    sprite_type_free_tid_slot((*sprite)->type, (*sprite)->tid_slot);
 
     POOL_FREE(Sprite, *sprite);
 
@@ -167,21 +199,39 @@ void sprite_destroy(Sprite** sprite)
 int sprite_get_tid(Sprite* sprite)
 {
     GBAL_RETURN_IF_NULL(sprite, UNDEFINED);
-    return s_sprite_starting_tids[sprite->type] + sprite->tid_slot * s_sprite_sizes[sprite->type];
+    return tid_slot_to_tid(sprite->type, sprite->tid_slot);
 }
 
-int sprite_type_alloc_avail_tid(enum SpriteType sprite_type)
+/**
+ * @brief Allocate an available TID slot for a certain SpriteType and mark it as used.
+ * The slot must be freed with sprite_type_free_tid_slot()
+ *
+ * @param sprite_type The sprite type to allocate the TID for
+ * @return Newly allocated TID slot, or UNDEFINED on failure
+ */
+static inline int sprite_type_alloc_tid_slot(enum SpriteType sprite_type)
 {
-    // Get first available free tid slot
     int tid_slot = bitset_set_next_free_idx(s_sprite_used_tid_slots_bitsets[sprite_type]);
 
     if (tid_slot == UNDEFINED)
     {
         MGBA_FUNC_ERROR("Maximum sprite count for type %d exceeded", sprite_type);
-        return tid_slot;
     }
 
-    return s_sprite_starting_tids[sprite_type] + tid_slot * s_sprite_sizes[sprite_type];
+    return tid_slot;
+}
+
+/**
+ * @brief Free a previously allocated TID slot for a specified sprite type.
+ *
+ * @param sprite_type   The type the TID was previously allocated for.
+ *                      If the TID slot was allocated for a different sprite type, errors will occur
+ * @param tid_slot   A TID slot returned by sprite_type_alloc_tid_slot for this type.
+ *                   Freeing a valid slot that is not allocated is a no-op.
+ */
+static inline void sprite_type_free_tid_slot(enum SpriteType sprite_type, int tid_slot)
+{
+    bitset_set_idx(s_sprite_used_tid_slots_bitsets[sprite_type], tid_slot, false);
 }
 
 s16 sprite_type_get_starting_layer(enum SpriteType sprite_type)

@@ -90,7 +90,10 @@ typedef struct
     u16 mode;
 
     /**
-     * @brief Index of the Sprite's tile data in memory, relative to the Sprite type's starting tid
+     * @brief The index of the tile memory slot the sprite's tiles are stored for its sprite type.
+     * Each sprite type has predefined slots allocated in tile memory, each slot large enough
+     * for the tiles of a single sprite.
+     * Each sprite is allocated a slot for its tiles for its lifetime.
      */
     int tid_slot;
 
@@ -167,19 +170,18 @@ typedef struct
  * @param sprite_type type of the sprite
  * @param a0 attribute 0 of OBJ_ATTR
  * @param a1 attribute 1 of OBJ_ATTR
- * @param tid base tile index of sprite, part of attribute 2
  * @param pb Palette-bank
  * @param layer index in memory, relative the Sprite type's starting layer
  *
  * @return Valid Sprite if allocations are successful.
  *         Otherwise, return **NULL**.
  */
-Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, int tid, u32 pb, int layer);
+Sprite* sprite_new(enum SpriteType sprite_type, u16 a0, u16 a1, u32 pb, int layer);
 
 /**
  * @brief Destroy Sprite
  *
- * @param sprite pointer to a pointer of Sprite to destroy. No action if **NULL**.
+ * @param sprite pointer to a pointer of Sprite to destroy. No action if *sprite == NULL.
  */
 void sprite_destroy(Sprite** sprite);
 
@@ -190,14 +192,6 @@ void sprite_destroy(Sprite** sprite);
  * @return tile index of the requested Sprite
  */
 int sprite_get_tid(Sprite* sprite);
-
-/**
- * @brief Allocate an available tile index for a certain SpriteType and mark it as used
- *
- * @param sprite_type
- * @return index in tiles memory where to put the sprite tiles
- */
-int sprite_type_alloc_avail_tid(enum SpriteType sprite_type);
 
 /**
  * @brief Get the starting layer of a certain type of sprite
