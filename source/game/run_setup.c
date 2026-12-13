@@ -99,7 +99,7 @@ static void resume_substate_init(void);
 static inline void setup_deck_sprite(void);
 
 // clang-format off
-static StateInfo state_info[] =
+static const StateInfo state_info[] =
 {
     [RUN_SETUP_SUBSTATE_CHOOSE_DECK] = STATE_INFO_INIT_UPDATE_FN(
         choose_deck_substate_init, 

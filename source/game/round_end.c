@@ -145,7 +145,7 @@ static void round_end_dismiss_round_end_panel(void);
 static void round_end_extend_black_panel_down(int black_panel_bottom);
 
 // clang-format off
-static StateInfo state_info[] =
+static const StateInfo state_info[] =
 {
     [ROUND_END_START]           = STATE_INFO_UPDATE_FN_ONLY(round_end_start),
     [START_EXPAND_POPUP]        = STATE_INFO_UPDATE_FN_ONLY(round_end_start_expand_popup),

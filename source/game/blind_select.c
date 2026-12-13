@@ -69,7 +69,7 @@ enum BlindSelectState
 };
 
 // clang-format off
-static StateInfo state_info[] = {
+static const StateInfo state_info[] = {
     [START_ANIM_SEQ]            = STATE_INFO_UPDATE_FN_ONLY(blind_select_start_anim_seq),
     [BLIND_SELECT]              = STATE_INFO_UPDATE_FN_ONLY(blind_select_handle_input),
     [APPLY_BLIND_TAGS]          = STATE_INFO_INIT_UPDATE_FN(

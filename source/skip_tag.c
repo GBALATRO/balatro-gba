@@ -324,7 +324,7 @@ static void skip_tag_search_for_event(void);
 static void skip_tag_trigger_for_event(void);
 static void skip_tag_remove_for_event(void);
 
-static StateInfo tag_process_state_fn[SKIP_TAG_PROCESS_STATE_MAX] = {
+static const StateInfo tag_process_state_fn[SKIP_TAG_PROCESS_STATE_MAX] = {
     STATE_INFO_UPDATE_FN_ONLY(skip_tag_search_for_event),
     STATE_INFO_UPDATE_FN_ONLY(skip_tag_trigger_for_event),
     STATE_INFO_UPDATE_FN_ONLY(skip_tag_remove_for_event)
