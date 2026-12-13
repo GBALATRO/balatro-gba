@@ -55,7 +55,7 @@ static void play_on_pressed(void);
 static void options_on_pressed(void);
 
 // clang-format off
-static SelectionGridRow main_menu_selection_rows[] = {
+static const SelectionGridRow main_menu_selection_rows[] = {
     {
         0,
         main_menu_return_row_size,
@@ -65,7 +65,7 @@ static SelectionGridRow main_menu_selection_rows[] = {
     },
 };
 
-static Button main_menu_buttons[] = {
+static const Button main_menu_buttons[] = {
     {PLAY_BUTTON_OUTLINE_PID,    PLAY_BUTTON_MAIN_COLOR_PID,    play_on_pressed,    NULL},
     {OPTIONS_BUTTON_OUTLINE_PID, OPTIONS_BUTTON_MAIN_COLOR_PID, options_on_pressed, NULL},
 };

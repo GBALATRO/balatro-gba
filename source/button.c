@@ -5,7 +5,7 @@
 
 #include <tonc.h>
 
-void button_set_highlight(Button* button, bool highlight)
+void button_set_highlight(const Button* button, bool highlight)
 {
     if (button == NULL)
         return;
@@ -15,7 +15,7 @@ void button_set_highlight(Button* button, bool highlight)
     memset16(&pal_bg_mem[button->border_pal_idx], set_color, 1);
 }
 
-void button_press(Button* button)
+void button_press(const Button* button)
 {
     if (button == NULL || button->on_pressed == NULL ||
         (button->can_be_pressed != NULL && !button->can_be_pressed()))

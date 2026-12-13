@@ -61,7 +61,7 @@ typedef struct
  * @param button The button to modify. No-op on NULL.
  * @param highlight true to highlight, false to unhighlight.
  */
-void button_set_highlight(Button* button, bool highlight);
+void button_set_highlight(const Button* button, bool highlight);
 
 /**
  * @brief Execute a button press, by calling the button's @ref on_pressed function.
@@ -72,6 +72,6 @@ void button_set_highlight(Button* button, bool highlight);
  *
  * @param button The button being pressed. No-op on NULL.
  */
-void button_press(Button* button);
+void button_press(const Button* button);
 
 #endif // BUTTON_H

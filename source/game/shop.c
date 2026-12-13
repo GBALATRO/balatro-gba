@@ -165,7 +165,7 @@ static bool shop_reroll_row_on_selection_changed(
 );
 static void shop_reroll_row_on_key_transit(SelectionGrid* selection_grid, Selection* selection);
 
-static SelectionGridRow shop_selection_rows[] = {
+static const SelectionGridRow shop_selection_rows[] = {
     {0, jokers_sel_row_get_size,  jokers_sel_row_on_selection_changed,  jokers_sel_row_on_key_transit,  {.wrap = false, .has_h_exit_idx = false, .h_exit_idx = 0}},
     {1, shop_top_row_get_size,    shop_top_row_on_selection_changed,    shop_top_row_on_key_transit,    {.wrap = false, .has_h_exit_idx = false, .h_exit_idx = 0}},
     {2, shop_reroll_row_get_size, shop_reroll_row_on_selection_changed, shop_reroll_row_on_key_transit, {.wrap = false, .has_h_exit_idx = true, .h_exit_idx = 1} },
@@ -184,9 +184,17 @@ static SelectionGrid shop_selection_grid = {
 static void next_round_on_pressed(void);
 static void reroll_on_pressed(void);
 static bool reroll_can_be_pressed(void);
-static Button next_round_button =
-    {NEXT_ROUND_BTN_SELECTED_BORDER_PAL_IDX, NEXT_ROUND_BTN_PAL_IDX, next_round_on_pressed, NULL};
-static Button reroll_button = {
+
+// clang-format currently insists on making these two buttons inconsistent
+// clang-format off
+static const Button next_round_button = {
+    NEXT_ROUND_BTN_SELECTED_BORDER_PAL_IDX, 
+    NEXT_ROUND_BTN_PAL_IDX, 
+    next_round_on_pressed, 
+    NULL
+};
+// clang-format on
+static const Button reroll_button = {
     REROLL_BTN_SELECTED_BORDER_PAL_IDX,
     REROLL_BTN_PAL_IDX,
     reroll_on_pressed,

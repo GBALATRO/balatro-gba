@@ -89,7 +89,7 @@ static bool regular_button_row_on_selection_changed(
 );
 
 // clang-format off
-static SelectionGridRow options_menu_selection_rows[] = {
+static const SelectionGridRow options_menu_selection_rows[] = {
     {
         GAME_SPEED_ROW_IDX,
         options_menu_return_upper_rows_size,
@@ -128,7 +128,7 @@ static SelectionGridRow options_menu_selection_rows[] = {
     }
 };
 
-static Button options_menu_buttons[NB_OPTIONS_ROWS][2] = {
+static const Button options_menu_buttons[NB_OPTIONS_ROWS][2] = {
     {{SPEED_BUTTON_OUTLINE_COLOR_PAL_IDX,    MENU_BUTTON_MAIN_COLOR_PAL_IDX, NULL,                     NULL}},
     {
         {CONTRAST_BUTTON_OUTLINE_COLOR_PAL_IDX, MENU_BUTTON_MAIN_COLOR_PAL_IDX, high_contrast_on_pressed, NULL},
@@ -142,7 +142,7 @@ static Button options_menu_buttons[NB_OPTIONS_ROWS][2] = {
     }
 };
 
-static Button game_speed_buttons[] = {
+static const Button game_speed_buttons[] = {
     {SPEED_DOWN_BUTTON_OUTLINE_COLOR_PAL_IDX, MENU_BUTTON_MAIN_COLOR_PAL_IDX, game_speed_down_on_pressed, NULL},
     {SPEED_UP_BUTTON_OUTLINE_COLOR_PAL_IDX,   MENU_BUTTON_MAIN_COLOR_PAL_IDX, game_speed_up_on_pressed,   NULL},
 };

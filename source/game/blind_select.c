@@ -133,7 +133,7 @@ static bool blind_select_row_on_selection_changed(
 );
 
 // clang-format off
-static SelectionGridRow blind_select_selection_rows[] = {
+static const SelectionGridRow blind_select_selection_rows[] = {
     {
         BLIND_ROW,
         blind_select_get_selection_row_size,
@@ -161,7 +161,7 @@ static SelectionGrid blind_select_selection_grid = {
 static void select_on_pressed(void);
 static void skip_on_pressed(void);
 
-static Button blind_select_buttons[] = {
+static const Button blind_select_buttons[] = {
     {BLIND_SELECT_BTN_OUTLINE_COLOR_PAL_IDX, BLIND_SELECT_BTN_MAIN_COLOR_PAL_IDX, select_on_pressed, NULL},
     {BLIND_SKIP_BTN_OUTLINE_COLOR_PAL_IDX,   BLIND_SKIP_BTN_MAIN_COLOR_PAL_IDX,   skip_on_pressed,   NULL}
 };

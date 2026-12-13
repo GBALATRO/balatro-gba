@@ -194,7 +194,7 @@ static void tab_set_highlight(enum RunSetupTab tab_sel);
 static void run_setup_tabs_update(void);
 
 // clang-format off
-static Button tabs_buttons[RUN_SETUP_TAB_MAX] = {
+static const Button tabs_buttons[RUN_SETUP_TAB_MAX] = {
     {NEW_RUN_BTN_OUTLINE_COLOR_PAL_IDX, RED_BTN_MAIN_COLOR_PAL_IDX, NULL, NULL},
     {RESUME_BTN_OUTLINE_COLOR_PAL_IDX,  RED_BTN_MAIN_COLOR_PAL_IDX, NULL, NULL},
 };
@@ -228,7 +228,7 @@ static void play_on_pressed(void);
 static void back_on_pressed(void);
 
 // clang-format off
-static Button back_button = {
+static const Button back_button = {
     BACK_BTN_OUTLINE_COLOR_PAL_IDX, BACK_BTN_MAIN_COLOR_PAL_IDX,
     back_on_pressed, NULL
 };
@@ -270,7 +270,7 @@ static int seed_play_get_row_size(void);
 static void seed_play_row_on_key_transit(SelectionGrid* selection_grid, Selection* selection);
 
 // clang-format off
-static SelectionGridRow choose_deck_rows[RUN_SETUP_DECK_ROW_MAX] = {
+static const SelectionGridRow choose_deck_rows[RUN_SETUP_DECK_ROW_MAX] = {
     {
         RUN_SETUP_DECK_ROW_CHANGE_DECK,
         change_deck_get_row_size,
@@ -306,13 +306,15 @@ static SelectionGrid choose_deck_selection_grid = {
 
 static void change_deck_on_pressed(void);
 
-static Button change_deck_button = {
+static const Button change_deck_button = {
     CHANGE_DECK_BTN_OUTLINE_COLOR_PAL_IDX,
     CHANGE_DECK_BTN_MAIN_COLOR_PAL_IDX,
     change_deck_on_pressed,
     NULL
 };
 
+// This array is not const because there is code that modifies the palette index for the seed button
+// TODO: Change this behavior? Separate the button from the array?
 // clang-format off
 // Seed button is disabled by default but can be enabled by clicking the toggle just next to it
 static Button choose_deck_bottom_buttons[RUN_SETUP_DECK_BB_MAX] = {
@@ -422,7 +424,7 @@ static bool choose_seed_row_on_selection_changed(
 );
 
 // clang-format off
-static SelectionGridRow choose_seed_selection_rows[] = {
+static const SelectionGridRow choose_seed_selection_rows[] = {
     // First 4 rows are the seed keyboard itself.
     {
         RUN_SETUP_SEED_ROW_KEY0,
@@ -487,7 +489,7 @@ static void keyboard_button_on_pressed(void);
     }                                                                           \
 
 // Button at [3][0] is there for consistency but is not used since it corresponds to the "Random" key
-static Button keyboard_buttons[KEYBOARD_HEIGHT * KEYBOARD_WIDTH] = {
+static const Button keyboard_buttons[KEYBOARD_HEIGHT * KEYBOARD_WIDTH] = {
     // Row 0
     DEF_SEED_KEYBOARD_BUTTON_OBJECT(1),
     DEF_SEED_KEYBOARD_BUTTON_OBJECT(2),
@@ -532,7 +534,7 @@ static Button keyboard_buttons[KEYBOARD_HEIGHT * KEYBOARD_WIDTH] = {
     DEF_SEED_KEYBOARD_BUTTON_OBJECT(DEL)
 };
 
-static Button choose_seed_bottom_buttons[2] = {
+static const Button choose_seed_bottom_buttons[2] = {
     {
         PLAY_BTN_OUTLINE_COLOR_PAL_IDX, BLUE_BTN_MAIN_COLOR_PAL_IDX,
         play_on_pressed, NULL
@@ -761,7 +763,7 @@ static int change_deck_get_row_size(void)
  * @param sel Selection within `choose_deck_selection_grid`
  * @return a pointer to the currently hovered Button
  */
-static inline Button* change_deck_get_button_from_sel(const Selection* sel)
+static inline const Button* change_deck_get_button_from_sel(const Selection* sel)
 {
     switch (sel->y)
     {
@@ -823,7 +825,7 @@ static int seed_play_get_row_size(void)
 static void seed_play_row_on_key_transit(SelectionGrid* selection_grid, Selection* selection)
 {
     if (key_hit(KEY_CONFIRM))
-        button_press(&choose_deck_bottom_buttons[selection->x]);
+        button_press(change_deck_get_button_from_sel(selection));
 }
 
 // CHOOSE SEED
@@ -1035,7 +1037,7 @@ static void keyboard_button_on_pressed(void)
  * @param sel Selection in `choose_seed_selection_grid`
  * @return pointer to the Button at coordinates `sel` in grid
  */
-static inline Button* choose_seed_get_button_from_sel(const Selection* sel)
+static inline const Button* choose_seed_get_button_from_sel(const Selection* sel)
 {
     switch (sel->y)
     {
