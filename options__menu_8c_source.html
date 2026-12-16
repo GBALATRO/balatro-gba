@@ -217,7 +217,7 @@ $(function(){initNavTree('options__menu_8c_source.html','',''); });
 <div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span>);</div>
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span> </div>
 <div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span><span class="comment">// clang-format off</span></div>
-<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="keyword">static</span> <a class="code hl_struct" href="structSelectionGridRow.html">SelectionGridRow</a> options_menu_selection_rows[] = {</div>
+<div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span><span class="keyword">static</span> <span class="keyword">const</span> <a class="code hl_struct" href="structSelectionGridRow.html">SelectionGridRow</a> options_menu_selection_rows[] = {</div>
 <div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>    {</div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>        GAME_SPEED_ROW_IDX,</div>
 <div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>        options_menu_return_upper_rows_size,</div>
@@ -256,7 +256,7 @@ $(function(){initNavTree('options__menu_8c_source.html','',''); });
 <div class="line"><a id="l00128" name="l00128"></a><span class="lineno">  128</span>    }</div>
 <div class="line"><a id="l00129" name="l00129"></a><span class="lineno">  129</span>};</div>
 <div class="line"><a id="l00130" name="l00130"></a><span class="lineno">  130</span> </div>
-<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span><span class="keyword">static</span> <a class="code hl_struct" href="structButton.html">Button</a> options_menu_buttons[NB_OPTIONS_ROWS][2] = {</div>
+<div class="line"><a id="l00131" name="l00131"></a><span class="lineno">  131</span><span class="keyword">static</span> <span class="keyword">const</span> <a class="code hl_struct" href="structButton.html">Button</a> options_menu_buttons[NB_OPTIONS_ROWS][2] = {</div>
 <div class="line"><a id="l00132" name="l00132"></a><span class="lineno">  132</span>    {{SPEED_BUTTON_OUTLINE_COLOR_PAL_IDX,    MENU_BUTTON_MAIN_COLOR_PAL_IDX, NULL,                     NULL}},</div>
 <div class="line"><a id="l00133" name="l00133"></a><span class="lineno">  133</span>    {</div>
 <div class="line"><a id="l00134" name="l00134"></a><span class="lineno">  134</span>        {CONTRAST_BUTTON_OUTLINE_COLOR_PAL_IDX, MENU_BUTTON_MAIN_COLOR_PAL_IDX, high_contrast_on_pressed, NULL},</div>
@@ -270,7 +270,7 @@ $(function(){initNavTree('options__menu_8c_source.html','',''); });
 <div class="line"><a id="l00142" name="l00142"></a><span class="lineno">  142</span>    }</div>
 <div class="line"><a id="l00143" name="l00143"></a><span class="lineno">  143</span>};</div>
 <div class="line"><a id="l00144" name="l00144"></a><span class="lineno">  144</span> </div>
-<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span><span class="keyword">static</span> <a class="code hl_struct" href="structButton.html">Button</a> game_speed_buttons[] = {</div>
+<div class="line"><a id="l00145" name="l00145"></a><span class="lineno">  145</span><span class="keyword">static</span> <span class="keyword">const</span> <a class="code hl_struct" href="structButton.html">Button</a> game_speed_buttons[] = {</div>
 <div class="line"><a id="l00146" name="l00146"></a><span class="lineno">  146</span>    {SPEED_DOWN_BUTTON_OUTLINE_COLOR_PAL_IDX, MENU_BUTTON_MAIN_COLOR_PAL_IDX, game_speed_down_on_pressed, NULL},</div>
 <div class="line"><a id="l00147" name="l00147"></a><span class="lineno">  147</span>    {SPEED_UP_BUTTON_OUTLINE_COLOR_PAL_IDX,   MENU_BUTTON_MAIN_COLOR_PAL_IDX, game_speed_up_on_pressed,   NULL},</div>
 <div class="line"><a id="l00148" name="l00148"></a><span class="lineno">  148</span>};</div>
@@ -340,7 +340,7 @@ $(function(){initNavTree('options__menu_8c_source.html','',''); });
 <div class="line"><a id="l00212" name="l00212"></a><span class="lineno">  212</span>{</div>
 <div class="line"><a id="l00213" name="l00213"></a><span class="lineno">  213</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; NB_GAME_SPEED_BUTTONS; i++)</div>
 <div class="line"><a id="l00214" name="l00214"></a><span class="lineno">  214</span>    {</div>
-<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>        <a class="code hl_function" href="button_8h.html#ab07bc69b92e6642e2b986debfb152e48">button_set_highlight</a>(&amp;game_speed_buttons[i], i == highlighted_btn);</div>
+<div class="line"><a id="l00215" name="l00215"></a><span class="lineno">  215</span>        <a class="code hl_function" href="button_8h.html#af9c74781be1ddbb1e50e400331252415">button_set_highlight</a>(&amp;game_speed_buttons[i], i == highlighted_btn);</div>
 <div class="line"><a id="l00216" name="l00216"></a><span class="lineno">  216</span>    }</div>
 <div class="line"><a id="l00217" name="l00217"></a><span class="lineno">  217</span>}</div>
 <div class="line"><a id="l00218" name="l00218"></a><span class="lineno">  218</span> </div>
@@ -368,7 +368,7 @@ $(function(){initNavTree('options__menu_8c_source.html','',''); });
 <div class="line"><a id="l00240" name="l00240"></a><span class="lineno">  240</span> </div>
 <div class="line"><a id="l00241" name="l00241"></a><span class="lineno">  241</span>        <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; nb_buttons_in_row; i++)</div>
 <div class="line"><a id="l00242" name="l00242"></a><span class="lineno">  242</span>        {</div>
-<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>            <a class="code hl_function" href="button_8h.html#ab07bc69b92e6642e2b986debfb152e48">button_set_highlight</a>(&amp;options_menu_buttons[j][i], i == sel_btn.x &amp;&amp; j == sel_btn.y);</div>
+<div class="line"><a id="l00243" name="l00243"></a><span class="lineno">  243</span>            <a class="code hl_function" href="button_8h.html#af9c74781be1ddbb1e50e400331252415">button_set_highlight</a>(&amp;options_menu_buttons[j][i], i == sel_btn.x &amp;&amp; j == sel_btn.y);</div>
 <div class="line"><a id="l00244" name="l00244"></a><span class="lineno">  244</span>        }</div>
 <div class="line"><a id="l00245" name="l00245"></a><span class="lineno">  245</span>    }</div>
 <div class="line"><a id="l00246" name="l00246"></a><span class="lineno">  246</span>}</div>
@@ -556,7 +556,7 @@ $(function(){initNavTree('options__menu_8c_source.html','',''); });
 <div class="line"><a id="l00423" name="l00423"></a><span class="lineno">  423</span>            GAME_SPEED_ARROW_HIGHLIGHT_DURATION)</div>
 <div class="line"><a id="l00424" name="l00424"></a><span class="lineno">  424</span>    {</div>
 <div class="line"><a id="l00425" name="l00425"></a><span class="lineno">  425</span>        game_speed_arrow_highlight_start = UNDEFINED;</div>
-<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>        <a class="code hl_function" href="button_8h.html#ab07bc69b92e6642e2b986debfb152e48">button_set_highlight</a>(&amp;game_speed_buttons[game_speed_arrow_highlight_button], <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00426" name="l00426"></a><span class="lineno">  426</span>        <a class="code hl_function" href="button_8h.html#af9c74781be1ddbb1e50e400331252415">button_set_highlight</a>(&amp;game_speed_buttons[game_speed_arrow_highlight_button], <span class="keyword">false</span>);</div>
 <div class="line"><a id="l00427" name="l00427"></a><span class="lineno">  427</span>    }</div>
 <div class="line"><a id="l00428" name="l00428"></a><span class="lineno">  428</span>}</div>
 </div>
@@ -633,13 +633,13 @@ $(function(){initNavTree('options__menu_8c_source.html','',''); });
 <div class="line"><a id="l00524" name="l00524"></a><span class="lineno">  524</span>{</div>
 <div class="line"><a id="l00525" name="l00525"></a><span class="lineno">  525</span>    <span class="keywordflow">if</span> (prev_selection-&gt;y == row_idx)</div>
 <div class="line"><a id="l00526" name="l00526"></a><span class="lineno">  526</span>    {</div>
-<div class="line"><a id="l00527" name="l00527"></a><span class="lineno">  527</span>        <a class="code hl_function" href="button_8h.html#ab07bc69b92e6642e2b986debfb152e48">button_set_highlight</a>(&amp;options_menu_buttons[row_idx][prev_selection-&gt;x], <span class="keyword">false</span>);</div>
+<div class="line"><a id="l00527" name="l00527"></a><span class="lineno">  527</span>        <a class="code hl_function" href="button_8h.html#af9c74781be1ddbb1e50e400331252415">button_set_highlight</a>(&amp;options_menu_buttons[row_idx][prev_selection-&gt;x], <span class="keyword">false</span>);</div>
 <div class="line"><a id="l00528" name="l00528"></a><span class="lineno">  528</span>    }</div>
 <div class="line"><a id="l00529" name="l00529"></a><span class="lineno">  529</span> </div>
 <div class="line"><a id="l00530" name="l00530"></a><span class="lineno">  530</span>    <span class="keywordflow">if</span> (new_selection-&gt;y == row_idx)</div>
 <div class="line"><a id="l00531" name="l00531"></a><span class="lineno">  531</span>    {</div>
 <div class="line"><a id="l00532" name="l00532"></a><span class="lineno">  532</span>        <a class="code hl_function" href="audio__utils_8h.html#aad23876e6c46c118561c5c6733c39d69">play_sfx</a>(SFX_BUTTON, <a class="code hl_define" href="audio__utils_8h.html#a44f88da4c9f39b9c23c11f565a4f5fc2">MM_BASE_PITCH_RATE</a>, BUTTON_SFX_VOLUME);</div>
-<div class="line"><a id="l00533" name="l00533"></a><span class="lineno">  533</span>        <a class="code hl_function" href="button_8h.html#ab07bc69b92e6642e2b986debfb152e48">button_set_highlight</a>(&amp;options_menu_buttons[row_idx][new_selection-&gt;x], <span class="keyword">true</span>);</div>
+<div class="line"><a id="l00533" name="l00533"></a><span class="lineno">  533</span>        <a class="code hl_function" href="button_8h.html#af9c74781be1ddbb1e50e400331252415">button_set_highlight</a>(&amp;options_menu_buttons[row_idx][new_selection-&gt;x], <span class="keyword">true</span>);</div>
 <div class="line"><a id="l00534" name="l00534"></a><span class="lineno">  534</span>    }</div>
 <div class="line"><a id="l00535" name="l00535"></a><span class="lineno">  535</span>}</div>
 <div class="line"><a id="l00536" name="l00536"></a><span class="lineno">  536</span></div>
@@ -659,11 +659,11 @@ $(function(){initNavTree('options__menu_8c_source.html','',''); });
 <div class="line"><a id="l00556" name="l00556"></a><span class="lineno">  556</span> </div>
 <div class="line"><a id="l00557" name="l00557"></a><span class="lineno">  557</span>    <span class="keywordflow">if</span> (key_hit(KEY_LEFT) &amp;&amp; g_game_vars.game_speed &gt; GAME_SPEED_MIN)</div>
 <div class="line"><a id="l00558" name="l00558"></a><span class="lineno">  558</span>    {</div>
-<div class="line"><a id="l00559" name="l00559"></a><span class="lineno">  559</span>        <a class="code hl_function" href="button_8h.html#a071a4d1bf72a16a7f4a4153722ce36db">button_press</a>(&amp;game_speed_buttons[GAME_SPEED_DOWN_BTN_IDX]);</div>
+<div class="line"><a id="l00559" name="l00559"></a><span class="lineno">  559</span>        <a class="code hl_function" href="button_8h.html#ae21d1de6dfe3f6ba19e6834c302c8224">button_press</a>(&amp;game_speed_buttons[GAME_SPEED_DOWN_BTN_IDX]);</div>
 <div class="line"><a id="l00560" name="l00560"></a><span class="lineno">  560</span>    }</div>
 <div class="line"><a id="l00561" name="l00561"></a><span class="lineno">  561</span>    <span class="keywordflow">else</span> <span class="keywordflow">if</span> (key_hit(KEY_RIGHT) &amp;&amp; g_game_vars.game_speed &lt; GAME_SPEED_MAX)</div>
 <div class="line"><a id="l00562" name="l00562"></a><span class="lineno">  562</span>    {</div>
-<div class="line"><a id="l00563" name="l00563"></a><span class="lineno">  563</span>        <a class="code hl_function" href="button_8h.html#a071a4d1bf72a16a7f4a4153722ce36db">button_press</a>(&amp;game_speed_buttons[GAME_SPEED_UP_BTN_IDX]);</div>
+<div class="line"><a id="l00563" name="l00563"></a><span class="lineno">  563</span>        <a class="code hl_function" href="button_8h.html#ae21d1de6dfe3f6ba19e6834c302c8224">button_press</a>(&amp;game_speed_buttons[GAME_SPEED_UP_BTN_IDX]);</div>
 <div class="line"><a id="l00564" name="l00564"></a><span class="lineno">  564</span>    }</div>
 <div class="line"><a id="l00565" name="l00565"></a><span class="lineno">  565</span> </div>
 <div class="line"><a id="l00566" name="l00566"></a><span class="lineno">  566</span>    <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
@@ -673,7 +673,7 @@ $(function(){initNavTree('options__menu_8c_source.html','',''); });
 <div class="line"><a id="l00575" name="l00575"></a><span class="lineno">  575</span>{</div>
 <div class="line"><a id="l00576" name="l00576"></a><span class="lineno">  576</span>    <span class="keywordflow">if</span> (key_hit(KEY_CONFIRM))</div>
 <div class="line"><a id="l00577" name="l00577"></a><span class="lineno">  577</span>    {</div>
-<div class="line"><a id="l00578" name="l00578"></a><span class="lineno">  578</span>        <a class="code hl_function" href="button_8h.html#a071a4d1bf72a16a7f4a4153722ce36db">button_press</a>(&amp;options_menu_buttons[selection-&gt;y][selection-&gt;x]);</div>
+<div class="line"><a id="l00578" name="l00578"></a><span class="lineno">  578</span>        <a class="code hl_function" href="button_8h.html#ae21d1de6dfe3f6ba19e6834c302c8224">button_press</a>(&amp;options_menu_buttons[selection-&gt;y][selection-&gt;x]);</div>
 <div class="line"><a id="l00579" name="l00579"></a><span class="lineno">  579</span>    }</div>
 <div class="line"><a id="l00580" name="l00580"></a><span class="lineno">  580</span>}</div>
 <div class="line"><a id="l00581" name="l00581"></a><span class="lineno">  581</span> </div>
@@ -745,8 +745,8 @@ $(function(){initNavTree('options__menu_8c_source.html','',''); });
 <div class="ttc" id="aaudio__utils_8h_html_a639c86a01452c2d830514e503b298d48"><div class="ttname"><a href="audio__utils_8h.html#a639c86a01452c2d830514e503b298d48">volume_module_step_to_val</a></div><div class="ttdeci">static int volume_module_step_to_val(u8 step)</div><div class="ttdoc">Get MaxMod module audio value from VOLUME_OPTION value.</div><div class="ttdef"><b>Definition</b> <a href="audio__utils_8h_source.html#l00085">audio_utils.h:85</a></div></div>
 <div class="ttc" id="aaudio__utils_8h_html_aad23876e6c46c118561c5c6733c39d69"><div class="ttname"><a href="audio__utils_8h.html#aad23876e6c46c118561c5c6733c39d69">play_sfx</a></div><div class="ttdeci">void play_sfx(mm_word id, mm_word rate, mm_byte volume)</div><div class="ttdoc">Play a sound effect, wrapper for mmEffectEx() See https://maxmod.org/ref/functions/mm_sound_effect....</div><div class="ttdef"><b>Definition</b> <a href="audio__utils_8c_source.html#l00102">audio_utils.c:102</a></div></div>
 <div class="ttc" id="abutton_8h_html"><div class="ttname"><a href="button_8h.html">button.h</a></div><div class="ttdoc">A button structure containing the common button functionalities Including highlight and pressing func...</div></div>
-<div class="ttc" id="abutton_8h_html_a071a4d1bf72a16a7f4a4153722ce36db"><div class="ttname"><a href="button_8h.html#a071a4d1bf72a16a7f4a4153722ce36db">button_press</a></div><div class="ttdeci">void button_press(Button *button)</div><div class="ttdoc">Execute a button press, by calling the button&#39;s on_pressed function. This checks the button&#39;s can_be_...</div><div class="ttdef"><b>Definition</b> <a href="button_8c_source.html#l00018">button.c:18</a></div></div>
-<div class="ttc" id="abutton_8h_html_ab07bc69b92e6642e2b986debfb152e48"><div class="ttname"><a href="button_8h.html#ab07bc69b92e6642e2b986debfb152e48">button_set_highlight</a></div><div class="ttdeci">void button_set_highlight(Button *button, bool highlight)</div><div class="ttdoc">Set the button highlight on or off.</div><div class="ttdef"><b>Definition</b> <a href="button_8c_source.html#l00008">button.c:8</a></div></div>
+<div class="ttc" id="abutton_8h_html_ae21d1de6dfe3f6ba19e6834c302c8224"><div class="ttname"><a href="button_8h.html#ae21d1de6dfe3f6ba19e6834c302c8224">button_press</a></div><div class="ttdeci">void button_press(const Button *button)</div><div class="ttdoc">Execute a button press, by calling the button&#39;s on_pressed function. This checks the button&#39;s can_be_...</div><div class="ttdef"><b>Definition</b> <a href="button_8c_source.html#l00018">button.c:18</a></div></div>
+<div class="ttc" id="abutton_8h_html_af9c74781be1ddbb1e50e400331252415"><div class="ttname"><a href="button_8h.html#af9c74781be1ddbb1e50e400331252415">button_set_highlight</a></div><div class="ttdeci">void button_set_highlight(const Button *button, bool highlight)</div><div class="ttdoc">Set the button highlight on or off.</div><div class="ttdef"><b>Definition</b> <a href="button_8c_source.html#l00008">button.c:8</a></div></div>
 <div class="ttc" id="acommon__ui_8h_html"><div class="ttname"><a href="common__ui_8h.html">common_ui.h</a></div><div class="ttdoc">Common functions to render UI elements.</div></div>
 <div class="ttc" id="acommon__ui_8h_html_a7cc065b753e494969940447dfb3fb599"><div class="ttname"><a href="common__ui_8h.html#a7cc065b753e494969940447dfb3fb599">change_background</a></div><div class="ttdeci">void change_background(enum BackgroundId id, bool force_redraw)</div><div class="ttdef"><b>Definition</b> <a href="common__ui_8c_source.html#l00034">common_ui.c:34</a></div></div>
 <div class="ttc" id="agame__variables_8h_html"><div class="ttname"><a href="game__variables_8h.html">game_variables.h</a></div><div class="ttdoc">Game global game variables struct definition.</div></div>
@@ -757,7 +757,7 @@ $(function(){initNavTree('options__menu_8c_source.html','',''); });
 <div class="ttc" id="aoptions__menu_8h_html_a3984a3bb8afb39f1213dddcf64115b94"><div class="ttname"><a href="options__menu_8h.html#a3984a3bb8afb39f1213dddcf64115b94">options_menu_on_exit</a></div><div class="ttdeci">void options_menu_on_exit(void)</div><div class="ttdoc">Options menu cleanup (called when going back to main menu).</div><div class="ttdef"><b>Definition</b> <a href="#l00430">options_menu.c:430</a></div></div>
 <div class="ttc" id="aoptions__menu_8h_html_a8c04c5bd865d9775a715c391c6cd46f9"><div class="ttname"><a href="options__menu_8h.html#a8c04c5bd865d9775a715c391c6cd46f9">options_menu_on_init</a></div><div class="ttdeci">void options_menu_on_init(void)</div><div class="ttdoc">Options menu state initialization.</div><div class="ttdef"><b>Definition</b> <a href="#l00400">options_menu.c:400</a></div></div>
 <div class="ttc" id="aoptions__menu_8h_html_a9b26816e7cb33161af6dc0b5e2a1bd72"><div class="ttname"><a href="options__menu_8h.html#a9b26816e7cb33161af6dc0b5e2a1bd72">options_menu_on_update</a></div><div class="ttdeci">void options_menu_on_update(void)</div><div class="ttdoc">Options menu state update.</div><div class="ttdef"><b>Definition</b> <a href="#l00416">options_menu.c:416</a></div></div>
-<div class="ttc" id="arun__setup_8c_html_a4df8a3b9bce679d0a1b1c0299978a666"><div class="ttname"><a href="run__setup_8c.html#a4df8a3b9bce679d0a1b1c0299978a666">back_on_pressed</a></div><div class="ttdeci">static void back_on_pressed(void)</div><div class="ttdoc">Back Button Callback. Goes back to the Main Menu.</div><div class="ttdef"><b>Definition</b> <a href="run__setup_8c_source.html#l01225">run_setup.c:1225</a></div></div>
+<div class="ttc" id="arun__setup_8c_html_a4df8a3b9bce679d0a1b1c0299978a666"><div class="ttname"><a href="run__setup_8c.html#a4df8a3b9bce679d0a1b1c0299978a666">back_on_pressed</a></div><div class="ttdeci">static void back_on_pressed(void)</div><div class="ttdoc">Back Button Callback. Goes back to the Main Menu.</div><div class="ttdef"><b>Definition</b> <a href="run__setup_8c_source.html#l01227">run_setup.c:1227</a></div></div>
 <div class="ttc" id="asave_8h_html"><div class="ttname"><a href="save_8h.html">save.h</a></div><div class="ttdoc">Utils functions to save/load data structures from/to the SRAM.</div></div>
 <div class="ttc" id="asave_8h_html_ac26962eff871bc587f90a94b6eef1aaf"><div class="ttname"><a href="save_8h.html#ac26962eff871bc587f90a94b6eef1aaf">load_options</a></div><div class="ttdeci">void load_options(void)</div><div class="ttdoc">Load options values from SRAM.</div><div class="ttdef"><b>Definition</b> <a href="save_8c_source.html#l00314">save.c:314</a></div></div>
 <div class="ttc" id="asave_8h_html_af08a6f81dc09e7abbf2e4f33f99bec6e"><div class="ttname"><a href="save_8h.html#af08a6f81dc09e7abbf2e4f33f99bec6e">save_options</a></div><div class="ttdeci">void save_options(void)</div><div class="ttdoc">Save options values to SRAM.</div><div class="ttdef"><b>Definition</b> <a href="save_8c_source.html#l00300">save.c:300</a></div></div>

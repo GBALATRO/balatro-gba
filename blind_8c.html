@@ -192,8 +192,8 @@ Variables</h2></td></tr>
 <tr class="memitem:a4ef46e51aaf2992cf5cc7fc89a3880f0" id="r_a4ef46e51aaf2992cf5cc7fc89a3880f0"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structList.html">List</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ef46e51aaf2992cf5cc7fc89a3880f0">s_unbeaten_boss_blinds</a> = <a class="el" href="list_8h.html#ae3af686b4f37d17030e55fe7934f9afe">LIST_DEFAULT</a></td></tr>
 <tr class="memitem:a1a3c82e1f771a4a7f2bc02f30bf9530e" id="r_a1a3c82e1f771a4a7f2bc02f30bf9530e"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structList.html">List</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a3c82e1f771a4a7f2bc02f30bf9530e">s_unbeaten_showdown_blinds</a> = <a class="el" href="list_8h.html#ae3af686b4f37d17030e55fe7934f9afe">LIST_DEFAULT</a></td></tr>
 <tr class="memitem:ac5710f3b52f5bca54c0e9dff337436fd" id="r_ac5710f3b52f5bca54c0e9dff337436fd"><td class="memItemLeft" align="right" valign="top">static const u32&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac5710f3b52f5bca54c0e9dff337436fd">ANTE_LUT</a> [] = {100, 300, 800, 2000, 5000, 11000, 20000, 35000, 50000}</td></tr>
-<tr class="memitem:a6489ccf1d80155cbbb4346054870cb96" id="r_a6489ccf1d80155cbbb4346054870cb96"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="structBlind.html">Blind</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6489ccf1d80155cbbb4346054870cb96">s_blind_type_map</a> [BLIND_TYPE_MAX]</td></tr>
-<tr class="memdesc:a6489ccf1d80155cbbb4346054870cb96"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stores an instance of the <a class="el" href="structBlind.html" title="Data structure containing data about a BlindType.">Blind</a> struct for each <a class="el" href="blind_8h.html#a360ce6465b5b6a404884c21d37759d4a" title="All Blind types in the game are listed here.">BlindType</a> value, ordered in the same way. Acts the same way the <a class="el" href="structJoker.html">Joker</a> registry does, and may need to go in its own file depending on how <a class="el" href="structBlind.html" title="Data structure containing data about a BlindType.">Blind</a> effects are implemented.  <br /></td></tr>
+<tr class="memitem:ada5978ad14143384e6e565d518fdcb71" id="r_ada5978ad14143384e6e565d518fdcb71"><td class="memItemLeft" align="right" valign="top">static EWRAM_DATA <a class="el" href="structBlind.html">Blind</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ada5978ad14143384e6e565d518fdcb71">s_blind_type_map</a> [BLIND_TYPE_MAX]</td></tr>
+<tr class="memdesc:ada5978ad14143384e6e565d518fdcb71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stores an instance of the <a class="el" href="structBlind.html" title="Data structure containing data about a BlindType.">Blind</a> struct for each <a class="el" href="blind_8h.html#a360ce6465b5b6a404884c21d37759d4a" title="All Blind types in the game are listed here.">BlindType</a> value, ordered in the same way. Acts the same way the <a class="el" href="structJoker.html">Joker</a> registry does, and may need to go in its own file depending on how <a class="el" href="structBlind.html" title="Data structure containing data about a BlindType.">Blind</a> effects are implemented.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Implementation of functions relative to the behaviour and graphics of Blinds. </p>
@@ -372,7 +372,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00239">239</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00240">240</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>
@@ -404,7 +404,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00261">261</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00262">262</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>
@@ -437,7 +437,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the BGR555 value of the requested color </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00225">225</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00226">226</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>
@@ -470,7 +470,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>the required score to beat the requested blind </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00101">101</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00102">102</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>
@@ -498,7 +498,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>3 for the Small <a class="el" href="structBlind.html" title="Data structure containing data about a BlindType.">Blind</a>, 4 for the Big one, 5 for Bosses and 8 for Showdowns </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00110">110</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00111">111</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>
@@ -517,7 +517,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00092">92</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00093">93</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>
@@ -562,7 +562,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="blind_8h.html#a72f525224754ea5b65ce95410fa44408" title="Sprite IDs of the various Blind Tokens used in the game, expressed as an offset relative to the start...">BlindTokenLayers</a> </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00274">274</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00275">275</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>
@@ -589,7 +589,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00212">212</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00213">213</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>
@@ -616,7 +616,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00217">217</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00218">218</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>
@@ -643,7 +643,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00293">293</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00294">294</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>
@@ -681,7 +681,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00135">135</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00136">136</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>
@@ -702,7 +702,7 @@ Variables</h2></td></tr>
 
 <p>Initialize Boss and Showdown Blinds lists to roll from. </p>
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00151">151</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00152">152</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>
@@ -730,7 +730,7 @@ Variables</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>a <a class="el" href="blind_8h.html#a360ce6465b5b6a404884c21d37759d4a" title="All Blind types in the game are listed here.">BlindType</a> value chosen at random </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00157">157</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00158">158</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>
@@ -762,7 +762,7 @@ Variables</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00175">175</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00176">176</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>
@@ -883,8 +883,8 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a id="a6489ccf1d80155cbbb4346054870cb96" name="a6489ccf1d80155cbbb4346054870cb96"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6489ccf1d80155cbbb4346054870cb96">&#9670;&#160;</a></span>s_blind_type_map</h2>
+<a id="ada5978ad14143384e6e565d518fdcb71" name="ada5978ad14143384e6e565d518fdcb71"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada5978ad14143384e6e565d518fdcb71">&#9670;&#160;</a></span>s_blind_type_map</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -893,7 +893,7 @@ Variables</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structBlind.html">Blind</a> s_blind_type_map[BLIND_TYPE_MAX]</td>
+          <td class="memname">EWRAM_DATA <a class="el" href="structBlind.html">Blind</a> s_blind_type_map[BLIND_TYPE_MAX]</td>
         </tr>
       </table>
   </td>
@@ -905,7 +905,7 @@ Variables</h2></td></tr>
 
 <p>Stores an instance of the <a class="el" href="structBlind.html" title="Data structure containing data about a BlindType.">Blind</a> struct for each <a class="el" href="blind_8h.html#a360ce6465b5b6a404884c21d37759d4a" title="All Blind types in the game are listed here.">BlindType</a> value, ordered in the same way. Acts the same way the <a class="el" href="structJoker.html">Joker</a> registry does, and may need to go in its own file depending on how <a class="el" href="structBlind.html" title="Data structure containing data about a BlindType.">Blind</a> effects are implemented. </p>
 
-<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00058">58</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
+<p class="definition">Definition at line <a class="el" href="blind_8c_source.html#l00059">59</a> of file <a class="el" href="blind_8c_source.html">blind.c</a>.</p>
 
 </div>
 </div>

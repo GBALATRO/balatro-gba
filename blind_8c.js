@@ -11,5 +11,5 @@ var blind_8c =
     [ "init_unbeaten_blinds_lists", "blind_8c.html#aedfd9b6abb09b4255160fe02ae1d018b", null ],
     [ "roll_blind_type", "blind_8c.html#a2826e7fd956be78ad09013ef623c91e3", null ],
     [ "set_blind_beaten", "blind_8c.html#adeb6675c73d7d53b3da46369a40301e1", null ],
-    [ "s_blind_type_map", "blind_8c.html#a6489ccf1d80155cbbb4346054870cb96", null ]
+    [ "s_blind_type_map", "blind_8c.html#ada5978ad14143384e6e565d518fdcb71", null ]
 ];

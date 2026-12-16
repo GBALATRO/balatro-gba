@@ -22,6 +22,6 @@ var searchData=
   ['blind_5fselect_5fon_5fupdate_19',['blind_select_on_update',['../blind__select_8h.html#a10b4ec51eff6947de0560c01bd5cbf0d',1,'blind_select.c']]],
   ['blind_5fselect_5freroll_5fboss_5ffrom_5fmenu_20',['blind_select_reroll_boss_from_menu',['../blind__select_8h.html#a528445623069e53cbccfb9d032df292a',1,'blind_select.c']]],
   ['blind_5ftoken_5fnew_21',['blind_token_new',['../blind_8h.html#accef25c77a0711a7f6ab7f2a4774ae9b',1,'blind_token_new(enum BlindType type, int x, int y, enum BlindTokenLayers sprite_index):&#160;blind.c'],['../blind_8c.html#a5518e6cabc5bcfd4e0ac280abd9f199c',1,'blind_token_new(enum BlindType type, int x, int y, enum BlindTokenLayers layer):&#160;blind.c']]],
-  ['button_5fpress_22',['button_press',['../button_8h.html#a071a4d1bf72a16a7f4a4153722ce36db',1,'button.c']]],
-  ['button_5fset_5fhighlight_23',['button_set_highlight',['../button_8h.html#ab07bc69b92e6642e2b986debfb152e48',1,'button.c']]]
+  ['button_5fpress_22',['button_press',['../button_8h.html#ae21d1de6dfe3f6ba19e6834c302c8224',1,'button.c']]],
+  ['button_5fset_5fhighlight_23',['button_set_highlight',['../button_8h.html#af9c74781be1ddbb1e50e400331252415',1,'button.c']]]
 ];
