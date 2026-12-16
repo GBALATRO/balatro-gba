@@ -1794,7 +1794,7 @@ static inline bool play_scoring_cards_update(void)
             snprintf(score_buffer, sizeof(score_buffer), "+%hhu", card_value);
             tte_write(score_buffer);
 
-            card_object_shake(scored_card_object, SFX_CHIPS_CARD);
+            sprite_object_shake((SpriteObject*)scored_card_object, SFX_CHIPS_CARD);
 
             // Relocated card scoring logic here
             g_game_vars.chips = u32_protected_add(g_game_vars.chips, card_value);
@@ -1886,7 +1886,7 @@ static inline bool play_scoring_held_cards_update(int played_idx)
                     JOKER_EVENT_ON_CARD_HELD
                 ))
             {
-                card_object_shake(hand[s_scored_card_index], SFX_CARD_SELECT);
+                sprite_object_shake((SpriteObject*)hand[s_scored_card_index], SFX_CARD_SELECT);
                 return true;
             }
             s_joker_scored_itr = list_itr_create(get_jokers_list());
@@ -2077,7 +2077,7 @@ static inline void played_cards_update_loop(void)
             continue;
         }
 
-        if (card_object_get_sprite(s_played_hand[played_idx]) == NULL)
+        if (sprite_object_get_sprite((SpriteObject*)s_played_hand[played_idx]) == NULL)
         {
             // Offset the index so played cards don't overlap with the hand
             // and for example get overwritten when it the hand is reordered

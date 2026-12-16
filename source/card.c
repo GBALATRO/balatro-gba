@@ -163,32 +163,6 @@ void card_object_set_sprite_face_down(CardObject* card_object, enum DeckType dec
     sprite_object_set_sprite((SpriteObject*)card_object, sprite);
 }
 
-void card_object_shake(CardObject* card_object, mm_word sound_id)
-{
-    sprite_object_shake((SpriteObject*)card_object, sound_id);
-}
-
-void card_object_set_selected(CardObject* card_object, bool selected)
-{
-    if (card_object == NULL)
-        return;
-    card_object->selected = selected;
-}
-
-bool card_object_is_selected(CardObject* card_object)
-{
-    if (card_object == NULL)
-        return false;
-    return card_object->selected;
-}
-
-Sprite* card_object_get_sprite(CardObject* card_object)
-{
-    if (card_object == NULL)
-        return NULL;
-    return sprite_object_get_sprite((SpriteObject*)card_object);
-}
-
 int card_object_get_buy_price(Item* card_object)
 {
     GBAL_RETURN_IF_NULL(card_object, UNDEFINED);
