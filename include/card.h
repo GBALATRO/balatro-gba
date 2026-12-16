@@ -73,11 +73,16 @@ CardObject* card_object_new(Card* card);
 void card_object_destroy(CardObject** card_object);
 void card_object_set_sprite(CardObject* card_object, s16 layer);
 void card_object_set_sprite_face_down(CardObject* card_object, enum DeckType deck, s16 layer);
-void card_object_shake(CardObject* card_object, mm_word sound_id);
 
-void card_object_set_selected(CardObject* card_object, bool selected);
-bool card_object_is_selected(CardObject* card_object);
-Sprite* card_object_get_sprite(CardObject* card_object);
+static inline void card_object_set_selected(CardObject* card_object, bool selected)
+{
+    card_object->selected = selected;
+}
+
+static inline bool card_object_is_selected(CardObject* card_object)
+{
+    return card_object->selected;
+}
 
 int card_object_get_buy_price(Item* card_object);
 void card_object_dispose(Item** card_object);
