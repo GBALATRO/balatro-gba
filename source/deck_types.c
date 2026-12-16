@@ -60,7 +60,7 @@ void print_deck_description(enum DeckType deck, BG_POINT pos)
  */
 static inline void print_empty_desc_line(int pos_x, int pos_y)
 {
-    tte_printf("#{P:%d,%d}" TTE_COLOR_TEXT_FORMAT, pos_x, pos_y, TTE_BLACK_PB, "             ");
+    tte_printf("#{P:%d,%d}             ", pos_x, pos_y);
 }
 
 /**

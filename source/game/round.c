@@ -139,7 +139,7 @@ static int round_hand_row_get_size(void);
 static int hand_sel_idx_to_card_idx(int selection_index);
 
 // clang-format off
-static SelectionGridRow game_round_selection_rows[] = {
+static const SelectionGridRow game_round_selection_rows[] = {
     {
         0,
         jokers_sel_row_get_size,
@@ -186,7 +186,7 @@ static bool can_play_hand(void);
 
 // clang-format off
 // Array of buttons by horizontal selection index (x)
-static Button game_round_buttons[] = {
+static const Button game_round_buttons[] = {
     {PLAY_HAND_BTN_BORDER_PAL_IDX,    PLAY_HAND_BTN_PAL_IDX, round_play_hand_on_pressed,    can_play_hand   },
     {SORT_BY_RANK_BTN_BORDER_PAL_IDX, SORT_BTNS_PAL_IDX,     round_sort_by_rank_on_pressed, NULL            },
     {SORT_BY_SUIT_BTN_BORDER_PAL_IDX, SORT_BTNS_PAL_IDX,     round_sort_by_suit_on_pressed, NULL            },

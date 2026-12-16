@@ -55,7 +55,8 @@ static const u32 ANTE_LUT[] = {100, 300, 800, 2000, 5000, 11000, 20000, 35000, 5
  *         Acts the same way the Joker registry does, and may need to go in its own file depending
  *         on how Blind effects are implemented.
  */
-static Blind s_blind_type_map[BLIND_TYPE_MAX] = {
+// TODO: Change beaten/rollable boss blind implementation and move to ROM
+EWRAM_DATA static Blind s_blind_type_map[BLIND_TYPE_MAX] = {
     {BLIND_TYPE_SMALL,   FIX_ONE         },
     {BLIND_TYPE_BIG,    (FIX_ONE * 3) / 2},
     {BLIND_TYPE_HOOK,    FIX_ONE * 2     },

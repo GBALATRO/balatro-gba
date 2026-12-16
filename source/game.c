@@ -66,7 +66,7 @@ static const Rect ROUND_TEXT_RECT             = {48,      144,    UNDEFINED, UND
 static const Rect ANTE_TEXT_RECT              = {8,       144,    UNDEFINED, UNDEFINED };
 // clang-format on
 
-static StateInfo state_info[] = {
+static const StateInfo state_info[] = {
 #define DEF_STATE_INFO(stateEnum, init_fn, update_fn, exit_fn) \
     {.on_init = init_fn, .on_update = update_fn, .on_exit = exit_fn},
 #include "../include/def_state_info_table.h"

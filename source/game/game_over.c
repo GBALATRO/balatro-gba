@@ -108,10 +108,10 @@ static SelectionGrid game_over_selection_grid = {
 static void reuse_seed_on_pressed(void);
 static void new_run_on_pressed(void);
 static void main_menu_on_pressed(void);
-static Button* game_over_get_button_from_sel(const Selection* selection);
+static const Button* game_over_get_button_from_sel(const Selection* selection);
 
 // clang-format off
-static Button game_over_buttons[GAME_OVER_ROW_MAX][2] = {
+static const Button game_over_buttons[GAME_OVER_ROW_MAX][2] = {
     // GAME_OVER_SEED_ROW
     {
         { REUSE_SEED_BTN_OUTLINE_PAL_IDX, RED_BTN_MAIN_COLOR_PAL_IDX, reuse_seed_on_pressed, NULL }
@@ -317,7 +317,7 @@ void game_over_on_exit(void)
 
 // SelectionGrid Implementation
 
-static Button* game_over_get_button_from_sel(const Selection* selection)
+static const Button* game_over_get_button_from_sel(const Selection* selection)
 {
     return &game_over_buttons[selection->y][selection->x];
 }

@@ -52,7 +52,7 @@ static MusicPlayerState music_player = {
     .volume = AUDIO_PARAM_DEFINE(DEFAULT_VOLUME),
 };
 
-static StateInfo state_info[] = {
+static const StateInfo state_info[] = {
     STATE_INFO_UPDATE_FN_ONLY(speed_change_update),
 };
 

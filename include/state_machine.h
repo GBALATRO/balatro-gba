@@ -55,7 +55,7 @@ typedef struct
     /**
      * @brief Array of @ref StateCallbacks , one entry per state
      */
-    StateInfo* state_infos;
+    const StateInfo* state_infos;
 
     /**
      * @brief Number of elements in the `state_infos` array
