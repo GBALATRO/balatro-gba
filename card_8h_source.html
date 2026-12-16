@@ -205,23 +205,27 @@ $(function(){initNavTree('card_8h_source.html','',''); });
 <div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span><span class="keywordtype">void</span> card_object_destroy(<a class="code hl_struct" href="structCardObject.html">CardObject</a>** card_object);</div>
 <div class="line"><a id="l00074" name="l00074"></a><span class="lineno">   74</span><span class="keywordtype">void</span> card_object_set_sprite(<a class="code hl_struct" href="structCardObject.html">CardObject</a>* card_object, s16 layer);</div>
 <div class="line"><a id="l00075" name="l00075"></a><span class="lineno">   75</span><span class="keywordtype">void</span> card_object_set_sprite_face_down(<a class="code hl_struct" href="structCardObject.html">CardObject</a>* card_object, <span class="keyword">enum</span> DeckType deck, s16 layer);</div>
-<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span><span class="keywordtype">void</span> card_object_shake(<a class="code hl_struct" href="structCardObject.html">CardObject</a>* card_object, mm_word sound_id);</div>
-<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span> </div>
-<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span><span class="keywordtype">void</span> card_object_set_selected(<a class="code hl_struct" href="structCardObject.html">CardObject</a>* card_object, <span class="keywordtype">bool</span> selected);</div>
-<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span><span class="keywordtype">bool</span> card_object_is_selected(<a class="code hl_struct" href="structCardObject.html">CardObject</a>* card_object);</div>
-<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span><a class="code hl_struct" href="structSprite.html">Sprite</a>* card_object_get_sprite(<a class="code hl_struct" href="structCardObject.html">CardObject</a>* card_object);</div>
+<div class="line"><a id="l00076" name="l00076"></a><span class="lineno">   76</span> </div>
+<div class="line"><a id="l00077" name="l00077"></a><span class="lineno">   77</span><span class="keyword">static</span> <span class="keyword">inline</span> <span class="keywordtype">void</span> card_object_set_selected(<a class="code hl_struct" href="structCardObject.html">CardObject</a>* card_object, <span class="keywordtype">bool</span> selected)</div>
+<div class="line"><a id="l00078" name="l00078"></a><span class="lineno">   78</span>{</div>
+<div class="line"><a id="l00079" name="l00079"></a><span class="lineno">   79</span>    card_object-&gt;selected = selected;</div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span>}</div>
 <div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span> </div>
-<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span><span class="keywordtype">int</span> card_object_get_buy_price(<a class="code hl_struct" href="structItem.html">Item</a>* card_object);</div>
-<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="keywordtype">void</span> card_object_dispose(<a class="code hl_struct" href="structItem.html">Item</a>** card_object);</div>
-<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span> </div>
-<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="preprocessor">#endif </span><span class="comment">// CARD_H</span></div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span><span class="keyword">static</span> <span class="keyword">inline</span> <span class="keywordtype">bool</span> card_object_is_selected(<a class="code hl_struct" href="structCardObject.html">CardObject</a>* card_object)</div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span>{</div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span>    <span class="keywordflow">return</span> card_object-&gt;selected;</div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span>}</div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span> </div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span><span class="keywordtype">int</span> card_object_get_buy_price(<a class="code hl_struct" href="structItem.html">Item</a>* card_object);</div>
+<div class="line"><a id="l00088" name="l00088"></a><span class="lineno">   88</span><span class="keywordtype">void</span> card_object_dispose(<a class="code hl_struct" href="structItem.html">Item</a>** card_object);</div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span> </div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span><span class="preprocessor">#endif </span><span class="comment">// CARD_H</span></div>
 <div class="ttc" id="acommon__ui_8h_html"><div class="ttname"><a href="common__ui_8h.html">common_ui.h</a></div><div class="ttdoc">Common functions to render UI elements.</div></div>
 <div class="ttc" id="adeck__types_8h_html"><div class="ttname"><a href="deck__types_8h.html">deck_types.h</a></div><div class="ttdoc">Functions related to the different types of Decks.</div></div>
 <div class="ttc" id="aitem_8h_html"><div class="ttname"><a href="item_8h.html">item.h</a></div><div class="ttdoc">The core structure for items in the shop and inventory. Provides a common API for the shop and invent...</div></div>
 <div class="ttc" id="astructCardObject_html"><div class="ttname"><a href="structCardObject.html">CardObject</a></div><div class="ttdef"><b>Definition</b> <a href="#l00051">card.h:52</a></div></div>
 <div class="ttc" id="astructCard_html"><div class="ttname"><a href="structCard.html">Card</a></div><div class="ttdef"><b>Definition</b> <a href="#l00045">card.h:46</a></div></div>
 <div class="ttc" id="astructItem_html"><div class="ttname"><a href="structItem.html">Item</a></div><div class="ttdoc">A generic interface for all items that can appear in the shop or be in the inventory....</div><div class="ttdef"><b>Definition</b> <a href="item_8h_source.html#l00081">item.h:82</a></div></div>
-<div class="ttc" id="astructSprite_html"><div class="ttname"><a href="structSprite.html">Sprite</a></div><div class="ttdoc">Sprite struct for GBA hardware specifics.</div><div class="ttdef"><b>Definition</b> <a href="sprite_8h_source.html#l00064">sprite.h:65</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->
 </div><!-- container -->
