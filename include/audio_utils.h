@@ -49,11 +49,25 @@
 #define SFX_DEFAULT_PAN MM_PAN_CENTER
 
 /**
- * @def GBAL_MM_NUM_CHANNELS
- * The number of audio channels to allocate for maxmod,
- * passed to mmInitDefault()
+ * @brief Number of channels allocated for music
+ * Should be the maximum number of channels used in any music module (e.g. main_them.xm)
  */
-#define GBAL_MM_NUM_CHANNELS 14
+#define GBAL_NUM_MUSIC_CHANNELS 8
+
+/**
+ * @brief Number of channels allocated for sound effects
+ * In truth maxmod shares the music and SFX channels but this is the max number of simultaneous
+ * sound effects we want to allow in case all music channels are being used.
+ */
+#define GBAL_NUM_SFX_CHANNELS 6
+
+/**
+ * @def GBAL_MM_NUM_CHANNELS
+ * The total number of audio channels to allocate for maxmod
+ */
+#define GBAL_MM_NUM_CHANNELS (GBAL_NUM_MUSIC_CHANNELS + GBAL_NUM_SFX_CHANNELS)
+
+void gbal_maxmod_init(void);
 
 /**
  * @brief Play a sound effect, wrapper for mmEffectEx()
