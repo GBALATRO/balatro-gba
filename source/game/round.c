@@ -243,11 +243,12 @@ static FIXED s_lerped_score = 0;
 static FIXED s_lerped_temp_score = 0;
 
 // discarded cards specific
-static bool s_sound_played = false;
-static bool s_discarded_card = false;
+EWRAM_DATA static bool s_sound_played = false;
+EWRAM_DATA static bool s_discarded_card = false;
 
-static int s_cards_drawn = 0;
-static int s_cards_discarded = 0;
+EWRAM_DATA static int s_cards_drawn = 0;
+EWRAM_DATA static int s_cards_discarded = 0;
+EWRAM_DATA static int s_played_cards_discarded = 0;
 
 /*******************************************************************************
  * UTILS FUNCTIONS
@@ -2018,7 +2019,7 @@ static bool play_ended_played_cards_update(int played_idx)
         {
             play_sfx(
                 SFX_CARD_DRAW,
-                MM_BASE_PITCH_RATE + s_cards_drawn * PITCH_STEP_DISCARD_SFX,
+                MM_BASE_PITCH_RATE + s_played_cards_discarded * PITCH_STEP_DISCARD_SFX,
                 SFX_DEFAULT_VOLUME
             );
             s_sound_played = true;
@@ -2030,7 +2031,7 @@ static bool play_ended_played_cards_update(int played_idx)
             discard_push(s_played_hand[played_idx]->card); // Push the card to the discard pile
             card_object_destroy(&s_played_hand[played_idx]);
 
-            s_cards_drawn++; // This technically isn't drawing cards, I'm just reusing the variable
+            s_played_cards_discarded++;
             s_sound_played = false; // Allow for the sound for the next card to be played
 
             // we reached hand_top, all cards have been discarded
@@ -2173,6 +2174,8 @@ void round_on_init(void)
 
     hand_set_nb_selected_cards(0);
     s_cards_drawn = 0;
+    s_cards_discarded = 0;
+    s_played_cards_discarded = 0;
 
     sprite_destroy(&g_game_vars.playing_blind_token);
     g_game_vars.playing_blind_token = blind_token_new(
