@@ -7,6 +7,7 @@
 #include "audio_utils.h"
 
 #include "game_variables.h"
+#include "soundbank_bin.h"
 #include "state_machine.h"
 #include "util.h"
 
@@ -42,6 +43,12 @@ static const u32 DEFAULT_TEMPO = 0x400;
 static const u32 DEFAULT_VOLUME = MM_MODULE_FULL_VOLUME;
 static const u32 MUSIC_CHANGE_FRAMES = 75;
 static const u32 VOLUME_CHANGE_FRAMES = MUSIC_CHANGE_FRAMES / 3;
+
+IWRAM_DATA static u8 s_mm_mixing_buffer[MM_MIXLEN_16KHZ] ALIGN4;
+EWRAM_DATA static u8 s_mm_mod_channels_buffer[GBAL_NUM_MUSIC_CHANNELS * MM_SIZEOF_MODCH] ALIGN4;
+EWRAM_DATA static u8 s_mm_active_channels_buffer[GBAL_MM_NUM_CHANNELS * MM_SIZEOF_ACTCH] ALIGN4;
+EWRAM_DATA static u8 s_mm_mixing_channels_buffer[GBAL_MM_NUM_CHANNELS * MM_SIZEOF_MIXCH] ALIGN4;
+EWRAM_DATA static u8 s_mm_wave_buffer[MM_MIXLEN_16KHZ] ALIGN4;
 
 static void set_audio_param_req(AudioParam* param, s32 target, s32 steps);
 static void speed_change_update(void);
@@ -97,6 +104,25 @@ static void speed_change_update(void)
 
     if (tempo_reached && pitch_reached && volume_reached)
         state_machine_remove(&song_speed_sm);
+}
+
+void gbal_maxmod_init()
+{
+    mm_gba_system mm_system = {0};
+
+    mm_system.mixing_mode = MM_MIX_16KHZ;
+    mm_system.mod_channel_count = GBAL_NUM_MUSIC_CHANNELS;
+    mm_system.mix_channel_count = GBAL_MM_NUM_CHANNELS;
+
+    mm_system.module_channels = (mm_addr)s_mm_mod_channels_buffer;
+    mm_system.active_channels = (mm_addr)s_mm_active_channels_buffer;
+    mm_system.mixing_channels = (mm_addr)s_mm_mixing_channels_buffer;
+    mm_system.mixing_memory = (mm_addr)s_mm_mixing_buffer;
+    mm_system.wave_memory = (mm_addr)s_mm_wave_buffer;
+
+    mm_system.soundbank = (mm_addr)soundbank_bin;
+
+    mmInit(&mm_system);
 }
 
 void play_sfx(mm_word id, mm_word rate, mm_byte volume)

@@ -16,6 +16,9 @@
 #include <string.h>
 #include <tonc.h>
 
+static void gbal_tte_init();
+static void video_init();
+
 void init()
 {
     rng_init();
@@ -28,7 +31,22 @@ void init()
     mgba_logger_init();
 #endif
 
-    // Initialize text engine
+    gbal_tte_init();
+    video_init();
+    gbal_maxmod_init();
+    load_options();
+    affine_background_init();
+    sprite_init();
+    card_init();
+    blind_init();
+    joker_init();
+    game_init();
+
+    game_change_state(GAME_STATE_SPLASH_SCREEN);
+}
+
+static inline void gbal_tte_init()
+{
     tte_init_se(
         0,
         BG_CBB(TTE_CBB) | BG_SBB(TTE_SBB),
@@ -47,8 +65,10 @@ void init()
     // Will need to be called when starting the game, as some colors will have
     // been overwritten by the logo and its whopping 10 palettes
     tte_colors_setup();
+}
 
-    // Set up the video mode
+void video_init()
+{
     // BG0 is the TTE text layer
     REG_BG0CNT = BG_PRIO(0) | BG_CBB(TTE_CBB) | BG_SBB(TTE_SBB) | BG_4BPP;
     // BG1 is the main background layer
@@ -56,15 +76,15 @@ void init()
     // BG2 is the affine background layer
     REG_BG2CNT = BG_PRIO(2) | BG_CBB(AFFINE_BG_CBB) | BG_SBB(AFFINE_BG_SBB) | BG_8BPP | BG_WRAP;
 
-    int win1_left = 72;
-    int win1_top = 44;
-    int win1_right = 200;
-    int win1_bottom = 128;
+    static const int win1_left = 72;
+    static const int win1_top = 44;
+    static const int win1_right = 200;
+    static const int win1_bottom = 128;
 
-    int win2_left = 72;
-    int win2_top = 0;
-    int win2_right = 232;
-    int win2_bottom = 44;
+    static const int win2_left = 72;
+    static const int win2_top = 0;
+    static const int win2_right = 232;
+    static const int win2_bottom = 44;
 
     REG_WIN0H = win1_left << 8 | win1_right;
     REG_WIN0V = win1_top << 8 | win1_bottom;
@@ -81,16 +101,6 @@ void init()
 
     REG_DISPCNT = DCNT_MODE1 | DCNT_OBJ_1D | DCNT_BG0 | DCNT_BG1 | DCNT_BG2 | DCNT_OBJ | DCNT_WIN0 |
                   DCNT_WIN1;
-    // Initialize subsystems
-    mmInitDefault((mm_addr)soundbank_bin, GBAL_MM_NUM_CHANNELS);
-    load_options();
-    affine_background_init();
-    sprite_init();
-    card_init();
-    blind_init();
-    joker_init();
-    game_init();
-    game_change_state(GAME_STATE_SPLASH_SCREEN);
 }
 
 void update()
