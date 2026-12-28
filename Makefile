@@ -57,6 +57,10 @@ ifeq ($(MGBA_LOGGING),1)
 CFLAGS += -DMGBA_LOGGING
 endif
 
+ifeq ($(DEBUG_MENU),1)
+CFLAGS += -DDEBUG_MENU
+endif
+
 CXXFLAGS	:=	$(CFLAGS) -fno-rtti -fno-exceptions
 
 ASFLAGS	:=	-g $(ARCH)
