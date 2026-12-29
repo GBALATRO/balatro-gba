@@ -43,7 +43,7 @@
 #define BLIND_BG_PRIMARY_PAL_IDX        19
 
 // Naming the stage where cards return from the discard pile to the deck "undiscard"
-#define PITCH_STEP_DISCARD_SFX   (-64)
+#define PITCH_STEP_DISCARD_SFX   64
 #define PITCH_STEP_DRAW_SFX      24
 #define PITCH_STEP_UNDISCARD_SFX (2 * PITCH_STEP_DRAW_SFX)
 
@@ -111,6 +111,8 @@ static const BG_POINT HAND_PLAY_POS              = {120,     70};
 
 static void start_undiscarded_card_animation(CardObject** undiscarded_card_object);
 static void finish_undiscarded_card_animation(CardObject** undiscarded_card_object);
+static void play_draw_sfx(int num_steps);
+static void play_discard_sfx(int num_steps);
 
 /*******************************************************************************
  * ROUND SELECTIONGRID
@@ -827,6 +829,37 @@ static inline void card_in_hand_loop_handle_discard_and_shuffling(
     };
 }
 
+/**
+ * @brief Play a discard sound effect pitch shifted by @p num_steps
+ * @param num_steps Usually is the number of cards discarded.
+ */
+static inline void play_discard_sfx(int num_steps)
+{
+    // Clamp so it doesn't sound too low or worse, the number overflows.
+    static const mm_hword MIN_PITCH_RATE = MM_BASE_PITCH_RATE/2;
+    play_sfx(
+        SFX_CARD_DRAW,
+        MAX(MM_BASE_PITCH_RATE - num_steps * PITCH_STEP_DISCARD_SFX, MIN_PITCH_RATE),
+        SFX_DEFAULT_VOLUME
+    );
+}
+
+/**
+ * @brief Play a draw sound effect pitch shifted by @p num_steps
+ * @param num_steps Usually is the number of cards drawn/played etc.
+ */
+static inline void play_draw_sfx(int num_steps)
+{
+    // Clamp so it doesn't sound too high or worse, the number overflows.
+    static const mm_hword MAX_PITCH_RATE = MM_BASE_PITCH_RATE * 4;
+    play_sfx(
+        SFX_CARD_DRAW,
+        MIN(MM_BASE_PITCH_RATE + num_steps * PITCH_STEP_DRAW_SFX, MAX_PITCH_RATE),
+        SFX_DEFAULT_VOLUME
+    );
+}
+
+
 static inline void select_flush_and_straight_cards_in_played_hand(void)
 {
     // Special handling because Four Fingers might be active
@@ -1146,11 +1179,7 @@ static inline void card_draw(void)
     // Sort the hand after drawing a card
     sort_cards();
 
-    play_sfx(
-        SFX_CARD_DRAW,
-        MM_BASE_PITCH_RATE + s_cards_drawn * PITCH_STEP_DRAW_SFX,
-        SFX_DEFAULT_VOLUME
-    );
+    play_draw_sfx(s_cards_drawn);
 }
 
 static inline void round_process_card_draw(void)
@@ -1272,6 +1301,7 @@ static inline void finish_undiscarded_card_animation(CardObject** undiscarded_ca
     deck_push((*undiscarded_card_object)->card);
     card_object_destroy(undiscarded_card_object);
 
+    // TODO: Pitch should be dynamic by how many cards were undiscarded
     play_sfx(SFX_CARD_DRAW, MM_BASE_PITCH_RATE + PITCH_STEP_UNDISCARD_SFX, SFX_DEFAULT_VOLUME);
 }
 
@@ -1400,11 +1430,7 @@ static inline void cards_in_hand_update_loop(void)
                         hand[i] = NULL;
                         shift_all_null_cards_to_end();
 
-                        play_sfx(
-                            SFX_CARD_DRAW,
-                            MM_BASE_PITCH_RATE + s_cards_played * PITCH_STEP_DRAW_SFX,
-                            SFX_DEFAULT_VOLUME
-                        );
+                        play_draw_sfx(s_cards_drawn);
 
                         set_hand_top(get_hand_top() - 1);
                         hand_set_nb_selected_cards(hand_get_nb_selected_cards() - 1);
@@ -2022,11 +2048,7 @@ static bool play_ended_played_cards_update(int played_idx)
         // play the sound only once per card, when it is pushed off-screen to the right
         if (!s_sound_played)
         {
-            play_sfx(
-                SFX_CARD_DRAW,
-                MM_BASE_PITCH_RATE + s_cards_discarded * PITCH_STEP_DISCARD_SFX,
-                SFX_DEFAULT_VOLUME
-            );
+            play_discard_sfx(s_cards_discarded);
             s_sound_played = true;
         }
 
@@ -2180,7 +2202,6 @@ void round_on_init(void)
     hand_set_nb_selected_cards(0);
     s_cards_drawn = 0;
     s_cards_discarded = 0;
-    s_played_cards_played);
     s_cards_played = 0;
 
     sprite_destroy(&g_game_vars.playing_blind_token);

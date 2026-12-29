@@ -99,7 +99,7 @@ static void speed_change_update(void)
         state_machine_remove(&song_speed_sm);
 }
 
-void play_sfx(mm_word id, mm_word rate, mm_byte volume)
+void play_sfx(mm_word id, mm_hword rate, mm_byte volume)
 {
     int adj_volume = volume * g_game_vars.sound_volume / VOLUME_OPTION_MAX;
     mm_sound_effect sfx = {
