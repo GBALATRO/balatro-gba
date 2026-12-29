@@ -1425,7 +1425,7 @@ static inline void cards_in_hand_update_loop(void)
                         hand[i] = NULL;
                         shift_all_null_cards_to_end();
 
-                        play_draw_sfx(s_cards_drawn);
+                        play_draw_sfx(s_cards_played);
 
                         set_hand_top(get_hand_top() - 1);
                         hand_set_nb_selected_cards(hand_get_nb_selected_cards() - 1);
