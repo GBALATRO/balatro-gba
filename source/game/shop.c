@@ -10,6 +10,7 @@
 #include "background_shop_gfx.h"
 #include "button.h"
 #include "game.h"
+#include "game/item_presentation.h"
 #include "game/joker_row.h"
 #include "game_variables.h"
 #include "joker.h"
@@ -23,6 +24,7 @@
 #include "state_machine.h"
 #include "timer.h"
 #include "util.h"
+#include "voucher.h"
 
 #include <string.h>
 
@@ -36,6 +38,8 @@
 // Pixel sized
 #define ITEM_SHOP_SPACING         8
 #define ITEM_SHOP_Y               71
+#define VOUCHER_SHOP_Y            111
+#define VOUCHER_SHOP_SPACING      4
 #define OWNED_ITEMS_HIDE_Y_OFFSET 50
 
 // Shop
@@ -83,15 +87,19 @@ static const Rect     ITEM_DESC_TEXT_RECT           = { 11,  9, 26, 18};
 static const Rect     ITEM_NAME_TEXT_RECT           = { 10,  7, 27,  7};
 
 // Positions in pixels
-static const int      SHOP_JOKER_SPRITES_INIT_Y   =  160;
-static const BG_POINT ITEM_DESCRIPTION_SPRITE_POS = {135,   9};
-static const Rect     SHOP_ITEMS_CONTAINER_RECT   = {114,  71, 190, 103 };
-static const Rect     SHOP_PRICES_TEXT_RECT       = { 72,  56, 192, 160 };
-static const Rect     SHOP_ITEM_PRICES_TEXT_RECT  = {114,  71, 192, 160 };
-static const Rect     SHOP_REROLL_RECT            = { 88,  96, UNDEFINED, UNDEFINED };
+static const int      SHOP_JOKER_SPRITES_INIT_Y     =  160;
+static const BG_POINT ITEM_DESCRIPTION_SPRITE_POS   = {135,   9};
+static const Rect     VOUCHER_SPRITE_LOCAL_RECT     = {  6,   0,  26,  32 };
+static const Rect     SHOP_ITEMS_CONTAINER_RECT     = {114,  71, 190, 103 };
+static const Rect     SHOP_VOUCHERS_CONTAINER_RECT  = { 84, VOUCHER_SHOP_Y, 132, VOUCHER_SHOP_Y + 32 };
+static const Rect     SHOP_PRICES_TEXT_RECT         = { 72,  56, 192, 160 };
+static const Rect     SHOP_ITEM_PRICES_TEXT_RECT    = {114,  71, 192, 120 };
+static const Rect     SHOP_VOUCHER_PRICES_TEXT_RECT = { 80, 144, 136, 160 };
+static const Rect     SHOP_REROLL_RECT              = { 88,  96, 112, 104 };
 // clang-format on
 
 static void shop_items_container_update(SpriteContainer* shop_container);
+static void shop_vouchers_container_update(SpriteContainer* vouchers_container);
 static void shop_intro_items_set_init_pos(void);
 
 static SpriteContainer s_shop_items_container = {
@@ -105,11 +113,23 @@ static SpriteContainer s_shop_items_container = {
     .maximum_spacing = ITEM_SHOP_SPACING
 };
 
+static SpriteContainer s_shop_vouchers_container = {
+    .contents_list = LIST_DEFAULT,
+    .custom_update = shop_vouchers_container_update,
+    .pos = SHOP_VOUCHERS_CONTAINER_RECT,
+    .orientation = LAYOUT_ORI_HORIZONTAL,
+    .justification = LAYOUT_JUST_CENTER,
+    .justification_ortho = LAYOUT_JUST_BEGIN,
+    .sprite_local_visible_rect = VOUCHER_SPRITE_LOCAL_RECT,
+    .maximum_spacing = VOUCHER_SHOP_SPACING
+};
+
 enum GameShopStates
 {
     GAME_SHOP_INTRO,
     GAME_SHOP_SKIP_TAGS,
     GAME_SHOP_ACTIVE,
+    GAME_SHOP_PRESENTATION,
     GAME_SHOP_SHOW_ITEM_DESC,
     GAME_SHOP_HIDE_ITEM_DESC,
     GAME_SHOP_EXIT,
@@ -126,11 +146,18 @@ static void shop_hide_item_desc_on_update(void);
 static void shop_hide_item_desc_on_exit(void);
 static void shop_outro(void);
 
+static void shop_presentation_on_intro_start(void);
+static void shop_presentation_on_intro_step(void);
+static void shop_presentation_on_outro_start(void);
+static void shop_presentation_on_outro_step(void);
+static void shop_presentation_on_complete(void);
+
 // clang-format off
 static const StateInfo shop_state_actions[GAME_SHOP_MAX] = {
     [GAME_SHOP_INTRO]          = STATE_INFO_UPDATE_FN_ONLY(shop_intro),
     [GAME_SHOP_SKIP_TAGS]      = STATE_INFO_UPDATE_FN_ONLY(shop_redeem_skip_tags),
     [GAME_SHOP_ACTIVE]         = STATE_INFO_UPDATE_FN_ONLY(shop_process_user_input),
+    [GAME_SHOP_PRESENTATION]   = STATE_INFO_UPDATE_FN_ONLY(noop),
     [GAME_SHOP_SHOW_ITEM_DESC] = STATE_INFO_INIT_UPDATE_FN(
                                     shop_show_item_desc_on_init,
                                     shop_show_item_desc_on_update),
@@ -147,6 +174,8 @@ static StateMachine shop_sm = STATE_MACHINE_DEFINE(shop_state_actions, GAME_SHOP
 
 #define SHOP_GRID_OWNED_ROW    0
 #define SHOP_GRID_FOR_SALE_ROW 1
+#define SHOP_GRID_REROLL_ROW   2
+#define SHOP_GRID_VOUCHER_ROW  3
 
 static int shop_top_row_get_size(void);
 static bool shop_top_row_on_selection_changed(
@@ -164,11 +193,20 @@ static bool shop_reroll_row_on_selection_changed(
     const Selection* new_selection
 );
 static void shop_reroll_row_on_key_transit(SelectionGrid* selection_grid, Selection* selection);
+static int shop_voucher_row_get_size(void);
+static bool shop_voucher_row_on_selection_changed(
+    SelectionGrid* selection_grid,
+    int row_idx,
+    const Selection* prev_selection,
+    const Selection* new_selection
+);
+static void shop_voucher_row_on_key_transit(SelectionGrid* selection_grid, Selection* selection);
 
 static const SelectionGridRow shop_selection_rows[] = {
-    {0, jokers_sel_row_get_size,  jokers_sel_row_on_selection_changed,  jokers_sel_row_on_key_transit,  {.wrap = false, .has_h_exit_idx = false, .h_exit_idx = 0}},
-    {1, shop_top_row_get_size,    shop_top_row_on_selection_changed,    shop_top_row_on_key_transit,    {.wrap = false, .has_h_exit_idx = false, .h_exit_idx = 0}},
-    {2, shop_reroll_row_get_size, shop_reroll_row_on_selection_changed, shop_reroll_row_on_key_transit, {.wrap = false, .has_h_exit_idx = true, .h_exit_idx = 1} },
+    {0, jokers_sel_row_get_size,   jokers_sel_row_on_selection_changed,   jokers_sel_row_on_key_transit,   {.wrap = false, .has_h_exit_idx = false, .h_exit_idx = 0}},
+    {1, shop_top_row_get_size,     shop_top_row_on_selection_changed,     shop_top_row_on_key_transit,     {.wrap = false, .has_h_exit_idx = false, .h_exit_idx = 0}},
+    {2, shop_reroll_row_get_size,  shop_reroll_row_on_selection_changed,  shop_reroll_row_on_key_transit,  {.wrap = false, .has_h_exit_idx = true, .h_exit_idx = 1} },
+    {3, shop_voucher_row_get_size, shop_voucher_row_on_selection_changed, shop_voucher_row_on_key_transit, {.wrap = false, .has_h_exit_idx = false, .h_exit_idx = 0}},
 };
 
 static const Selection SHOP_INIT_SEL = {-1, 1};
@@ -206,6 +244,7 @@ static const Button reroll_button = {
 static int s_timer;
 
 static int s_reroll_cost = REROLL_BASE_COST;
+static Item* s_presented_voucher = NULL;
 
 // Variables relative to the Card we are showing the description of
 
@@ -219,6 +258,11 @@ Item* shop_get_description_item(void)
     return s_description_item;
 }
 
+int shop_get_base_reroll_cost(void)
+{
+    return max(0, REROLL_BASE_COST - voucher_get_reroll_discount());
+}
+
 int shop_get_reroll_cost(void)
 {
     return s_reroll_cost;
@@ -226,11 +270,12 @@ int shop_get_reroll_cost(void)
 
 void shop_set_reroll_cost(int cost)
 {
-    s_reroll_cost = cost;
+    s_reroll_cost = max(0, cost);
 }
 
 void shop_print_reroll_cost(void)
 {
+    tte_erase_rect_wrapper(SHOP_REROLL_RECT);
     tte_printf(
         "#{P:%d,%d; cx:0x%X000}$%d",
         SHOP_REROLL_RECT.left,
@@ -240,10 +285,25 @@ void shop_print_reroll_cost(void)
     );
 }
 
+void shop_refresh_prices(void)
+{
+    shop_items_container_update(&s_shop_items_container);
+    shop_vouchers_container_update(&s_shop_vouchers_container);
+}
+
 void shop_reset(void)
 {
+    item_presentation_abort();
+    if (s_presented_voucher != NULL)
+    {
+        item_dispose(&s_presented_voucher);
+    }
+
     container_clear_contents(&s_shop_items_container);
+    container_clear_contents(&s_shop_vouchers_container);
     joker_reset_rollable_jokers();
+    voucher_reset();
+    s_reroll_cost = REROLL_BASE_COST;
 }
 
 void shop_change_background(void)
@@ -313,7 +373,7 @@ static Item* shop_create_top_row_item(void)
  */
 static void shop_create_top_row_items(void)
 {
-    tte_erase_rect_wrapper(SHOP_PRICES_TEXT_RECT);
+    tte_erase_rect_wrapper(SHOP_ITEM_PRICES_TEXT_RECT);
 
     container_clear_contents(&s_shop_items_container);
 
@@ -322,7 +382,7 @@ static void shop_create_top_row_items(void)
     // each Item, which saves some compute time
     List new_shop_items = LIST_DEFAULT;
 
-    for (int i = 0; i < MAX_SHOP_ITEMS; i++)
+    for (int i = 0; i < g_game_vars.shop_item_slots; i++)
     {
         Item* item = shop_create_top_row_item();
         if (item == NULL)
@@ -335,7 +395,66 @@ static void shop_create_top_row_items(void)
     }
 
     container_append_list(&s_shop_items_container, &new_shop_items);
+    sprite_object_list_sort_layers(&s_shop_items_container.contents_list, false);
     shop_intro_items_set_init_pos();
+}
+
+void shop_add_top_row_item(void)
+{
+    if (list_get_len(&s_shop_items_container.contents_list) >= MAX_SHOP_ITEMS_LIMIT)
+        return;
+
+    Item* item = shop_create_top_row_item();
+    if (item == NULL)
+    {
+        MGBA_FUNC_ERROR("Failed to create extra shop item");
+        return;
+    }
+
+    container_push_back(&s_shop_items_container, (SpriteObject*)item);
+    sprite_object_list_sort_layers(&s_shop_items_container.contents_list, false);
+    item->x = item->tx;
+    item->y = int2fx(SHOP_JOKER_SPRITES_INIT_Y);
+}
+
+static void shop_create_voucher_item(void)
+{
+    container_clear_contents(&s_shop_vouchers_container);
+
+    Item* voucher_item = NULL;
+    if (voucher_needs_restock(g_game_vars.ante))
+    {
+        if (voucher_has_rollable())
+        {
+            voucher_item = item_roll_new(ITEM_TYPE_VOUCHER, RNG_SEQ_VOUCHERS);
+        }
+        int rolled_id =
+            (voucher_item != NULL) ? ((VoucherObject*)voucher_item)->voucher->id : UNDEFINED;
+        voucher_set_shop_state(rolled_id, g_game_vars.ante);
+    }
+    else
+    {
+        int stocked_id = voucher_get_shop_id();
+        if (stocked_id != UNDEFINED)
+        {
+            Voucher* voucher = voucher_new((u8)stocked_id);
+            if (voucher != NULL)
+            {
+                voucher_item = (Item*)voucher_object_new(voucher);
+                if (voucher_item == NULL)
+                {
+                    voucher_destroy(&voucher);
+                }
+            }
+        }
+    }
+
+    if (voucher_item != NULL)
+    {
+        container_push_back(&s_shop_vouchers_container, (SpriteObject*)voucher_item);
+        voucher_item->x = voucher_item->tx;
+        voucher_item->y = int2fx(SHOP_JOKER_SPRITES_INIT_Y);
+    }
 }
 
 static void shop_intro_items_set_init_pos(void)
@@ -360,6 +479,7 @@ static void shop_intro()
     if (s_timer == TM_CREATE_SHOP_ITEMS_WAIT)
     {
         shop_create_top_row_items();
+        shop_create_voucher_item();
     }
 
     if (s_timer >= TM_SHIFT_SHOP_ICON_WAIT) // Shift the shop icon
@@ -417,13 +537,50 @@ static inline void shop_buy_item(int shop_item_idx)
     item_acquire(item);
 }
 
-static void shop_items_container_update(SpriteContainer* shop_container)
+static void shop_print_container_prices(SpriteContainer* container, Rect erase_rect)
 {
-    tte_erase_rect_wrapper(SHOP_ITEM_PRICES_TEXT_RECT);
-    ListItr itr = list_itr_create(&shop_container->contents_list);
+    tte_erase_rect_wrapper(erase_rect);
+    ListItr itr = list_itr_create(&container->contents_list);
     SpriteObject* item = NULL;
     while ((item = list_itr_next(&itr)))
+    {
+        bool focused = sprite_object_is_focused(item);
+        if (focused)
+            item->ty += int2fx(SPRITE_FOCUS_RAISE_PX);
+
         item_print_buy_price_under((Item*)item);
+
+        if (focused)
+            item->ty -= int2fx(SPRITE_FOCUS_RAISE_PX);
+    }
+}
+
+static void shop_items_container_update(SpriteContainer* shop_container)
+{
+    shop_print_container_prices(shop_container, SHOP_ITEM_PRICES_TEXT_RECT);
+}
+
+static void shop_vouchers_container_update(SpriteContainer* vouchers_container)
+{
+    tte_erase_rect_wrapper(SHOP_VOUCHER_PRICES_TEXT_RECT);
+    ListItr itr = list_itr_create(&vouchers_container->contents_list);
+    SpriteObject* item = NULL;
+    while ((item = list_itr_next(&itr)))
+    {
+        FIXED orig_tx = item->tx;
+        bool focused = sprite_object_is_focused(item);
+
+        // Round X to nearest TTE tile boundary so 3-char prices ($10) center cleanly
+        item->tx = int2fx((fx2int(orig_tx) + (TILE_SIZE / 2)) & ~(TILE_SIZE - 1));
+        if (focused)
+            item->ty += int2fx(SPRITE_FOCUS_RAISE_PX);
+
+        item_print_buy_price_under((Item*)item);
+
+        item->tx = orig_tx;
+        if (focused)
+            item->ty -= int2fx(SPRITE_FOCUS_RAISE_PX);
+    }
 }
 
 /**
@@ -526,7 +683,7 @@ static bool shop_reroll_row_on_selection_changed(
     {
         button_set_highlight(&reroll_button, false);
 
-        if (new_selection->x != NEXT_ROUND_BTN_SEL_X)
+        if (new_selection->y == SHOP_GRID_FOR_SALE_ROW && new_selection->x != NEXT_ROUND_BTN_SEL_X)
         {
             int idx = new_selection->x - 1;
             SpriteObject* sprite_object =
@@ -540,6 +697,182 @@ static bool shop_reroll_row_on_selection_changed(
     }
 
     return true;
+}
+
+static int shop_voucher_row_get_size(void)
+{
+    return list_get_len(&s_shop_vouchers_container.contents_list);
+}
+
+static bool shop_voucher_row_on_selection_changed(
+    SelectionGrid* selection_grid,
+    int row_idx,
+    const Selection* prev_selection,
+    const Selection* new_selection
+)
+{
+    List* vouchers_list = &s_shop_vouchers_container.contents_list;
+
+    if (prev_selection->y == row_idx && prev_selection->x >= 0 &&
+        prev_selection->x < shop_voucher_row_get_size())
+    {
+        SpriteObject* sprite_object =
+            (SpriteObject*)list_get_at_idx(vouchers_list, (unsigned int)prev_selection->x);
+        sprite_object_set_focus(sprite_object, false);
+    }
+
+    if (new_selection->y == row_idx && new_selection->x >= 0 &&
+        new_selection->x < shop_voucher_row_get_size())
+    {
+        SpriteObject* sprite_object =
+            (SpriteObject*)list_get_at_idx(vouchers_list, (unsigned int)new_selection->x);
+        sprite_object_set_focus(sprite_object, true);
+    }
+
+    return true;
+}
+
+static void shop_buy_voucher(int voucher_idx)
+{
+    Item* voucher_item =
+        (Item*)list_get_at_idx(&s_shop_vouchers_container.contents_list, (unsigned int)voucher_idx);
+    GBAL_RETURN_IF_NULL(voucher_item, RET_NONE);
+
+    g_game_vars.money -= item_get_buy_price(voucher_item);
+    play_sfx(SFX_COIN1_MONEY_CHNG, MM_BASE_PITCH_RATE, SFX_DEFAULT_VOLUME);
+    display_money();
+
+    sprite_object_set_focus((SpriteObject*)voucher_item, false);
+    container_remove_at_idx(&s_shop_vouchers_container, (unsigned int)voucher_idx);
+    voucher_clear_current_shop_voucher();
+
+    s_presented_voucher = voucher_item;
+    item_acquire(voucher_item);
+
+    ItemPresentationConfig config = {
+        .mode = ITEM_PRES_MODE_SHOWCASE,
+        .featured_item = voucher_item,
+        .choice_container = NULL,
+        .title = item_get_name(voucher_item),
+        .subtitle = "Redeemed!",
+        .reveal_sfx = SFX_REDEEM_TAG,
+        .use_bg_tint = false,
+        .bg_tint_color = 0,
+        .hide_featured_on_outro = true,
+        .on_intro_start = shop_presentation_on_intro_start,
+        .on_intro_step = shop_presentation_on_intro_step,
+        .on_outro_start = shop_presentation_on_outro_start,
+        .on_outro_step = shop_presentation_on_outro_step,
+        .on_complete = shop_presentation_on_complete,
+        .on_select_confirm = NULL,
+        .on_select_cancel = NULL,
+    };
+
+    if (item_presentation_start(&config))
+    {
+        state_machine_change_state(&shop_sm, GAME_SHOP_PRESENTATION);
+    }
+    else
+    {
+        shop_presentation_on_complete();
+    }
+}
+
+static void shop_voucher_row_on_key_transit(SelectionGrid* selection_grid, Selection* selection)
+{
+    if (!key_hit(KEY_CONFIRM))
+        return;
+
+    List* vouchers_list = &s_shop_vouchers_container.contents_list;
+    Item* voucher_item = (Item*)list_get_at_idx(vouchers_list, (unsigned int)selection->x);
+    if (voucher_item == NULL || !item_can_acquire(voucher_item) ||
+        g_game_vars.money < item_get_buy_price(voucher_item))
+    {
+        return;
+    }
+
+    shop_buy_voucher(selection->x);
+}
+
+static void shop_presentation_on_intro_start(void)
+{
+    tte_erase_rect_wrapper(SHOP_PRICES_TEXT_RECT);
+
+    Item* tmp_item = NULL;
+    ListItr itr = list_itr_create(&s_shop_items_container.contents_list);
+    while ((tmp_item = (Item*)list_itr_next(&itr)))
+    {
+        tmp_item->ty = int2fx(SHOP_JOKER_SPRITES_INIT_Y + TILE_SIZE);
+    }
+
+    itr = list_itr_create(&s_shop_vouchers_container.contents_list);
+    while ((tmp_item = (Item*)list_itr_next(&itr)))
+    {
+        tmp_item->ty = int2fx(SHOP_JOKER_SPRITES_INIT_Y + TILE_SIZE);
+    }
+
+    set_owned_skip_tags_moved_offscreen(true);
+}
+
+static void shop_presentation_on_intro_step(void)
+{
+    main_bg_se_move_rect_1_tile_vert(POP_MENU_ANIM_RECT, SCREEN_DOWN);
+}
+
+static void shop_presentation_on_outro_start(void)
+{
+    int width = rect_width(&POP_MENU_ANIM_RECT);
+    for (int y = POP_MENU_ANIM_RECT.top; y <= POP_MENU_ANIM_RECT.bottom; y++)
+    {
+        memcpy16(
+            &se_mat[MAIN_BG_SBB][y][POP_MENU_ANIM_RECT.left],
+            &background_shop_gfxMap[y * SE_ROW_LEN + POP_MENU_ANIM_RECT.left],
+            width
+        );
+    }
+
+    Item* tmp_item = NULL;
+    ListItr itr = list_itr_create(&s_shop_items_container.contents_list);
+    while ((tmp_item = (Item*)list_itr_next(&itr)))
+    {
+        tmp_item->ty = int2fx(ITEM_SHOP_Y);
+    }
+
+    itr = list_itr_create(&s_shop_vouchers_container.contents_list);
+    while ((tmp_item = (Item*)list_itr_next(&itr)))
+    {
+        tmp_item->ty = int2fx(VOUCHER_SHOP_Y);
+    }
+
+    set_owned_skip_tags_moved_offscreen(false);
+}
+
+static void shop_presentation_on_outro_step(void)
+{
+    main_bg_se_copy_rect_1_tile_vert(POP_MENU_ANIM_RECT, SCREEN_UP);
+}
+
+static void shop_presentation_on_complete(void)
+{
+    if (s_presented_voucher != NULL)
+    {
+        item_dispose(&s_presented_voucher);
+    }
+
+    shop_refresh_prices();
+    shop_print_reroll_cost();
+    display_deck_size_max();
+
+    if (shop_selection_grid.selection.y == SHOP_GRID_VOUCHER_ROW &&
+        shop_voucher_row_get_size() == 0)
+    {
+        shop_selection_grid.selection = (Selection){0, SHOP_GRID_REROLL_ROW};
+        button_set_highlight(&next_round_button, false);
+        button_set_highlight(&reroll_button, true);
+    }
+
+    s_timer = TM_ZERO;
+    state_machine_change_state(&shop_sm, GAME_SHOP_ACTIVE);
 }
 
 /**
@@ -604,7 +937,7 @@ static void next_round_on_pressed(void)
     // Go to next blind selection game state
     state_machine_change_state(&shop_sm, GAME_SHOP_EXIT);
     s_timer = TM_ZERO;
-    s_reroll_cost = REROLL_BASE_COST;
+    s_reroll_cost = shop_get_base_reroll_cost();
 
     pal_bg_mem[NEXT_ROUND_BTN_SELECTED_BORDER_PAL_IDX] = pal_bg_mem[SHOP_PANEL_SHADOW_PAL_IDX];
 }
@@ -649,7 +982,14 @@ static void shop_process_user_input(void)
             break;
         }
 
-            // TODO: handle Consumables and Vouchers when implemented
+        case SHOP_GRID_VOUCHER_ROW:
+        {
+            new_description_item = list_get_at_idx(
+                &s_shop_vouchers_container.contents_list,
+                (unsigned int)shop_selection_grid.selection.x
+            );
+            break;
+        }
 
         default:
         {
@@ -693,6 +1033,14 @@ static void shop_show_item_desc_on_init(void)
 
     // Shop Jokers
     itr = list_itr_create(&s_shop_items_container.contents_list);
+    while ((tmp_item = (Item*)list_itr_next(&itr)))
+    {
+        if (tmp_item != s_description_item)
+            tmp_item->ty = int2fx(SHOP_JOKER_SPRITES_INIT_Y + TILE_SIZE);
+    }
+
+    // Shop Vouchers
+    itr = list_itr_create(&s_shop_vouchers_container.contents_list);
     while ((tmp_item = (Item*)list_itr_next(&itr)))
     {
         if (tmp_item != s_description_item)
@@ -809,6 +1157,14 @@ static void shop_hide_item_desc_on_init(void)
             tmp_item->ty = int2fx(ITEM_SHOP_Y);
     }
 
+    // Shop Vouchers
+    itr = list_itr_create(&s_shop_vouchers_container.contents_list);
+    while ((tmp_item = (Item*)list_itr_next(&itr)))
+    {
+        if (tmp_item != s_description_item)
+            tmp_item->ty = int2fx(VOUCHER_SHOP_Y);
+    }
+
     set_owned_skip_tags_moved_offscreen(false);
 
     s_description_item->tx = s_description_item_original_x_pos;
@@ -839,26 +1195,7 @@ static void shop_hide_item_desc_on_update(void)
 
 static void shop_hide_item_desc_on_exit(void)
 {
-    // TODO: Do the following in a less hacky way
-
-    // Need to account for the description_card being selected if it came from the shop.
-    // Temporarily lower the target position of the Item so that the price is printed in the
-    // appropriate place
-    if (!item_is_owned(s_description_item))
-        s_description_item->ty += int2fx(TILE_SIZE);
-
-    // Print price under shop Jokers
-    Item* item = NULL;
-    ListItr itr = list_itr_create(&s_shop_items_container.contents_list);
-    while ((item = list_itr_next(&itr)))
-    {
-        item_print_buy_price_under(item);
-    }
-
-    // Revert what we just did so the Item still appears selected
-    if (!item_is_owned(s_description_item))
-        s_description_item->ty -= int2fx(TILE_SIZE);
-
+    shop_refresh_prices();
     shop_print_reroll_cost();
 
     // Print Deck size that was erased
@@ -893,6 +1230,15 @@ static void shop_outro(void)
 
         ListItr itr = list_itr_create(&s_shop_items_container.contents_list);
         SpriteObject* shop_item;
+        while ((shop_item = list_itr_next(&itr)))
+        {
+            if (shop_item != NULL)
+            {
+                shop_item->ty = int2fx(160);
+            }
+        }
+
+        itr = list_itr_create(&s_shop_vouchers_container.contents_list);
         while ((shop_item = list_itr_next(&itr)))
         {
             if (shop_item != NULL)
@@ -960,6 +1306,12 @@ void shop_on_update(void)
 
 void shop_on_exit(void)
 {
+    item_presentation_abort();
+    if (s_presented_voucher != NULL)
+    {
+        item_dispose(&s_presented_voucher);
+    }
+
     List* shop_items_list = &s_shop_items_container.contents_list;
     ListItr itr = list_itr_create(shop_items_list);
     Item* item;
@@ -970,6 +1322,16 @@ void shop_on_exit(void)
     }
 
     list_clear(shop_items_list);
+
+    List* shop_vouchers_list = &s_shop_vouchers_container.contents_list;
+    itr = list_itr_create(shop_vouchers_list);
+
+    while ((item = list_itr_next(&itr)))
+    {
+        item_dispose(&item);
+    }
+
+    list_clear(shop_vouchers_list);
 
     state_machine_remove(&shop_sm);
 }

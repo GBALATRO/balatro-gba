@@ -5,6 +5,7 @@
 #include "joker.h"
 #include "mgba_logger.h"
 #include "util.h"
+#include "voucher.h"
 
 static bool item_always_can_acquire(Item* item);
 
@@ -38,6 +39,18 @@ ItemFuncs item_func_table[] = {
         .can_acquire = item_always_can_acquire,
         .dispose = card_object_dispose,
         .print_description = NULL
+    },
+
+    [ITEM_TYPE_VOUCHER] = {
+        .roll_new = voucher_object_roll_new,
+        .get_buy_price = voucher_object_get_buy_price,
+        .get_sell_price = NULL,
+        .get_name = voucher_object_get_name,
+        .get_subtype_info = voucher_object_get_subtype_info,
+        .acquire = voucher_object_redeem,
+        .can_acquire = voucher_object_can_acquire,
+        .dispose = voucher_object_dispose,
+        .print_description = voucher_object_print_description
     }
 };
 // clang-format on

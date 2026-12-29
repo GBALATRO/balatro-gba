@@ -11,6 +11,7 @@
 #include "save.h"
 #include "soundbank_bin.h"
 #include "sprite.h"
+#include "voucher.h"
 
 #include <maxmod.h>
 #include <string.h>
@@ -89,6 +90,7 @@ void init()
     card_init();
     blind_init();
     joker_init();
+    voucher_init();
     game_init();
     game_change_state(GAME_STATE_SPLASH_SCREEN);
 }

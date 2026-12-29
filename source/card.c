@@ -4,6 +4,7 @@
 #include "item.h"
 #include "pool.h"
 #include "util.h"
+#include "voucher.h"
 
 #include <maxmod.h>
 #include <stdlib.h>
@@ -168,7 +169,7 @@ int card_object_get_buy_price(Item* card_object)
     GBAL_RETURN_IF_NULL(card_object, UNDEFINED);
     GBAL_RETURN_IF_ASSERT_FAILS(card_object->type == ITEM_TYPE_PLAYING_CARD, UNDEFINED);
 
-    return 1;
+    return voucher_apply_shop_discount(1);
 }
 
 void card_object_dispose(Item** card_object_item)

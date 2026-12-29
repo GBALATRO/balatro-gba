@@ -17,6 +17,13 @@
 void shop_reset(void);
 
 /**
+ * @brief Get the base reroll cost for a new shop visit (accounting for owned Vouchers)
+ *
+ * @return int
+ */
+int shop_get_base_reroll_cost(void);
+
+/**
  * @brief Get the current cost to reroll the items sold in the shop
  *
  * @return int
@@ -34,6 +41,16 @@ void shop_set_reroll_cost(int cost);
  * @brief Display how much it currently costs to reroll the Items in the Shop
  */
 void shop_print_reroll_cost(void);
+
+/**
+ * @brief Add one newly rolled item to the shop's top row immediately (e.g. Overstock)
+ */
+void shop_add_top_row_item(void);
+
+/**
+ * @brief Redraw all buy prices currently displayed in the shop (e.g. after discount Vouchers)
+ */
+void shop_refresh_prices(void);
 
 /**
  * @brief Get a pointer to the Card we are currently showing the description of.
