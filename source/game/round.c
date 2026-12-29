@@ -813,6 +813,10 @@ static inline void card_in_hand_loop_handle_discard_and_shuffling(
     {
         // This is never reached in the case of HAND_SHUFFLING. Not sure why but that's how it's
         // supposed to be.
+        // NOTE: This makes it very important to reset s_cards_discarded (and possibly other 
+        // variables) in round_on_init, otherwise it accumulates and bad things happen (see #698)
+        // This spaghetti should be untangled in #499 where these variables will be reset in
+        // on_init() of states.
         set_hand_state(HAND_DRAW);
         s_sound_played = false;
         s_cards_discarded = 0;
@@ -2033,8 +2037,6 @@ static bool play_ended_played_cards_update(int played_idx)
             card_object_destroy(&s_played_hand[played_idx]);
 
             s_cards_discarded++;
-            // TODO IN THIS PR: Remove debug logs
-            MGBA_FUNC_DEBUG("s_cards_discarded++; s_cards_discarded == %d", s_cards_discarded);
             s_sound_played = false; // Allow for the sound for the next card to be played
 
             // we reached hand_top, all cards have been discarded
