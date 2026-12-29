@@ -757,11 +757,7 @@ static inline void card_in_hand_loop_handle_discard_and_shuffling(
 
             if (!s_sound_played)
             {
-                play_sfx(
-                    SFX_CARD_DRAW,
-                    MM_BASE_PITCH_RATE + s_cards_discarded * PITCH_STEP_DISCARD_SFX,
-                    SFX_DEFAULT_VOLUME
-                );
+                play_discard_sfx(s_cards_discarded);
                 s_sound_played = true;
             }
 
@@ -815,7 +811,7 @@ static inline void card_in_hand_loop_handle_discard_and_shuffling(
     {
         // This is never reached in the case of HAND_SHUFFLING. Not sure why but that's how it's
         // supposed to be.
-        // NOTE: This makes it very important to reset s_cards_discarded (and possibly other 
+        // NOTE: This makes it very important to reset s_cards_discarded (and possibly other
         // variables) in round_on_init, otherwise it accumulates and bad things happen (see #698)
         // This spaghetti should be untangled in #499 where these variables will be reset in
         // on_init() of states.
@@ -836,7 +832,7 @@ static inline void card_in_hand_loop_handle_discard_and_shuffling(
 static inline void play_discard_sfx(int num_steps)
 {
     // Clamp so it doesn't sound too low or worse, the number overflows.
-    static const mm_hword MIN_PITCH_RATE = MM_BASE_PITCH_RATE/2;
+    static const mm_hword MIN_PITCH_RATE = MM_BASE_PITCH_RATE / 2;
     play_sfx(
         SFX_CARD_DRAW,
         MAX(MM_BASE_PITCH_RATE - num_steps * PITCH_STEP_DISCARD_SFX, MIN_PITCH_RATE),
@@ -858,7 +854,6 @@ static inline void play_draw_sfx(int num_steps)
         SFX_DEFAULT_VOLUME
     );
 }
-
 
 static inline void select_flush_and_straight_cards_in_played_hand(void)
 {
