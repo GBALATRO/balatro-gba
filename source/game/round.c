@@ -246,9 +246,10 @@ static FIXED s_lerped_temp_score = 0;
 EWRAM_DATA static bool s_sound_played = false;
 EWRAM_DATA static bool s_discarded_card = false;
 
+// These aren't totals, they are reset every time a set of cards is drawn, discarded, or played
 EWRAM_DATA static int s_cards_drawn = 0;
+EWRAM_DATA static int s_cards_played = 0;
 EWRAM_DATA static int s_cards_discarded = 0;
-EWRAM_DATA static int s_played_cards_discarded = 0;
 
 /*******************************************************************************
  * UTILS FUNCTIONS
@@ -1397,13 +1398,13 @@ static inline void cards_in_hand_update_loop(void)
 
                         play_sfx(
                             SFX_CARD_DRAW,
-                            MM_BASE_PITCH_RATE + s_cards_drawn * PITCH_STEP_DISCARD_SFX,
+                            MM_BASE_PITCH_RATE + s_cards_played * PITCH_STEP_DRAW_SFX,
                             SFX_DEFAULT_VOLUME
                         );
 
                         set_hand_top(get_hand_top() - 1);
                         hand_set_nb_selected_cards(hand_get_nb_selected_cards() - 1);
-                        s_cards_drawn++;
+                        s_cards_played++;
 
                         s_discarded_card = true;
                     }
@@ -1411,7 +1412,7 @@ static inline void cards_in_hand_update_loop(void)
                     if (i == 0 && s_discarded_card == false && g_game_vars.timer % FRAMES(10) == 0)
                     {
                         set_hand_state(HAND_PLAYING);
-                        s_cards_drawn = 0;
+                        s_cards_played = 0;
                         hand_set_nb_selected_cards(0);
                         g_game_vars.timer = TM_ZERO;
                         s_scored_card_index = get_played_size();
@@ -2019,7 +2020,7 @@ static bool play_ended_played_cards_update(int played_idx)
         {
             play_sfx(
                 SFX_CARD_DRAW,
-                MM_BASE_PITCH_RATE + s_played_cards_discarded * PITCH_STEP_DISCARD_SFX,
+                MM_BASE_PITCH_RATE + s_cards_discarded * PITCH_STEP_DISCARD_SFX,
                 SFX_DEFAULT_VOLUME
             );
             s_sound_played = true;
@@ -2031,7 +2032,9 @@ static bool play_ended_played_cards_update(int played_idx)
             discard_push(s_played_hand[played_idx]->card); // Push the card to the discard pile
             card_object_destroy(&s_played_hand[played_idx]);
 
-            s_played_cards_discarded++;
+            s_cards_discarded++;
+            // TODO IN THIS PR: Remove debug logs
+            MGBA_FUNC_DEBUG("s_cards_discarded++; s_cards_discarded == %d", s_cards_discarded);
             s_sound_played = false; // Allow for the sound for the next card to be played
 
             // we reached hand_top, all cards have been discarded
@@ -2047,7 +2050,7 @@ static bool play_ended_played_cards_update(int played_idx)
                 }
 
                 play_state = PLAY_STARTING;
-                s_cards_drawn = 0;
+                s_cards_discarded = 0;
                 hand_set_nb_selected_cards(0);
                 s_played_top = -1; // Reset the played stack
                 s_scored_card_index = 0;
@@ -2175,7 +2178,8 @@ void round_on_init(void)
     hand_set_nb_selected_cards(0);
     s_cards_drawn = 0;
     s_cards_discarded = 0;
-    s_played_cards_discarded = 0;
+    s_played_cards_played);
+    s_cards_played = 0;
 
     sprite_destroy(&g_game_vars.playing_blind_token);
     g_game_vars.playing_blind_token = blind_token_new(
