@@ -14,6 +14,7 @@
 #include "game.h"
 #include "game/shop.h"
 #include "graphic_utils.h"
+#include "item_funcs.h"
 #include "joker.h"
 #include "layout.h"
 #include "mgba_logger.h"
@@ -84,6 +85,7 @@ static const BG_POINT PACK_SKIP_BTN_DEST        = { 26,  7 };
 static const BG_POINT PACK_SELECT_BTN_DEST      = { 26, 10 };
 static const Rect     PACK_BTNS_CLEAR_RECT      = { 26,  7, 28, 12 };
 static const Rect     PACK_INFO_TEXT_ERASE_RECT = { 72, 112, 200, 160 };
+static const Rect     PACK_CARDS_PRICE_RECT     = { 72,  96, 204, 112 };
 static const Rect     PACK_OWNED_PRICE_RECT     = { 72, PACK_CARDS_TEXT_Y_TOP, 200, PACK_CARDS_TEXT_Y_BOT };
 // clang-format on
 
@@ -339,7 +341,8 @@ static void pack_pres_refresh_visuals(void)
     int card_count = list_get_len(&s_pack_cards_container.contents_list);
     int owned_count = list_get_len(get_jokers_list());
 
-    // Update pack cards target heights
+    // Update pack cards target heights and show sell values beneath sellable pack items
+    tte_erase_rect_wrapper(PACK_CARDS_PRICE_RECT);
     for (int i = 0; i < card_count; i++)
     {
         Item* card = (Item*)list_get_at_idx(&s_pack_cards_container.contents_list, i);
@@ -372,6 +375,22 @@ static void pack_pres_refresh_visuals(void)
         }
 
         card->ty = int2fx(target_y);
+
+        ItemFuncs* funcs = get_item_type_funcs(card->type);
+        if (funcs != NULL && funcs->get_sell_price != NULL)
+        {
+            int sell_price = funcs->get_sell_price(card);
+            if (sell_price != UNDEFINED)
+            {
+                FIXED orig_tx = card->tx;
+                FIXED orig_ty = card->ty;
+                card->tx = int2fx((fx2int(orig_tx) + (TILE_SIZE / 2)) & ~(TILE_SIZE - 1));
+                card->ty = int2fx(PACK_CARD_REST_Y);
+                sprite_object_print_price_under((SpriteObject*)card, sell_price);
+                card->tx = orig_tx;
+                card->ty = orig_ty;
+            }
+        }
     }
 
     // Update SKIP / SELECT button highlights
@@ -778,6 +797,40 @@ static void pack_pres_interactive_update(void)
             return;
         }
 
+        if (key_hit(KEY_SELL) && s_card_cursor >= 0 && s_card_cursor < count)
+        {
+            Item* card =
+                (Item*)list_get_at_idx(&s_pack_cards_container.contents_list, s_card_cursor);
+            ItemFuncs* funcs = (card != NULL) ? get_item_type_funcs(card->type) : NULL;
+            if (card != NULL && funcs != NULL && funcs->get_sell_price != NULL)
+            {
+                tte_erase_rect_wrapper(PACK_CARDS_PRICE_RECT);
+                sprite_object_set_focus((SpriteObject*)card, false);
+                container_remove_at_idx(&s_pack_cards_container, (unsigned int)s_card_cursor);
+                item_sell(card);
+
+                s_picks_remaining--;
+                for (int i = 0; i < MAX_PACK_CARDS; i++)
+                    s_is_selected[i] = false;
+                s_selected_count = 0;
+
+                int remaining_cards = list_get_len(&s_pack_cards_container.contents_list);
+                if (s_picks_remaining <= 0 || remaining_cards <= 0)
+                {
+                    pack_pres_change_state(PACK_PRES_OUTRO_SLIDE_SHOP);
+                    return;
+                }
+
+                if (s_card_cursor >= remaining_cards)
+                    s_card_cursor = remaining_cards - 1;
+                s_last_card_cursor = s_card_cursor;
+                pack_pres_update_choose_str();
+                pack_pres_draw_info_text((int)strlen(s_pack_info.name), (int)strlen(s_choose_str));
+                pack_pres_refresh_visuals();
+                return;
+            }
+        }
+
         if (key_hit(KEY_CONFIRM) && s_card_cursor >= 0 && s_card_cursor < count &&
             s_card_cursor < MAX_PACK_CARDS)
         {
@@ -871,6 +924,7 @@ static void pack_pres_interactive_update(void)
 
 static void pack_pres_pick_shake_on_init(void)
 {
+    tte_erase_rect_wrapper(PACK_CARDS_PRICE_RECT);
     for (int i = 0; i < s_pending_pick_count; i++)
     {
         Item* card = (Item*)
@@ -924,8 +978,9 @@ static void pack_pres_pick_shake_update(void)
 
 static void pack_pres_outro_on_init(void)
 {
-    // Clear focus & sell price on any owned jokers
+    // Clear focus & sell price on any owned jokers and pack cards
     tte_erase_rect_wrapper(PACK_OWNED_PRICE_RECT);
+    tte_erase_rect_wrapper(PACK_CARDS_PRICE_RECT);
     ListItr owned_itr = list_itr_create(get_jokers_list());
     JokerObject* owned_j;
     while ((owned_j = list_itr_next(&owned_itr)))
