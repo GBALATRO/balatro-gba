@@ -24,9 +24,11 @@
 
 #define MAX_SHOP_JOKERS  2
 #define MAX_OWNED_JOKERS 5
+#define MAX_SHOP_PACKS   2
+#define MAX_PACK_CARDS   4
 
 // + 1 to account for Jokers being discarded having an animation.
-#define MAX_ACTIVE_JOKERS (MAX_SHOP_JOKERS + MAX_OWNED_JOKERS + 1)
+#define MAX_ACTIVE_JOKERS (MAX_SHOP_JOKERS + MAX_OWNED_JOKERS + MAX_PACK_CARDS + 1)
 
 #define MAX_HAND_SIZE      16
 #define MAX_SELECTION_SIZE 5
@@ -43,6 +45,7 @@
 #define JOKER_SPRITE_TILES    16
 #define BLIND_SPRITE_TILES    16
 #define SKIP_TAG_SPRITE_TILES 4
+#define PACK_SPRITE_TILES     16
 /** @} */
 
 /**

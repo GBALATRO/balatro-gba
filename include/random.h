@@ -20,6 +20,8 @@ enum RngSequence
     RNG_SEQ_CARD_SHUFFLE,
     RNG_SEQ_BLIND,
     RNG_SEQ_SHOP_ITEMS,
+    RNG_SEQ_PACKS,
+    RNG_SEQ_PACK_CONTENTS,
     RNG_SEQ_SKIP_TAGS,
 
     // Each Joker/Tag with a random effect has its own independent RNG sequence

@@ -7,6 +7,7 @@
 #include "graphic_utils.h"
 #include "joker.h"
 #include "mgba_logger.h"
+#include "pack.h"
 #include "random.h"
 #include "save.h"
 #include "soundbank_bin.h"
@@ -89,6 +90,7 @@ void init()
     card_init();
     blind_init();
     joker_init();
+    pack_init();
     game_init();
     game_change_state(GAME_STATE_SPLASH_SCREEN);
 }
