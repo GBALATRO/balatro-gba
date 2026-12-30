@@ -19,7 +19,10 @@ enum SpritePaletteBanks
     SKIP_TAGS_PB,
     NORMAL_BLIND_PB,
     BOSS_BLIND_PB,
-    JOKER_BASE_PB,
+    // Shop Booster Packs reuse the Blind Token banks while in the Shop (saved/restored on exit)
+    PACK_0_PB = NORMAL_BLIND_PB,
+    PACK_1_PB = BOSS_BLIND_PB,
+    JOKER_BASE_PB = BOSS_BLIND_PB + 1,
     JOKER_LAST_PB = 15,
     NUM_PALETTES
 };

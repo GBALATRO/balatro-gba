@@ -4,6 +4,7 @@
 #include "game.h"
 #include "joker.h"
 #include "mgba_logger.h"
+#include "pack.h"
 #include "util.h"
 
 static bool item_always_can_acquire(Item* item);
@@ -38,6 +39,18 @@ ItemFuncs item_func_table[] = {
         .can_acquire = item_always_can_acquire,
         .dispose = card_object_dispose,
         .print_description = NULL
+    },
+
+    [ITEM_TYPE_PACK] = {
+        .roll_new = pack_object_roll_new,
+        .get_buy_price = pack_object_get_buy_price,
+        .get_sell_price = NULL,
+        .get_name = pack_object_get_name,
+        .get_subtype_info = pack_object_get_subtype_info,
+        .acquire = pack_object_acquire,
+        .can_acquire = pack_object_can_acquire,
+        .dispose = pack_object_dispose,
+        .print_description = pack_object_print_description
     }
 };
 // clang-format on
