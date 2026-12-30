@@ -7,6 +7,7 @@
 #include "pool.h"
 #include "random.h"
 #include "util.h"
+#include "voucher.h"
 
 // Tiles and palettes
 #include "card_rarity_pal_gfx.h"
@@ -197,7 +198,7 @@ int joker_get_buy_price(const Joker* joker)
 {
     GBAL_RETURN_IF_NULL(joker, UNDEFINED);
 
-    return joker->value;
+    return voucher_apply_shop_discount(joker->value);
 }
 
 int joker_get_sell_value(const Joker* joker)

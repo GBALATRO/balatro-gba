@@ -11,6 +11,7 @@
 #include "list.h"
 #include "util.h"
 #include "version.h"
+#include "voucher.h"
 
 #include <string.h>
 
@@ -123,6 +124,14 @@ typedef struct JokerObjectSaveData
     u32 persistent_state;
 } JokerObjectSaveData;
 
+typedef struct VoucherSaveData
+{
+    u32 owned_mask;
+    s32 shop_voucher_id;
+    s32 shop_voucher_ante;
+    s32 padding;
+} VoucherSaveData;
+
 // clang-format off
 /**
  * @brief SaveGame will contain the data about the current run to be saved to SRAM.
@@ -165,7 +174,10 @@ typedef struct SaveGame
     s32 padding[2];
 
     char tag_jokers[SAVE_LABEL_SIZE];
-    JokerObjectSaveData jokers_data[MAX_JOKERS_HELD_SIZE];
+    JokerObjectSaveData jokers_data[MAX_JOKERS_HELD_LIMIT];
+
+    char tag_vouchers[SAVE_LABEL_SIZE];
+    VoucherSaveData vouchers_data;
 
     char tag_end[4];
 } SaveGame;
@@ -184,6 +196,9 @@ static const SaveGame SaveGame_default = {
 
     .tag_jokers = "- OWNED JOKERS -",
     .jokers_data = {},
+
+    .tag_vouchers = "-   VOUCHERS   -",
+    .vouchers_data = {0, UNDEFINED, 0, UNDEFINED},
 
     .tag_end = "_END"
 };
@@ -354,7 +369,7 @@ void save_game(void)
     int nb_jokers = list_get_len(jokers_list);
 
     int i = 0;
-    for (; i < nb_jokers; i++)
+    for (; i < nb_jokers && i < MAX_JOKERS_HELD_LIMIT; i++)
     {
         JokerObject* joker_object = list_get_at_idx(jokers_list, (u32)i);
         JokerObjectSaveData data = {
@@ -363,11 +378,16 @@ void save_game(void)
         };
         game.jokers_data[i] = data;
     }
-    for (; i < MAX_JOKERS_HELD_SIZE; i++)
+    for (; i < MAX_JOKERS_HELD_LIMIT; i++)
     {
         JokerObjectSaveData data = {UNDEFINED, UNDEFINED};
         game.jokers_data[i] = data;
     }
+
+    game.vouchers_data.owned_mask = voucher_get_owned_mask();
+    game.vouchers_data.shop_voucher_id = voucher_get_shop_id();
+    game.vouchers_data.shop_voucher_ante = voucher_get_shop_ante();
+    game.vouchers_data.padding = UNDEFINED;
 
     write_sram(GAME_ADDRESS, (const u8*)&game, sizeof(game));
     set_save_header(SAVE_SECTION_FLAG_GAME);
@@ -388,6 +408,12 @@ void load_game(void)
     g_game_vars.round = game.round;
     g_game_vars.ante = game.ante;
     g_game_vars.money = game.money;
+
+    voucher_restore_state(
+        game.vouchers_data.owned_mask,
+        game.vouchers_data.shop_voucher_id,
+        game.vouchers_data.shop_voucher_ante
+    );
 
     // TODO: load Jokers from stored minimal data
 }

@@ -22,8 +22,9 @@
 #define SPRITE_FOCUS_RAISE_PX             10
 #define CARD_FOCUS_SFX_PITCH_OFFSET_RANGE 512
 
-#define MAX_SHOP_JOKERS  2
-#define MAX_OWNED_JOKERS 5
+#define MAX_SHOP_JOKERS     4 // Base 2 + Overstock (+1) + Overstock Plus (+1)
+#define MAX_OWNED_JOKERS    6 // Base 5 + Antimatter (+1)
+#define MAX_ACTIVE_VOUCHERS 2
 
 // + 1 to account for Jokers being discarded having an animation.
 #define MAX_ACTIVE_JOKERS (MAX_SHOP_JOKERS + MAX_OWNED_JOKERS + 1)
@@ -43,6 +44,7 @@
 #define JOKER_SPRITE_TILES    16
 #define BLIND_SPRITE_TILES    16
 #define SKIP_TAG_SPRITE_TILES 4
+#define VOUCHER_SPRITE_TILES  16
 /** @} */
 
 /**

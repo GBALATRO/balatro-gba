@@ -84,7 +84,12 @@ GameVariables g_game_vars = {
 
     .score = 0, .chips = 0, .mult = 0,
     .hands = 0, .discards = 0,
-    .money = 0, .hand_size = DEFAULT_HAND_SIZE,
+    .money = 0,
+    .max_hands = DEFAULT_MAX_HANDS,
+    .max_discards = DEFAULT_MAX_DISCARDS,
+    .max_jokers = DEFAULT_MAX_JOKERS,
+    .shop_item_slots = DEFAULT_SHOP_ITEMS,
+    .hand_size = DEFAULT_HAND_SIZE,
     .ante = 0, .round = 0,
     .deck = DECK_TYPE_RED,
     .nb_played_hands = {0},
@@ -176,8 +181,12 @@ void game_init()
     g_game_vars.score = STARTING_SCORE;
     g_game_vars.chips = 0;
     g_game_vars.mult = 0;
-    g_game_vars.hands = MAX_HANDS;
-    g_game_vars.discards = MAX_DISCARDS;
+    g_game_vars.max_hands = DEFAULT_MAX_HANDS;
+    g_game_vars.max_discards = DEFAULT_MAX_DISCARDS;
+    g_game_vars.max_jokers = DEFAULT_MAX_JOKERS;
+    g_game_vars.shop_item_slots = DEFAULT_SHOP_ITEMS;
+    g_game_vars.hands = g_game_vars.max_hands;
+    g_game_vars.discards = g_game_vars.max_discards;
     g_game_vars.money = STARTING_MONEY;
     g_game_vars.hand_size = DEFAULT_HAND_SIZE;
     g_game_vars.ante = STARTING_ANTE;
@@ -261,7 +270,7 @@ static inline void discarded_items_update_loop(void)
 bool joker_object_can_acquire(Item* joker_object)
 {
     GBAL_RETURN_IF_NULL(joker_object, false);
-    return (list_get_len(&s_owned_jokers_container.contents_list) < MAX_JOKERS_HELD_SIZE);
+    return (list_get_len(&s_owned_jokers_container.contents_list) < g_game_vars.max_jokers);
 }
 
 static inline void expired_jokers_update_loop(void)
@@ -653,8 +662,8 @@ void game_start(void)
     affine_background_change_background(AFFINE_BG_GAME);
     tte_colors_setup();
 
-    g_game_vars.hands = MAX_HANDS;
-    g_game_vars.discards = MAX_DISCARDS;
+    g_game_vars.hands = g_game_vars.max_hands;
+    g_game_vars.discards = g_game_vars.max_discards;
 
     deck_fill_cards_default();
 

@@ -24,8 +24,15 @@
 #define DEFAULT_MUSIC_VOLUME VOLUME_OPTION_MAX
 #define DEFAULT_SOUND_VOLUME VOLUME_OPTION_MAX
 
-#define MAX_HANDS    4
-#define MAX_DISCARDS 4
+#define DEFAULT_MAX_HANDS     4
+#define DEFAULT_MAX_DISCARDS  4
+#define DEFAULT_MAX_JOKERS    5
+#define MAX_JOKERS_HELD_LIMIT 6 // Base 5 + Antimatter (+1)
+#define DEFAULT_SHOP_ITEMS    2
+#define MAX_SHOP_ITEMS_LIMIT  4 // Base 2 + Overstock (+1) + Overstock Plus (+1)
+
+#define MAX_HANDS    DEFAULT_MAX_HANDS
+#define MAX_DISCARDS DEFAULT_MAX_DISCARDS
 
 #define DEFAULT_HAND_SIZE 8
 
@@ -53,6 +60,10 @@ typedef struct
 
     // Run variables
     s32 money;
+    s32 max_hands;
+    s32 max_discards;
+    s32 max_jokers;
+    s32 shop_item_slots;
 
     /**
      * The hand size of the player.
