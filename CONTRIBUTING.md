@@ -169,6 +169,19 @@ mgba -l 7 build/balatro-gba.gba
 
 See [`mgba_logger.h`](include/mgba_logger.h) for details on log levels.
 
+### Debug Menu
+An optional debug menu and set of dev cheats can be compiled into development builds by setting `DEBUG_MENU=1` when running `make` (excluded from release builds by default):
+
+```sh
+DEBUG_MENU=1 make
+```
+
+When enabled, hold `SELECT` during a run to use the following shortcuts:
+- `SELECT + B`: Open/close the Joker picker overlay (`UP/DOWN` scroll, `L/R` page, `A` add, `B` close)
+- `SELECT + A`: Add $100
+- `SELECT + DOWN`: Set round score to the current Blind requirement (in round)
+- `SELECT + L`: Add +1 hand and +1 discard (in round)
+
 ## **Build Instructions**
 
 <details>

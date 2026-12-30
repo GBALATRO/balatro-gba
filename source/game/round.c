@@ -8,6 +8,7 @@
 #include "audio_utils.h"
 #include "background_gfx.h"
 #include "button.h"
+#include "debug.h"
 #include "game.h"
 #include "game/common_ui.h"
 #include "game/joker_row.h"
@@ -2264,6 +2265,8 @@ void round_on_init(void)
      * otherwise or for the buttons.
      */
     game_round_selection_grid.selection = GAME_PLAYING_INIT_SEL;
+
+    debug_on_round_init();
 }
 
 void round_on_update(void)
