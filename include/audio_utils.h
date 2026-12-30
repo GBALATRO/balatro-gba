@@ -64,7 +64,7 @@
  * @param rate the pitch rate, the default value is @ref MM_BASE_PTCH_RATE
  * @param volume the volume ranging from 0 (silent) to 255 (loudest)
  */
-void play_sfx(mm_word id, mm_word rate, mm_byte volume);
+void play_sfx(mm_word id, mm_hword rate, mm_byte volume);
 
 /**
  * @brief Play music at a low pitch and slow tempo (lose screen)
