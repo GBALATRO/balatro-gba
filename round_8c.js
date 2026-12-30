@@ -13,6 +13,8 @@ var round_8c =
     [ "get_scored_card_index", "round_8c.html#a2a4916e063f7e60e36f4f4f95d5a0050", null ],
     [ "hand_sel_idx_to_card_idx", "round_8c.html#ac922f137d1d3ab206c5583954ba346fd", null ],
     [ "play_before_scoring_cards_update", "round_8c.html#a386cd56fa1809a00adb3d90ddffa17d5", null ],
+    [ "play_discard_sfx", "round_8c.html#a4c17149a706d6e4b06bb4cf41705c51d", null ],
+    [ "play_draw_sfx", "round_8c.html#a2180458e8d04544690417bc53f8c0baa", null ],
     [ "play_ended_played_cards_update", "round_8c.html#afe9276c4999f9a36a6a11cab49ce33d5", null ],
     [ "play_ending_played_cards_update", "round_8c.html#a640ee0da1357a826105485ffc34e3c7e", null ],
     [ "play_scoring_card_jokers_update", "round_8c.html#aa49518129a32df4d331f2a828d29a933", null ],
