@@ -633,9 +633,9 @@ void deck_shuffle(void)
  */
 static inline void deck_fill_cards_default(void)
 {
-    for (int suit = 0; suit < NUM_SUITS; suit++)
+    for (enum CardSuit suit = 0; suit < NUM_SUITS; suit++)
     {
-        for (int rank = 0; rank < NUM_RANKS; rank++)
+        for (enum CardRank rank = 0; rank < NUM_RANKS; rank++)
         {
             Card* card = card_new(suit, rank);
 
