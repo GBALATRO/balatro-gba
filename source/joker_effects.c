@@ -1829,7 +1829,7 @@ static u32 blueprint_brainstorm_joker_effect(
     if (copied_joker == NULL)
         return effect_flags_ret;
 
-    u8 copied_joker_id = copied_joker->id;
+    u16 copied_joker_id = copied_joker->id;
     const JokerInfo* copied_joker_info = get_joker_registry_entry(copied_joker_id);
 
     // Copy the persistent data

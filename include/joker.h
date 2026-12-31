@@ -80,7 +80,7 @@ enum JokerEvent
 
 typedef struct
 {
-    u8 id; // Unique ID for the joker, used to identify different jokers
+    u16 id; // Unique ID for the joker, used to identify different jokers
     u8 value;
     enum JokerRarity rarity;
 
@@ -136,7 +136,7 @@ size_t get_joker_registry_size(void);
 
 void joker_init();
 
-Joker* joker_new(u8 id);
+Joker* joker_new(u16 id);
 void joker_destroy(Joker** joker);
 
 // Unique effects like "Four Fingers" or "Credit Card" will be hard coded into game.c with a

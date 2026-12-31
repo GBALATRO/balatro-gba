@@ -83,13 +83,13 @@ static const char* JOKER_RARITY_STRINGS_LUT[MAX_RARITIES] = {
 // clang-format on
 
 static int s_get_num_spritesheets(void);
-static int s_joker_get_spritesheet_idx(u8 joker_id);
-static int s_joker_get_sprite_idx_in_sheet(u8 joker_id, int spritesheet_idx);
+static int s_joker_get_spritesheet_idx(u16 joker_id);
+static int s_joker_get_sprite_idx_in_sheet(u16 joker_id, int spritesheet_idx);
 static void s_joker_pb_add_sprite_user(int pb);
 static void s_joker_pb_remove_sprite_user(int pb);
 static int s_joker_pb_get_num_sprite_users(int joker_pb);
 static int s_get_unused_joker_pb(void);
-static int s_allocate_pb_if_needed(u8 joker_id);
+static int s_allocate_pb_if_needed(u16 joker_id);
 static enum JokerRarity joker_get_random_rarity(enum RngSequence key);
 
 void joker_init()
@@ -103,7 +103,7 @@ void joker_init()
     }
 }
 
-Joker* joker_new(u8 id)
+Joker* joker_new(u16 id)
 {
     if (id >= get_joker_registry_size())
     {
@@ -395,28 +395,24 @@ void joker_reset_rollable_jokers(void)
 
 int joker_roll_id(enum JokerRarity joker_rarity, enum RngSequence key)
 {
-    // Now determine how many jokers are available based on the rarity
-    int jokers_avail_size = get_num_rollable_jokers();
     int fallback_joker_id = BASIC_JOKER_ID;
 
-    if (jokers_avail_size == 0)
+    if (no_rollable_jokers())
     {
         MGBA_FUNC_WARN("Absolutely no rollable jokers left");
         return fallback_joker_id;
     }
 
-    int matching_joker_ids[jokers_avail_size];
+    // Two-pass pick avoids allocating a VLA on the IWRAM stack while keeping RNG identical
     int match_count = 0;
-
     BitsetItr itr = bitset_itr_create(&s_rollable_jokers_bitset);
-
-    int joker_id = fallback_joker_id;
+    int joker_id;
     while ((joker_id = bitset_itr_next(&itr)) != UNDEFINED)
     {
         const JokerInfo* info = get_joker_registry_entry(joker_id);
-        if (info->rarity == joker_rarity)
+        if (info != NULL && info->rarity == joker_rarity)
         {
-            matching_joker_ids[match_count++] = joker_id;
+            match_count++;
         }
     }
 
@@ -426,7 +422,22 @@ int joker_roll_id(enum JokerRarity joker_rarity, enum RngSequence key)
         return fallback_joker_id;
     }
 
-    return matching_joker_ids[rng_get_u32(key) % match_count];
+    int target_idx = (int)(rng_get_u32(key) % (u32)match_count);
+    itr = bitset_itr_create(&s_rollable_jokers_bitset);
+    while ((joker_id = bitset_itr_next(&itr)) != UNDEFINED)
+    {
+        const JokerInfo* info = get_joker_registry_entry(joker_id);
+        if (info != NULL && info->rarity == joker_rarity)
+        {
+            if (target_idx == 0)
+            {
+                return joker_id;
+            }
+            target_idx--;
+        }
+    }
+
+    return fallback_joker_id;
 }
 
 Item* joker_object_roll_new(enum RngSequence key)
@@ -509,12 +520,12 @@ static int s_get_num_spritesheets()
     return MAX_NUM_JOKERS_SPRITESHEETS;
 }
 
-static int s_joker_get_spritesheet_idx(u8 joker_id)
+static int s_joker_get_spritesheet_idx(u16 joker_id)
 {
     return JOKER_ID_TO_SPRITE_MAP[joker_id];
 }
 
-static int s_joker_get_sprite_idx_in_sheet(u8 joker_id, int spritesheet_idx)
+static int s_joker_get_sprite_idx_in_sheet(u16 joker_id, int spritesheet_idx)
 {
     return joker_id - SPRITESHEET_IDX_TO_STARTING_JOKER_ID[JOKER_ID_TO_SPRITE_MAP[joker_id]];
 }
@@ -548,7 +559,7 @@ static int s_get_unused_joker_pb()
     return UNDEFINED;
 }
 
-static int s_allocate_pb_if_needed(u8 joker_id)
+static int s_allocate_pb_if_needed(u16 joker_id)
 {
     int joker_spritesheet_idx = s_joker_get_spritesheet_idx(joker_id);
     int joker_pb = s_joker_spritesheet_pb_map[joker_spritesheet_idx];
