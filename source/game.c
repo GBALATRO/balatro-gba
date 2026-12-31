@@ -6,6 +6,7 @@
 #include "game/blind_select.h"
 #include "game/game_over.h"
 #include "game/main_menu.h"
+#include "game/mods_menu.h"
 #include "game/options_menu.h"
 #include "game/round.h"
 #include "game/round_end.h"

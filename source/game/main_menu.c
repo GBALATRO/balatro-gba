@@ -23,11 +23,14 @@
 #define PLAY_BUTTON_OUTLINE_PID       2
 #define OPTIONS_BUTTON_MAIN_COLOR_PID 3
 #define OPTIONS_BUTTON_OUTLINE_PID    4
+#define MODS_BUTTON_MAIN_COLOR_PID    160
+#define MODS_BUTTON_OUTLINE_PID       161
 
 enum MainButtons
 {
     PLAY_BTN_IDX,
     OPTIONS_BTN_IDX,
+    MODS_BTN_IDX,
     MAIN_MENU_NB_BTN
 };
 
@@ -53,6 +56,7 @@ static void main_menu_on_key_transit(SelectionGrid* selection_grid, Selection* s
 
 static void play_on_pressed(void);
 static void options_on_pressed(void);
+static void mods_on_pressed(void);
 
 // clang-format off
 static const SelectionGridRow main_menu_selection_rows[] = {
@@ -68,6 +72,7 @@ static const SelectionGridRow main_menu_selection_rows[] = {
 static const Button main_menu_buttons[] = {
     {PLAY_BUTTON_OUTLINE_PID,    PLAY_BUTTON_MAIN_COLOR_PID,    play_on_pressed,    NULL},
     {OPTIONS_BUTTON_OUTLINE_PID, OPTIONS_BUTTON_MAIN_COLOR_PID, options_on_pressed, NULL},
+    {MODS_BUTTON_OUTLINE_PID,    MODS_BUTTON_MAIN_COLOR_PID,    mods_on_pressed,    NULL},
 };
 
 static SelectionGrid main_menu_selection_grid = {
@@ -235,4 +240,9 @@ static void play_on_pressed(void)
 static void options_on_pressed(void)
 {
     game_change_state(GAME_STATE_OPTIONS_MENU);
+}
+
+static void mods_on_pressed(void)
+{
+    game_change_state(GAME_STATE_MODS_MENU);
 }

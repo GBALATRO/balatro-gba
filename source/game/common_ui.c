@@ -2,6 +2,7 @@
 
 #include "blind_select.h"
 #include "game/main_menu.h"
+#include "game/mods_menu.h"
 #include "game/options_menu.h"
 #include "game/round.h"
 #include "game/round_end.h"
@@ -24,6 +25,7 @@ static const BackgroundRenderCallback bgCallbacks[] = {
     [BG_RUN_SETUP] = run_setup_change_background,
     [BG_OPTIONS_MENU] = options_menu_change_background,
     [BG_MAIN_MENU] = main_menu_change_background,
+    [BG_MODS_MENU] = mods_menu_change_background,
 };
 
 enum BackgroundId get_current_background(void)

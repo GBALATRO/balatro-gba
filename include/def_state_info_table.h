@@ -11,4 +11,5 @@ DEF_STATE_INFO(GAME_STATE_SHOP,          shop_on_init,              shop_on_upda
 DEF_STATE_INFO(GAME_STATE_BLIND_SELECT,  blind_select_on_init,      blind_select_on_update,      blind_select_on_exit     )
 DEF_STATE_INFO(GAME_STATE_LOSE,          game_lose_on_init,         game_over_on_update,         game_over_on_exit        )
 DEF_STATE_INFO(GAME_STATE_WIN,           game_win_on_init,          game_over_on_update,         game_over_on_exit        )
+DEF_STATE_INFO(GAME_STATE_MODS_MENU,     mods_menu_on_init,         mods_menu_on_update,         mods_menu_on_exit        )
 // clang-format on
