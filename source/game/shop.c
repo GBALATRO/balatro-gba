@@ -442,7 +442,7 @@ static void shop_top_row_on_key_transit(SelectionGrid* selection_grid, Selection
     {
         int shop_item_idx = selection->x - 1; // - 1 to account for next round button
         Item* item = (Item*)list_get_at_idx(&s_shop_items_container.contents_list, shop_item_idx);
-        if (!item_can_acquire(item) || g_game_vars.money < item_get_buy_price(item))
+        if (!item_can_acquire(item) || !game_can_afford(item_get_buy_price(item)))
         {
             return;
         }
@@ -584,6 +584,27 @@ static inline void shop_reroll(void)
 
     s_reroll_cost++;
     shop_print_reroll_cost();
+
+    // Notify owned Jokers of shop reroll (e.g. Flash Card)
+    ListItr owned_itr = list_itr_create(get_jokers_list());
+    JokerObject* owned_joker;
+    while ((owned_joker = list_itr_next(&owned_itr)))
+    {
+        if (owned_joker->joker != NULL)
+        {
+            JokerEffect* effect = NULL;
+            u32 flags = joker_get_score_effect(
+                owned_joker->joker,
+                NULL,
+                JOKER_EVENT_ON_SHOP_REROLL,
+                &effect
+            );
+            if (flags != JOKER_EFFECT_FLAG_NONE)
+            {
+                joker_object_shake(owned_joker, SFX_MULT);
+            }
+        }
+    }
 }
 
 /**
@@ -616,7 +637,7 @@ static void reroll_on_pressed(void)
 
 static bool reroll_can_be_pressed(void)
 {
-    return g_game_vars.money >= s_reroll_cost;
+    return game_can_afford(s_reroll_cost);
 }
 
 /**

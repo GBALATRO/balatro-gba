@@ -27,6 +27,7 @@ enum RngSequence
     RNG_SEQ_JOKER_RESERVED_PARKING,
     RNG_SEQ_JOKER_BUSINESS_CARD,
     RNG_SEQ_TAG_TOP_UP,
+    RNG_SEQ_MOD_JOKERS,
 
     // For non-gameplay related things such as sound effects or visual effects, so as to not
     // interfere with important stuff like Shop rolls or Joker effects.

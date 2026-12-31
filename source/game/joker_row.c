@@ -86,11 +86,21 @@ static inline void sell_joker(int joker_idx)
     }
 
     Item* joker_object = (Item*)list_get_at_idx(owned_jokers_list, joker_idx);
+    Joker* sold_joker = ((JokerObject*)joker_object)->joker;
     item_sell(joker_object);
 
     sprite_object_list_sort_layers(owned_jokers_list, false);
 
     remove_owned_joker(joker_idx);
+
+    // Fire ON_JOKER_SOLD after freeing the slot so effects like Invisible Joker can duplicate
+    // another owned Joker into the newly vacated slot. `joker_object` remains alive in the
+    // discard animation list until it slides off screen.
+    if (sold_joker != NULL)
+    {
+        JokerEffect* effect = NULL;
+        joker_get_score_effect(sold_joker, NULL, JOKER_EVENT_ON_JOKER_SOLD, &effect);
+    }
 }
 
 void jokers_sel_row_on_key_transit(SelectionGrid* selection_grid, Selection* selection)

@@ -253,6 +253,19 @@ EWRAM_DATA static int s_cards_drawn = 0;
 EWRAM_DATA static int s_cards_played = 0;
 EWRAM_DATA static int s_cards_discarded = 0;
 
+static u32 s_nb_played_hands_this_round[HAND_TYPE_MAX] = {0};
+static bool s_last_hand_was_most_played = false;
+static bool s_held_card_triggered = false;
+static int s_last_discarded_face_count = 0;
+static bool s_death_prevented_this_round = false;
+static int s_before_scoring_delay = 0;
+
+static bool joker_object_score(
+    JokerObject* joker_object,
+    CardObject* card_object,
+    enum JokerEvent joker_event
+);
+
 /*******************************************************************************
  * UTILS FUNCTIONS
  ******************************************************************************/
@@ -318,6 +331,68 @@ int get_scored_card_index(void)
 void set_retrigger(bool new_retrigger)
 {
     s_retrigger = new_retrigger;
+}
+
+u32 round_get_hand_played_count(enum HandType hand_type)
+{
+    int idx = (int)hand_type - 1;
+    if (idx < 0 || idx >= HAND_TYPE_MAX)
+    {
+        return 0;
+    }
+    return s_nb_played_hands_this_round[idx];
+}
+
+void round_reset_hand_counts(void)
+{
+    for (int i = 0; i < HAND_TYPE_MAX; i++)
+    {
+        s_nb_played_hands_this_round[i] = 0;
+    }
+    s_last_hand_was_most_played = false;
+    s_last_discarded_face_count = 0;
+    s_death_prevented_this_round = false;
+}
+
+bool round_was_played_hand_most_played(void)
+{
+    return s_last_hand_was_most_played;
+}
+
+bool round_did_held_card_trigger(void)
+{
+    return s_held_card_triggered;
+}
+
+int round_get_discarded_face_count(void)
+{
+    return s_last_discarded_face_count;
+}
+
+int round_count_played_and_discarded_rank(u8 rank)
+{
+    int count = 0;
+    for (int i = 0; i <= s_played_top; i++)
+    {
+        if (s_played_hand[i] != NULL && s_played_hand[i]->card != NULL &&
+            s_played_hand[i]->card->rank == rank)
+        {
+            count++;
+        }
+    }
+    for (int i = 0; i <= s_discard_top; i++)
+    {
+        if (s_discard_pile[i] != NULL && s_discard_pile[i]->rank == rank)
+        {
+            count++;
+        }
+    }
+    return count;
+}
+
+void round_clear_joker_score_text(void)
+{
+    tte_erase_rect_wrapper(PLAYED_CARDS_SCORES_RECT);
 }
 
 /**
@@ -469,9 +544,43 @@ static inline void round_execute_discard(void)
     if (!can_discard_hand())
         return;
 
-    set_hand_state(HAND_DISCARD);
     --g_game_vars.discards;
     display_discards();
+
+    // Count selected face cards before dispatching ON_HAND_DISCARDED (e.g. Faceless Joker)
+    CardObject** hand = get_hand_array();
+    s_last_discarded_face_count = 0;
+    for (int i = get_hand_top(); i >= 0; i--)
+    {
+        if (hand[i] != NULL && card_object_is_selected(hand[i]) && card_is_face(hand[i]->card))
+        {
+            s_last_discarded_face_count++;
+        }
+    }
+
+    // Notify owned Jokers of the discard action once (e.g. Green Joker, Faceless Joker)
+    tte_erase_rect_wrapper(PLAYED_CARDS_SCORES_RECT);
+    ListItr joker_itr = list_itr_create(get_jokers_list());
+    JokerObject* joker_obj;
+    while ((joker_obj = list_itr_next(&joker_itr)))
+    {
+        joker_object_score(joker_obj, NULL, JOKER_EVENT_ON_HAND_DISCARDED);
+    }
+
+    // Notify owned Jokers for each individual discarded card (e.g. Hit the Road)
+    for (int i = get_hand_top(); i >= 0; i--)
+    {
+        if (hand[i] != NULL && card_object_is_selected(hand[i]))
+        {
+            joker_itr = list_itr_create(get_jokers_list());
+            while ((joker_obj = list_itr_next(&joker_itr)))
+            {
+                joker_object_score(joker_obj, hand[i], JOKER_EVENT_ON_CARD_DISCARDED);
+            }
+        }
+    }
+
+    set_hand_state(HAND_DISCARD);
     compute_hand_value_info();
 }
 
@@ -518,7 +627,21 @@ static inline void round_execute_play_hand(void)
     --g_game_vars.hands;
     display_hands();
 
-    g_game_vars.nb_played_hands[get_hand_type() - 1]++;
+    int hand_idx = (int)get_hand_type() - 1;
+    if (hand_idx >= 0 && hand_idx < HAND_TYPE_MAX)
+    {
+        u32 max_played = 0;
+        for (int i = 0; i < HAND_TYPE_MAX; i++)
+        {
+            if (g_game_vars.nb_played_hands[i] > max_played)
+            {
+                max_played = g_game_vars.nb_played_hands[i];
+            }
+        }
+        s_last_hand_was_most_played = (g_game_vars.nb_played_hands[hand_idx] >= max_played);
+        g_game_vars.nb_played_hands[hand_idx]++;
+        s_nb_played_hands_this_round[hand_idx]++;
+    }
 }
 
 /**
@@ -1072,6 +1195,38 @@ static inline void round_process_input_and_state(void)
         // really apply on round start
         if (skip_tag_process_get_proc_stage() == SKIP_TAG_PROCESS_STAGE_END)
         {
+            // Snapshot owned jokers before firing ON_BLIND_SELECTED so effects like Madness
+            // can safely destroy another owned Joker without invalidating iteration.
+            List* jokers_list = get_jokers_list();
+            JokerObject* snapshot[MAX_JOKERS_HELD_SIZE];
+            int snap_len = 0;
+            ListItr itr = list_itr_create(jokers_list);
+            JokerObject* jo;
+            while ((jo = list_itr_next(&itr)) && snap_len < MAX_JOKERS_HELD_SIZE)
+            {
+                snapshot[snap_len++] = jo;
+            }
+
+            tte_erase_rect_wrapper(PLAYED_CARDS_SCORES_RECT);
+            for (int i = 0; i < snap_len; i++)
+            {
+                bool still_owned = false;
+                ListItr check_itr = list_itr_create(jokers_list);
+                JokerObject* cur;
+                while ((cur = list_itr_next(&check_itr)))
+                {
+                    if (cur == snapshot[i])
+                    {
+                        still_owned = true;
+                        break;
+                    }
+                }
+                if (still_owned)
+                {
+                    joker_object_score(snapshot[i], NULL, JOKER_EVENT_ON_BLIND_SELECTED);
+                }
+            }
+
             set_hand_state(HAND_DRAW);
             g_game_vars.timer = TM_ZERO;
         }
@@ -1189,21 +1344,74 @@ static inline void round_process_card_draw(void)
     }
     else if (get_hand_state() == HAND_DRAW)
     {
+        tte_erase_rect_wrapper(PLAYED_CARDS_SCORES_RECT);
         set_hand_state(HAND_SELECT); // Change the hand state to select after drawing all the cards
         s_cards_drawn = 0;
         g_game_vars.timer = TM_ZERO;
     }
 }
 
+static bool round_try_prevent_death(void)
+{
+    List* jokers_list = get_jokers_list();
+    ListItr itr = list_itr_create(jokers_list);
+    JokerObject* jo;
+    while ((jo = list_itr_next(&itr)))
+    {
+        if (jo->joker == NULL)
+        {
+            continue;
+        }
+        JokerEffect* effect = NULL;
+        u32 flags = joker_get_score_effect(jo->joker, NULL, JOKER_EVENT_ON_DEATH_PREVENT, &effect);
+        if (flags & JOKER_EFFECT_FLAG_PREVENT_DEATH)
+        {
+            if ((flags & JOKER_EFFECT_FLAG_MESSAGE) && effect != NULL && effect->message != NULL)
+            {
+                tte_erase_rect_wrapper(PLAYED_CARDS_SCORES_RECT);
+                int cursor_x = TILE_SIZE + fx2int(jo->x);
+                tte_printf(
+                    "#{P:%d,%d; cx:0x%X000;}%s",
+                    cursor_x,
+                    JOKER_SCORE_TEXT_Y,
+                    TTE_WHITE_PB,
+                    effect->message
+                );
+            }
+            if ((flags & JOKER_EFFECT_FLAG_EXPIRE) && effect != NULL && effect->expire)
+            {
+                joker_object_shake(jo, UNDEFINED);
+                list_push_back(get_expired_jokers_list(), jo);
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
 static inline enum GameState check_game_over_state(void)
 {
-    if (g_game_vars.score >= blind_get_requirement(g_game_vars.current_blind, g_game_vars.ante))
+    bool blind_cleared =
+        s_death_prevented_this_round ||
+        g_game_vars.score >= blind_get_requirement(g_game_vars.current_blind, g_game_vars.ante);
+    if (!blind_cleared && g_game_vars.hands == 0)
+    {
+        if (round_try_prevent_death())
+        {
+            s_death_prevented_this_round = true;
+            blind_cleared = true;
+        }
+        else
+        {
+            return GAME_STATE_LOSE;
+        }
+    }
+
+    if (blind_cleared)
     {
         if (g_game_vars.current_blind > BLIND_TYPE_BIG && g_game_vars.ante >= MAX_ANTE)
             return GAME_STATE_WIN;
     }
-    else if (g_game_vars.hands == 0)
-        return GAME_STATE_LOSE;
 
     return GAME_STATE_UNDEFINED;
 }
@@ -1251,6 +1459,7 @@ static inline void round_undiscard_loop(void)
                 display_ante();
             }
 
+            round_clear_joker_score_text();
             game_change_state(GAME_STATE_ROUND_END);
         }
     }
@@ -1581,8 +1790,9 @@ static bool joker_object_score(
     GBAL_RETURN_IF_NULL(joker_object, false);
 
     JokerEffect* joker_effect = NULL;
+    Card* scored_card = (card_object != NULL) ? card_object->card : NULL;
     u32 effect_flags_ret =
-        joker_get_score_effect(joker_object->joker, card_object->card, joker_event, &joker_effect);
+        joker_get_score_effect(joker_object->joker, scored_card, joker_event, &joker_effect);
 
     if (effect_flags_ret == JOKER_EFFECT_FLAG_NONE)
     {
@@ -1596,10 +1806,9 @@ static bool joker_object_score(
 
     int cursorPosX = TILE_SIZE; // Offset of one tile to better center the text on the card
     int cursorPosY = 0;
-    if (joker_event == JOKER_EVENT_ON_CARD_HELD)
+    if (joker_event == JOKER_EVENT_ON_CARD_HELD && card_object != NULL)
     {
         // display the text on top of the card instead of below the Joker for Held Cards effects
-        // scored_card cannot be NULL here because of the joker event
         cursorPosX += fx2int(card_object->x);
         cursorPosY = HELD_CARD_SCORE_TEXT_Y;
     }
@@ -1609,7 +1818,7 @@ static bool joker_object_score(
         cursorPosY = JOKER_SCORE_TEXT_Y;
     }
 
-    mm_word sfx_id;
+    mm_word sfx_id = UNDEFINED;
     if (effect_flags_ret & JOKER_EFFECT_FLAG_CHIPS)
     {
         g_game_vars.chips = u32_protected_add(g_game_vars.chips, joker_effect->chips);
@@ -1647,6 +1856,33 @@ static bool joker_object_score(
             TTE_RED_PB,
             joker_effect->xmult
         );
+        joker_scoring_increment_text_cursor(&cursorPosX);
+        sfx_id = SFX_XMULT;
+    }
+    if (effect_flags_ret & JOKER_EFFECT_FLAG_XMULT_TENTHS && joker_effect->xmult_tenths > 0)
+    {
+        u32 whole = joker_effect->xmult_tenths / 10;
+        u32 frac = joker_effect->xmult_tenths % 10;
+        u32 base_part = u32_protected_mult(g_game_vars.mult, whole);
+        u32 q = g_game_vars.mult / 10;
+        u32 r = g_game_vars.mult % 10;
+        u32 frac_part = u32_protected_add(u32_protected_mult(q, frac), (r * frac + 5) / 10);
+        g_game_vars.mult = u32_protected_add(base_part, frac_part);
+        if (frac == 0)
+        {
+            tte_printf("#{P:%d,%d; cx:0x%X000;}X%lu", cursorPosX, cursorPosY, TTE_RED_PB, whole);
+        }
+        else
+        {
+            tte_printf(
+                "#{P:%d,%d; cx:0x%X000;}X%lu.%lu",
+                cursorPosX,
+                cursorPosY,
+                TTE_RED_PB,
+                whole,
+                frac
+            );
+        }
         joker_scoring_increment_text_cursor(&cursorPosX);
         sfx_id = SFX_XMULT;
     }
@@ -1760,11 +1996,78 @@ static inline void play_starting_played_cards_update(int played_idx)
  * @return bool
  * @sa check_and_score_joker_for_event
  */
+bool round_score_joker_end_of_round(JokerObject* joker_object, int* out_money)
+{
+    GBAL_RETURN_IF_NULL(joker_object, false);
+    GBAL_RETURN_IF_NULL(joker_object->joker, false);
+
+    JokerEffect* joker_effect = NULL;
+    u32 effect_flags_ret =
+        joker_get_score_effect(joker_object->joker, NULL, JOKER_EVENT_ON_ROUND_END, &joker_effect);
+
+    if (effect_flags_ret == JOKER_EFFECT_FLAG_NONE)
+    {
+        return false;
+    }
+
+    tte_erase_rect_wrapper(PLAYED_CARDS_SCORES_RECT);
+
+    int cursorPosX = TILE_SIZE + fx2int(joker_object->x);
+    int cursorPosY = JOKER_SCORE_TEXT_Y;
+
+    if (effect_flags_ret & JOKER_EFFECT_FLAG_MONEY)
+    {
+        if (out_money != NULL)
+        {
+            *out_money += joker_effect->money;
+        }
+        else
+        {
+            g_game_vars.money += joker_effect->money;
+            display_money();
+        }
+        tte_printf(
+            "#{P:%d,%d; cx:0x%X000;}+$%d",
+            cursorPosX,
+            cursorPosY,
+            TTE_YELLOW_PB,
+            joker_effect->money
+        );
+        joker_scoring_increment_text_cursor(&cursorPosX);
+    }
+
+    if (effect_flags_ret & JOKER_EFFECT_FLAG_MESSAGE && joker_effect->message != NULL)
+    {
+        tte_printf(
+            "#{P:%d,%d; cx:0x%X000;}%s",
+            cursorPosX,
+            cursorPosY,
+            TTE_WHITE_PB,
+            joker_effect->message
+        );
+    }
+
+    if (effect_flags_ret & JOKER_EFFECT_FLAG_EXPIRE && joker_effect->expire)
+    {
+        list_push_back(get_expired_jokers_list(), joker_object);
+    }
+
+    joker_object_shake(joker_object, UNDEFINED);
+    return true;
+}
+
 static inline bool play_before_scoring_cards_update(void)
 {
+    if (s_before_scoring_delay > 0)
+    {
+        s_before_scoring_delay--;
+        return true;
+    }
+
     // Activate Jokers with an effect just before the hand is scored
     if (check_and_score_joker_for_event(&s_joker_scored_itr, NULL, JOKER_EVENT_ON_HAND_PLAYED))
     {
+        s_before_scoring_delay = FRAMES(25);
         return true;
     }
 
@@ -1795,7 +2098,9 @@ static inline bool play_scoring_cards_update(void)
         {
             // reuse these variables for held cards
             s_joker_scored_itr = list_itr_create(get_jokers_list());
+            s_joker_card_scored_end_itr = list_itr_create(get_jokers_list());
             s_scored_card_index = get_hand_top();
+            s_held_card_triggered = false;
 
             play_state = PLAY_SCORING_HELD_CARDS;
 
@@ -1901,6 +2206,7 @@ static inline bool play_scoring_held_cards_update(int played_idx)
     if (played_idx == 0 && (g_game_vars.timer % FRAMES(30) == 0) && g_game_vars.timer > FRAMES(40))
     {
         tte_erase_rect_wrapper(HELD_CARDS_SCORES_RECT);
+        tte_erase_rect_wrapper(PLAYED_CARDS_SCORES_RECT);
 
         CardObject** hand = get_hand_array();
 
@@ -1913,10 +2219,29 @@ static inline bool play_scoring_held_cards_update(int played_idx)
                     JOKER_EVENT_ON_CARD_HELD
                 ))
             {
+                s_held_card_triggered = true;
                 sprite_object_shake((SpriteObject*)hand[s_scored_card_index], SFX_CARD_SELECT);
                 return true;
             }
+
+            if (check_and_score_joker_for_event(
+                    &s_joker_card_scored_end_itr,
+                    hand[s_scored_card_index],
+                    JOKER_EVENT_ON_CARD_HELD_END
+                ))
+            {
+                if (s_retrigger)
+                {
+                    s_retrigger = false;
+                    s_joker_scored_itr = list_itr_create(get_jokers_list());
+                    s_joker_card_scored_end_itr = list_itr_create(get_jokers_list());
+                }
+                return true;
+            }
+
             s_joker_scored_itr = list_itr_create(get_jokers_list());
+            s_joker_card_scored_end_itr = list_itr_create(get_jokers_list());
+            s_held_card_triggered = false;
         }
 
         s_scored_card_index = 0;
@@ -2191,6 +2516,9 @@ static inline void played_cards_update_loop(void)
 void round_on_init(void)
 {
     s_joker_scored_itr = list_itr_create(get_jokers_list());
+    round_reset_hand_counts();
+    s_held_card_triggered = false;
+    s_before_scoring_delay = 0;
 
     set_hand_state(HAND_TAGS);
 

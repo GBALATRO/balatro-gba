@@ -60,7 +60,7 @@ static const Rect MULT_TEXT_RECT              = {40,      80,     64,     88  };
 // Rects with UNDEFINED are only used in tte_printf, they need to be fully defined
 // to be used with tte_erase_rect_wrapper()
 static const Rect HANDS_TEXT_RECT             = {16,      104,    UNDEFINED, UNDEFINED };
-static const Rect DISCARDS_TEXT_RECT          = {48,      104,    UNDEFINED, UNDEFINED };
+static const Rect DISCARDS_TEXT_RECT          = {48,      104,    64,        112       };
 static const Rect DECK_SIZE_RECT              = {200,     152,    240,       160       };
 static const Rect ROUND_TEXT_RECT             = {48,      144,    UNDEFINED, UNDEFINED };
 static const Rect ANTE_TEXT_RECT              = {8,       144,    UNDEFINED, UNDEFINED };
@@ -134,6 +134,16 @@ static int s_shortcut_joker_count = 0;
 
 static int s_four_fingers_joker_count = 0;
 
+static int s_hand_size_bonus = 0;
+
+static int s_discards_bonus = 0;
+
+static int s_smeared_suits_count = 0;
+
+static int s_debt_limit = 0;
+
+static int s_probability_doubler_count = 0;
+
 void deck_push(Card* card)
 {
     if (s_deck_top >= MAX_DECK_SIZE - 1)
@@ -169,6 +179,16 @@ void game_init()
     s_discarded_items_list = list_init();
     s_expired_jokers_list = list_init();
     // TODO: Move this to an initialization of the play scoring states
+
+    s_shortcut_joker_count = 0;
+    s_four_fingers_joker_count = 0;
+    s_hand_size_bonus = 0;
+    s_discards_bonus = 0;
+    s_smeared_suits_count = 0;
+    s_debt_limit = 0;
+    s_probability_doubler_count = 0;
+    joker_reset_allow_duplicates_sources();
+    round_reset_hand_counts();
 
     shop_reset();
 
@@ -371,6 +391,289 @@ int get_straight_and_flush_size(void)
                                           : STRAIGHT_AND_FLUSH_SIZE_DEFAULT;
 }
 
+int game_get_base_hand_size(void)
+{
+    int base = DEFAULT_HAND_SIZE + s_hand_size_bonus;
+    if (base < 1)
+    {
+        base = 1;
+    }
+    if (base > MAX_HAND_SIZE)
+    {
+        base = MAX_HAND_SIZE;
+    }
+    return base;
+}
+
+void game_add_hand_size_bonus(int delta)
+{
+    s_hand_size_bonus += delta;
+    int next_size = g_game_vars.hand_size + delta;
+    if (next_size < 1)
+    {
+        next_size = 1;
+    }
+    if (next_size > MAX_HAND_SIZE)
+    {
+        next_size = MAX_HAND_SIZE;
+    }
+    g_game_vars.hand_size = next_size;
+}
+
+int game_get_base_discards(void)
+{
+    int base = MAX_DISCARDS + s_discards_bonus;
+    return (base < 0) ? 0 : base;
+}
+
+void game_add_discards_bonus(int delta)
+{
+    s_discards_bonus += delta;
+    int next_discards = g_game_vars.discards + delta;
+    if (next_discards < 0)
+    {
+        next_discards = 0;
+    }
+    g_game_vars.discards = next_discards;
+
+    enum GameState state = game_get_state();
+    if (state == GAME_STATE_SHOP || state == GAME_STATE_ROUND || state == GAME_STATE_ROUND_END ||
+        state == GAME_STATE_BLIND_SELECT)
+    {
+        display_discards();
+    }
+}
+
+void game_add_smeared_suits_source(int delta)
+{
+    s_smeared_suits_count += delta;
+    if (s_smeared_suits_count < 0)
+    {
+        s_smeared_suits_count = 0;
+    }
+}
+
+bool game_is_smeared_suits_active(void)
+{
+    return s_smeared_suits_count > 0;
+}
+
+bool card_suits_match(u8 suit_a, u8 suit_b)
+{
+    if (!game_is_smeared_suits_active())
+    {
+        return suit_a == suit_b;
+    }
+
+    bool a_is_red = (suit_a == HEARTS || suit_a == DIAMONDS);
+    bool b_is_red = (suit_b == HEARTS || suit_b == DIAMONDS);
+    return a_is_red == b_is_red;
+}
+
+bool game_destroy_random_other_joker(const Joker* excluded, enum RngSequence rng_seq)
+{
+    List* jokers = &s_owned_jokers_container.contents_list;
+    int count = list_get_len(jokers);
+    int candidates[MAX_JOKERS_HELD_SIZE];
+    int num_candidates = 0;
+
+    for (int i = 0; i < count && num_candidates < MAX_JOKERS_HELD_SIZE; i++)
+    {
+        JokerObject* obj = (JokerObject*)list_get_at_idx(jokers, i);
+        if (obj != NULL && obj->joker != NULL && obj->joker != excluded)
+        {
+            candidates[num_candidates++] = i;
+        }
+    }
+
+    if (num_candidates == 0)
+    {
+        return false;
+    }
+
+    int victim_idx = candidates[rng_get_u32(rng_seq) % num_candidates];
+    JokerObject* victim = (JokerObject*)list_get_at_idx(jokers, victim_idx);
+    if (victim == NULL)
+    {
+        return false;
+    }
+
+    sprite_object_erase_text_under((SpriteObject*)victim);
+    remove_owned_joker(victim_idx);
+    joker_object_destroy(&victim);
+    sprite_object_list_sort_layers(jokers, false);
+    return true;
+}
+
+bool game_destroy_joker_to_right(const Joker* self, int* out_sell_value)
+{
+    if (self == NULL)
+    {
+        return false;
+    }
+
+    List* jokers = &s_owned_jokers_container.contents_list;
+    int count = list_get_len(jokers);
+    for (int i = 0; i < count - 1; i++)
+    {
+        JokerObject* obj = (JokerObject*)list_get_at_idx(jokers, i);
+        if (obj != NULL && obj->joker == self)
+        {
+            JokerObject* victim = (JokerObject*)list_get_at_idx(jokers, i + 1);
+            if (victim == NULL || victim->joker == NULL)
+            {
+                return false;
+            }
+
+            if (out_sell_value != NULL)
+            {
+                *out_sell_value = joker_get_sell_value(victim->joker);
+            }
+
+            sprite_object_erase_text_under((SpriteObject*)victim);
+            remove_owned_joker(i + 1);
+            joker_object_destroy(&victim);
+            sprite_object_list_sort_layers(jokers, false);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void game_add_debt_limit(int delta)
+{
+    s_debt_limit += delta;
+    if (s_debt_limit < 0)
+    {
+        s_debt_limit = 0;
+    }
+}
+
+int game_get_debt_limit(void)
+{
+    return s_debt_limit;
+}
+
+bool game_can_afford(int cost)
+{
+    return g_game_vars.money + s_debt_limit >= cost;
+}
+
+void game_add_probability_doubler_source(int delta)
+{
+    s_probability_doubler_count += delta;
+    if (s_probability_doubler_count < 0)
+    {
+        s_probability_doubler_count = 0;
+    }
+}
+
+u32 game_get_probability_numerator(u32 base_num)
+{
+    int shift = s_probability_doubler_count;
+    if (shift <= 0)
+    {
+        return base_num;
+    }
+    if (shift > 16)
+    {
+        shift = 16;
+    }
+    return base_num << shift;
+}
+
+bool game_roll_probability(u32 base_num, u32 denom, enum RngSequence rng_seq)
+{
+    if (denom == 0)
+    {
+        return false;
+    }
+
+    u32 num = game_get_probability_numerator(base_num);
+    u32 roll = rng_get_u32(rng_seq) % denom;
+    return roll < num;
+}
+
+int game_count_full_deck_rank(u8 rank)
+{
+    int count = 0;
+
+    for (int i = 0; i <= s_deck_top; i++)
+    {
+        if (s_deck[i] != NULL && s_deck[i]->rank == rank)
+        {
+            count++;
+        }
+    }
+
+    CardObject** hand = get_hand_array();
+    for (int i = 0; i <= get_hand_top(); i++)
+    {
+        if (hand[i] != NULL && hand[i]->card != NULL && hand[i]->card->rank == rank)
+        {
+            count++;
+        }
+    }
+
+    count += round_count_played_and_discarded_rank(rank);
+    return count;
+}
+
+bool game_duplicate_random_other_joker(const Joker* excluded, enum RngSequence rng_seq)
+{
+    List* jokers = &s_owned_jokers_container.contents_list;
+    int count = list_get_len(jokers);
+    if (count >= MAX_JOKERS_HELD_SIZE)
+    {
+        return false;
+    }
+
+    JokerObject* candidates[MAX_JOKERS_HELD_SIZE];
+    int num_candidates = 0;
+
+    for (int i = 0; i < count && num_candidates < MAX_JOKERS_HELD_SIZE; i++)
+    {
+        JokerObject* obj = (JokerObject*)list_get_at_idx(jokers, i);
+        if (obj != NULL && obj->joker != NULL && obj->joker != excluded)
+        {
+            candidates[num_candidates++] = obj;
+        }
+    }
+
+    if (num_candidates == 0)
+    {
+        return false;
+    }
+
+    JokerObject* target = candidates[rng_get_u32(rng_seq) % num_candidates];
+    Joker* clone = joker_new(target->joker->id);
+    if (clone == NULL)
+    {
+        return false;
+    }
+
+    // Preserve accumulated scaling stats unless duplicating another copy of the excluded Joker
+    // (e.g. Invisible Joker duplicating another Invisible Joker resets its round counter to 0).
+    if (excluded == NULL || clone->id != excluded->id)
+    {
+        clone->persistent_state = target->joker->persistent_state;
+    }
+
+    JokerObject* clone_obj = joker_object_new(clone);
+    if (clone_obj == NULL)
+    {
+        joker_destroy(&clone);
+        return false;
+    }
+
+    clone_obj->is_owned = true;
+    clone_obj->x = int2fx(120);
+    clone_obj->y = int2fx(0);
+    joker_object_add_to_owned((Item*)clone_obj);
+    return true;
+}
+
 void add_joker(JokerObject* joker_object)
 {
     container_push_back(&s_owned_jokers_container, (SpriteObject*)joker_object);
@@ -387,6 +690,9 @@ void add_joker(JokerObject* joker_object)
     {
         s_shortcut_joker_count++;
     }
+
+    JokerEffect* effect = NULL;
+    joker_get_score_effect(joker_object->joker, NULL, JOKER_EVENT_ON_JOKER_ACQUIRED, &effect);
 }
 
 void remove_owned_joker(int owned_joker_idx)
@@ -394,21 +700,30 @@ void remove_owned_joker(int owned_joker_idx)
     // TODO: Extract to on_joker_removed() callback
     JokerObject* joker_object =
         list_get_at_idx(&s_owned_jokers_container.contents_list, owned_joker_idx);
+    u8 removed_id = joker_object->joker->id;
+
     // In case the player gets multiple Four Fingers Jokers,
     // and only reset the size when all of them have been removed
-    if (joker_object->joker->id == FOUR_FINGERS_JOKER_ID)
+    if (removed_id == FOUR_FINGERS_JOKER_ID)
     {
         s_four_fingers_joker_count--;
     }
 
-    if (joker_object->joker->id == SHORTCUT_JOKER_ID)
+    if (removed_id == SHORTCUT_JOKER_ID)
     {
         s_shortcut_joker_count--;
     }
 
-    // TODO: Move to site of joker_destroy()?
-    joker_set_rollable(joker_object->joker->id, true);
+    JokerEffect* effect = NULL;
+    joker_get_score_effect(joker_object->joker, NULL, JOKER_EVENT_ON_JOKER_REMOVED, &effect);
+
     container_remove_at_idx(&s_owned_jokers_container, owned_joker_idx);
+
+    // Only return to the rollable pool if the player no longer owns any duplicate copy
+    if (!is_joker_owned(removed_id))
+    {
+        joker_set_rollable(removed_id, true);
+    }
 }
 
 int get_deck_top(void)
@@ -431,8 +746,15 @@ void display_money()
     Rect money_text_rect = MONEY_TEXT_RECT;
     tte_erase_rect_wrapper(MONEY_TEXT_RECT);
 
-    char money_str_buff[INT_MAX_DIGITS + 2]; // + 2 for null terminator and "$" sign
-    snprintf(money_str_buff, sizeof(money_str_buff), "$%ld", g_game_vars.money);
+    char money_str_buff[INT_MAX_DIGITS + 3]; // + 3 for "-", "$" sign, and null terminator
+    if (g_game_vars.money < 0)
+    {
+        snprintf(money_str_buff, sizeof(money_str_buff), "-$%ld", -g_game_vars.money);
+    }
+    else
+    {
+        snprintf(money_str_buff, sizeof(money_str_buff), "$%ld", g_game_vars.money);
+    }
 
     // Bias left so the number is centered and the "$" sign is on the left
     update_text_rect_to_center_str(&money_text_rect, money_str_buff, SCREEN_LEFT);
@@ -595,6 +917,7 @@ void display_hands(void)
 
 void display_discards(void)
 {
+    tte_erase_rect_wrapper(DISCARDS_TEXT_RECT);
     tte_printf(
         "#{P:%d,%d; cx:0x%X000}%ld",
         DISCARDS_TEXT_RECT.left,
