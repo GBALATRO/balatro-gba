@@ -6,6 +6,8 @@ ifeq ($(strip $(DEVKITARM)),)
 $(error "Please set DEVKITARM in your environment. export DEVKITARM=<path to>devkitARM")
 endif
 
+ROOT_DIR := $(patsubst %/,%,$(dir $(abspath $(firstword $(MAKEFILE_LIST)))))
+
 include $(DEVKITARM)/gba_rules
 
 #---------------------------------------------------------------------------------
@@ -60,7 +62,7 @@ endif
 CXXFLAGS	:=	$(CFLAGS) -fno-rtti -fno-exceptions
 
 ASFLAGS	:=	-g $(ARCH)
-LDFLAGS	=	-g $(ARCH) -Wl,-Map,$(notdir $*.map),--undefined=gbalatro_version
+LDFLAGS	=	-g $(ARCH) -B$(ROOT_DIR)/ -Wl,-Map,$(notdir $*.map),--undefined=gbalatro_version
 
 #---------------------------------------------------------------------------------
 # any extra libraries we wish to link with the project
@@ -167,7 +169,7 @@ else
 
 $(OUTPUT).gba	:	$(OUTPUT).elf
 
-$(OUTPUT).elf	:	$(OFILES)
+$(OUTPUT).elf	:	$(OFILES) $(ROOT_DIR)/gba_cart.ld
 
 $(OFILES_SOURCES) : $(HFILES)
 

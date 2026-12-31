@@ -10,102 +10,180 @@
 
 // Tiles and palettes
 #include "card_rarity_pal_gfx.h"
-#include "joker_gfx.h"
 
 #include <maxmod.h>
 #include <stdlib.h>
 #include <string.h>
 #include <tonc.h>
 
-// what it was before (MAX_DEFINEABLE_JOKERS / JOKERS_PER_SPRITESHEET)
-#define MAX_NUM_JOKERS_SPRITESHEETS 75
+#define NUM_JOKER_PBS (JOKER_LAST_PB - JOKER_BASE_PB + 1)
 
-static const unsigned int* joker_gfxTiles[] = {
-#define DEF_JOKER_GFX(idx) joker_gfx##idx##Tiles,
-#include "../include/def_joker_gfx_table.h"
-#undef DEF_JOKER_GFX
-};
-static const unsigned short* joker_gfxPal[] = {
-#define DEF_JOKER_GFX(idx) joker_gfx##idx##Pal,
-#include "def_joker_gfx_table.h"
-#undef DEF_JOKER_GFX
-};
+#define FNV1A_32_OFFSET_BASIS 2166136261u
+#define FNV1A_32_PRIME        16777619u
+
+// Linker-generated bounds of the `.jokers` ROM pointer table (see gba_cart.ld)
+extern const JokerInfo* const __jokers_start[];
+extern const JokerInfo* const __jokers_end[];
+
+static JokerEffect s_shared_joker_effect = {0};
 
 // Track used layers for joker sprites
 static bool s_used_layers[MAX_ACTIVE_JOKERS] = {false};
 
-// Maps the spritesheet index to the palette bank index allocated to it.
-// Spritesheets that were not allocated are
-static int s_joker_spritesheet_pb_map[MAX_NUM_JOKERS_SPRITESHEETS];
-static int s_joker_pb_num_sprite_users[JOKER_LAST_PB - JOKER_BASE_PB + 1] = {0};
+// Key active joker palette banks by unique ROM palette pointer so independent mods never collide
+static const unsigned short* s_joker_pb_pal_ptr[NUM_JOKER_PBS] = {NULL};
+static int s_joker_pb_num_sprite_users[NUM_JOKER_PBS] = {0};
 
 BITSET_DEFINE(s_rollable_jokers_bitset, MAX_DEFINABLE_JOKERS)
 
-// See linked issue for context of maps
-// https://github.com/GBALATRO/balatro-gba/issues/274#issue-3685075538
-
-// clang-format off
-// Map of Joker ID -> Spritesheet idx
-static const int JOKER_ID_TO_SPRITE_MAP[] = {
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    1, 1,
-    2, 2,
-    3, 3, 3, 3, 3,
-    4, 4, 4, 4, 4,
-    5, 5, 5, 5,
-    6, 6, 6, 6,
-    7, 7,
-    8, 8,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14,
-    15,
-    16,
-    17,
-};
-
-// Map of Spritesheet idx -> first Joker ID in sheet
-// This is used to determine the sprite index of a Joker's sprite
-// within its spritesheet by substracting its ID to this starting ID.
-// Notice how spritesheets with only one Joker have sequential starting IDs.
-static const int SPRITESHEET_IDX_TO_STARTING_JOKER_ID[] = {
-     0, 18, 20, 22, 27, 32, 36, 40, 42, 44,
-    45, 46, 47, 48, 49, 50, 51, 52
-};
-
 // Lookup table of Joker Rarity strings. Used to display at the bottom of the description screen.
-static const char* JOKER_RARITY_STRINGS_LUT[MAX_RARITIES] = {
-    "Common", "Uncommon", "Rare", "Legendary"
-};
-// clang-format on
+static const char* JOKER_RARITY_STRINGS_LUT[MAX_RARITIES] =
+    {"Common", "Uncommon", "Rare", "Legendary"};
 
-static int s_get_num_spritesheets(void);
-static int s_joker_get_spritesheet_idx(u8 joker_id);
-static int s_joker_get_sprite_idx_in_sheet(u8 joker_id, int spritesheet_idx);
+static u32 s_hash_joker_name(const char* name);
 static void s_joker_pb_add_sprite_user(int pb);
 static void s_joker_pb_remove_sprite_user(int pb);
 static int s_joker_pb_get_num_sprite_users(int joker_pb);
 static int s_get_unused_joker_pb(void);
-static int s_allocate_pb_if_needed(u8 joker_id);
+static int s_allocate_pb_if_needed(const unsigned short* pal);
 static enum JokerRarity joker_get_random_rarity(enum RngSequence key);
 
-void joker_init()
+size_t get_joker_registry_size(void)
 {
-    // This should init once only so no need to free
-    int num_spritesheets = s_get_num_spritesheets();
+    size_t count = (size_t)(__jokers_end - __jokers_start);
+    return (count > MAX_DEFINABLE_JOKERS) ? MAX_DEFINABLE_JOKERS : count;
+}
 
-    for (int i = 0; i < num_spritesheets; i++)
+const JokerInfo* get_joker_registry_entry(int joker_id)
+{
+    if (joker_id < 0 || (size_t)joker_id >= get_joker_registry_size())
     {
-        s_joker_spritesheet_pb_map[i] = UNDEFINED;
+        return NULL;
     }
+    return __jokers_start[joker_id];
+}
+
+int joker_find_id_by_info(const JokerInfo* info)
+{
+    if (info == NULL)
+    {
+        return UNDEFINED;
+    }
+
+    size_t count = get_joker_registry_size();
+    for (size_t i = 0; i < count; i++)
+    {
+        if (__jokers_start[i] == info)
+        {
+            return (int)i;
+        }
+    }
+
+    return UNDEFINED;
+}
+
+int joker_find_id_by_name(const char* name)
+{
+    if (name == NULL)
+    {
+        return UNDEFINED;
+    }
+
+    size_t count = get_joker_registry_size();
+    for (size_t i = 0; i < count; i++)
+    {
+        const JokerInfo* info = __jokers_start[i];
+        if (info != NULL && info->name != NULL && strcmp(info->name, name) == 0)
+        {
+            return (int)i;
+        }
+    }
+
+    return UNDEFINED;
+}
+
+static u32 s_hash_joker_name(const char* name)
+{
+    if (name == NULL)
+    {
+        return 0;
+    }
+
+    u32 hash = FNV1A_32_OFFSET_BASIS;
+    while (*name != '\0')
+    {
+        hash ^= (u8)(*name++);
+        hash *= FNV1A_32_PRIME;
+    }
+
+    return hash;
+}
+
+u32 joker_get_name_hash(int joker_id)
+{
+    const JokerInfo* info = get_joker_registry_entry(joker_id);
+    if (info == NULL || info->name == NULL)
+    {
+        return 0;
+    }
+
+    return s_hash_joker_name(info->name);
+}
+
+int joker_resolve_saved_id(u32 saved_id, u32 saved_name_hash)
+{
+    size_t count = get_joker_registry_size();
+    if (saved_id < count)
+    {
+        const JokerInfo* info = __jokers_start[saved_id];
+        if (info != NULL &&
+            (saved_name_hash == 0 || s_hash_joker_name(info->name) == saved_name_hash))
+        {
+            return (int)saved_id;
+        }
+    }
+
+    if (saved_name_hash != 0)
+    {
+        for (size_t i = 0; i < count; i++)
+        {
+            const JokerInfo* info = __jokers_start[i];
+            if (info != NULL && s_hash_joker_name(info->name) == saved_name_hash)
+            {
+                return (int)i;
+            }
+        }
+    }
+
+    MGBA_FUNC_WARN(
+        "Saved joker id %lu (hash 0x%08lX) not found in registry",
+        (unsigned long)saved_id,
+        (unsigned long)saved_name_hash
+    );
+    return UNDEFINED;
+}
+
+JokerEffect* joker_get_shared_effect(void)
+{
+    s_shared_joker_effect = (JokerEffect){0};
+    return &s_shared_joker_effect;
+}
+
+void joker_init(void)
+{
+    for (int i = 0; i < NUM_JOKER_PBS; i++)
+    {
+        s_joker_pb_pal_ptr[i] = NULL;
+        s_joker_pb_num_sprite_users[i] = 0;
+    }
+
+    joker_reset_rollable_jokers();
 }
 
 Joker* joker_new(u8 id)
 {
-    if (id >= get_joker_registry_size())
+    const JokerInfo* jinfo = get_joker_registry_entry(id);
+    if (jinfo == NULL)
     {
         MGBA_FUNC_ERROR("Invalid joker id %d", id);
         return NULL;
@@ -114,8 +192,6 @@ Joker* joker_new(u8 id)
     Joker* joker = POOL_GET(Joker);
     GBAL_RETURN_IF_NULL(joker, NULL);
 
-    const JokerInfo* jinfo = get_joker_registry_entry(id);
-
     joker->id = id;
     joker->value = jinfo->base_value;
     joker->rarity = jinfo->rarity;
@@ -123,8 +199,11 @@ Joker* joker_new(u8 id)
     joker->persistent_state = 0;
 
     // initialize persistent Joker data if needed
-    JokerEffect* joker_effect = NULL;
-    jinfo->joker_effect_func(joker, NULL, JOKER_EVENT_ON_JOKER_CREATED, &joker_effect);
+    if (jinfo->joker_effect_func != NULL)
+    {
+        JokerEffect* joker_effect = NULL;
+        jinfo->joker_effect_func(joker, NULL, JOKER_EVENT_ON_JOKER_CREATED, &joker_effect);
+    }
 
     return joker;
 }
@@ -143,8 +222,10 @@ u32 joker_get_score_effect(
     JokerEffect** joker_effect
 )
 {
+    GBAL_RETURN_IF_NULL(joker, JOKER_EFFECT_FLAG_NONE);
+
     const JokerInfo* jinfo = get_joker_registry_entry(joker->id);
-    if (!jinfo)
+    if (jinfo == NULL || jinfo->joker_effect_func == NULL)
         return JOKER_EFFECT_FLAG_NONE;
 
     return jinfo->joker_effect_func(joker, scored_card, joker_event, joker_effect);
@@ -154,6 +235,7 @@ const char* joker_object_get_name(Item* joker_object)
 {
     GBAL_RETURN_IF_NULL(joker_object, NULL);
     Joker* joker = ((JokerObject*)joker_object)->joker;
+    GBAL_RETURN_IF_NULL(joker, NULL);
     const JokerInfo* info = get_joker_registry_entry(joker->id);
     GBAL_RETURN_IF_NULL(info, NULL);
 
@@ -204,13 +286,19 @@ int joker_get_sell_value(const Joker* joker)
 {
     GBAL_RETURN_IF_NULL(joker, UNDEFINED);
 
-    return joker->value / 2;
+    int sell_val = joker->value / 2;
+    return (sell_val < 1) ? 1 : sell_val;
 }
 
 // JokerObject methods
 JokerObject* joker_object_new(Joker* joker)
 {
     GBAL_RETURN_IF_NULL(joker, NULL);
+
+    const JokerInfo* info = get_joker_registry_entry(joker->id);
+    GBAL_RETURN_IF_NULL(info, NULL);
+    GBAL_RETURN_IF_NULL(info->tiles, NULL);
+
     JokerObject* joker_object = POOL_GET(JokerObject);
     GBAL_RETURN_IF_NULL(joker_object, NULL);
 
@@ -239,9 +327,7 @@ JokerObject* joker_object_new(Joker* joker)
     joker_object->type = ITEM_TYPE_JOKER;
     joker_object->is_owned = false;
 
-    int joker_spritesheet_idx = s_joker_get_spritesheet_idx(joker->id);
-    int joker_idx = s_joker_get_sprite_idx_in_sheet(joker->id, joker_spritesheet_idx);
-    int joker_pb = s_allocate_pb_if_needed(joker->id);
+    int joker_pb = s_allocate_pb_if_needed(info->pal);
     Sprite* sprite = sprite_new(
         JOKER_SPRITE,
         ATTR0_SQUARE | ATTR0_4BPP | ATTR0_AFF,
@@ -254,7 +340,9 @@ JokerObject* joker_object_new(Joker* joker)
     {
         MGBA_FUNC_ERROR("Failed to allocate sprite");
         if (s_joker_pb_get_num_sprite_users(joker_pb) == 0)
-            s_joker_spritesheet_pb_map[joker_spritesheet_idx] = UNDEFINED;
+        {
+            s_joker_pb_pal_ptr[joker_pb - JOKER_BASE_PB] = NULL;
+        }
         s_used_layers[layer] = false;
         sprite_object_destroy((SpriteObject*)joker_object);
         POOL_FREE(JokerObject, joker_object);
@@ -264,7 +352,7 @@ JokerObject* joker_object_new(Joker* joker)
     s_joker_pb_add_sprite_user(joker_pb);
     memcpy32(
         &tile_mem[TILE_MEM_OBJ_CHARBLOCK0_IDX][sprite_get_tid(sprite)],
-        &joker_gfxTiles[joker_spritesheet_idx][joker_idx * TILE_SIZE * JOKER_SPRITE_TILES],
+        &info->tiles[info->sheet_idx * TILE_SIZE * JOKER_SPRITE_TILES],
         TILE_SIZE * JOKER_SPRITE_TILES
     );
 
@@ -277,15 +365,20 @@ void joker_object_destroy(JokerObject** joker_object)
     if (joker_object == NULL || *joker_object == NULL)
         return;
 
-    s16 layer = sprite_get_layer(joker_object_get_sprite(*joker_object)) -
-                sprite_type_get_starting_layer(JOKER_SPRITE);
-    s_used_layers[layer] = false;
-    s_joker_pb_remove_sprite_user(sprite_get_pb(joker_object_get_sprite(*joker_object)));
-    if (s_joker_pb_get_num_sprite_users((sprite_get_pb(joker_object_get_sprite(*joker_object)))) ==
-        0)
+    Sprite* sprite = joker_object_get_sprite(*joker_object);
+    if (sprite != NULL)
     {
-        s_joker_spritesheet_pb_map[s_joker_get_spritesheet_idx((*joker_object)->joker->id)] =
-            UNDEFINED;
+        s16 layer = sprite_get_layer(sprite) - sprite_type_get_starting_layer(JOKER_SPRITE);
+        if (layer >= 0 && layer < MAX_ACTIVE_JOKERS)
+        {
+            s_used_layers[layer] = false;
+        }
+        int pb = sprite_get_pb(sprite);
+        s_joker_pb_remove_sprite_user(pb);
+        if (s_joker_pb_get_num_sprite_users(pb) == 0)
+        {
+            s_joker_pb_pal_ptr[pb - JOKER_BASE_PB] = NULL;
+        }
     }
 
     sprite_object_destroy((SpriteObject*)(*joker_object));
@@ -320,6 +413,7 @@ int joker_object_print_description(Item* joker_object_item, Rect dest_rect)
     Joker* joker = joker_object->joker;
     const JokerInfo* info = get_joker_registry_entry(joker->id);
     GBAL_RETURN_IF_NULL(info, 0);
+    GBAL_RETURN_IF_NULL(info->joker_print_desc, 0);
 
     return info->joker_print_desc(joker, dest_rect);
 }
@@ -356,6 +450,17 @@ void joker_object_add_to_owned(Item* joker_object)
 
 void joker_set_rollable(int joker_id, bool rollable)
 {
+    const JokerInfo* info = get_joker_registry_entry(joker_id);
+    if (info == NULL || joker_id < 0 || joker_id >= MAX_DEFINABLE_JOKERS)
+    {
+        return;
+    }
+
+    if (rollable && !info->rollable_in_shop)
+    {
+        return;
+    }
+
     bitset_set_idx(&s_rollable_jokers_bitset, joker_id, rollable);
 }
 
@@ -384,20 +489,34 @@ static inline bool joker_is_rollable(int joker_id)
 
 void joker_reset_rollable_jokers(void)
 {
-    int num_jokers = get_joker_registry_size();
+    size_t num_jokers = get_joker_registry_size();
+    if (num_jokers > MAX_DEFINABLE_JOKERS)
+    {
+        MGBA_FUNC_WARN(
+            "Registered jokers (%u) exceed MAX_DEFINABLE_JOKERS (%d)",
+            (unsigned)num_jokers,
+            MAX_DEFINABLE_JOKERS
+        );
+        num_jokers = MAX_DEFINABLE_JOKERS;
+    }
 
     bitset_clear(&s_rollable_jokers_bitset);
-    for (int i = 0; i < num_jokers; i++)
+    for (size_t i = 0; i < num_jokers; i++)
     {
-        bitset_set_idx(&s_rollable_jokers_bitset, i, true);
+        const JokerInfo* info = get_joker_registry_entry((int)i);
+        if (info != NULL && info->rollable_in_shop)
+        {
+            bitset_set_idx(&s_rollable_jokers_bitset, (int)i, true);
+        }
     }
 }
 
 int joker_roll_id(enum JokerRarity joker_rarity, enum RngSequence key)
 {
+    int fallback_joker_id = BASIC_JOKER_ID;
+
     // Now determine how many jokers are available based on the rarity
     int jokers_avail_size = get_num_rollable_jokers();
-    int fallback_joker_id = BASIC_JOKER_ID;
 
     if (jokers_avail_size == 0)
     {
@@ -405,7 +524,7 @@ int joker_roll_id(enum JokerRarity joker_rarity, enum RngSequence key)
         return fallback_joker_id;
     }
 
-    int matching_joker_ids[jokers_avail_size];
+    u8 matching_joker_ids[jokers_avail_size];
     int match_count = 0;
 
     BitsetItr itr = bitset_itr_create(&s_rollable_jokers_bitset);
@@ -414,9 +533,9 @@ int joker_roll_id(enum JokerRarity joker_rarity, enum RngSequence key)
     while ((joker_id = bitset_itr_next(&itr)) != UNDEFINED)
     {
         const JokerInfo* info = get_joker_registry_entry(joker_id);
-        if (info->rarity == joker_rarity)
+        if (info != NULL && info->rarity == joker_rarity)
         {
-            matching_joker_ids[match_count++] = joker_id;
+            matching_joker_ids[match_count++] = (u8)joker_id;
         }
     }
 
@@ -504,40 +623,37 @@ Sprite* joker_object_get_sprite(JokerObject* joker_object)
     return sprite_object_get_sprite((SpriteObject*)joker_object);
 }
 
-static int s_get_num_spritesheets()
-{
-    return MAX_NUM_JOKERS_SPRITESHEETS;
-}
-
-static int s_joker_get_spritesheet_idx(u8 joker_id)
-{
-    return JOKER_ID_TO_SPRITE_MAP[joker_id];
-}
-
-static int s_joker_get_sprite_idx_in_sheet(u8 joker_id, int spritesheet_idx)
-{
-    return joker_id - SPRITESHEET_IDX_TO_STARTING_JOKER_ID[JOKER_ID_TO_SPRITE_MAP[joker_id]];
-}
-
 static void s_joker_pb_add_sprite_user(int pb)
 {
-    s_joker_pb_num_sprite_users[pb - JOKER_BASE_PB]++;
+    int pb_idx = pb - JOKER_BASE_PB;
+    if (pb_idx < 0 || pb_idx >= NUM_JOKER_PBS)
+        return;
+
+    s_joker_pb_num_sprite_users[pb_idx]++;
 }
 
 static void s_joker_pb_remove_sprite_user(int pb)
 {
-    int num_sprite_users = s_joker_pb_num_sprite_users[pb - JOKER_BASE_PB];
-    s_joker_pb_num_sprite_users[pb - JOKER_BASE_PB] = max(0, num_sprite_users - 1);
+    int pb_idx = pb - JOKER_BASE_PB;
+    if (pb_idx < 0 || pb_idx >= NUM_JOKER_PBS)
+        return;
+
+    int num_sprite_users = s_joker_pb_num_sprite_users[pb_idx];
+    s_joker_pb_num_sprite_users[pb_idx] = max(0, num_sprite_users - 1);
 }
 
 static int s_joker_pb_get_num_sprite_users(int joker_pb)
 {
-    return s_joker_pb_num_sprite_users[joker_pb - JOKER_BASE_PB];
+    int pb_idx = joker_pb - JOKER_BASE_PB;
+    if (pb_idx < 0 || pb_idx >= NUM_JOKER_PBS)
+        return 0;
+
+    return s_joker_pb_num_sprite_users[pb_idx];
 }
 
-static int s_get_unused_joker_pb()
+static int s_get_unused_joker_pb(void)
 {
-    for (int i = 0; i < NUM_ELEM_IN_ARR(s_joker_pb_num_sprite_users); i++)
+    for (int i = 0; i < NUM_JOKER_PBS; i++)
     {
         if (s_joker_pb_num_sprite_users[i] == 0)
         {
@@ -548,33 +664,32 @@ static int s_get_unused_joker_pb()
     return UNDEFINED;
 }
 
-static int s_allocate_pb_if_needed(u8 joker_id)
+static int s_allocate_pb_if_needed(const unsigned short* pal)
 {
-    int joker_spritesheet_idx = s_joker_get_spritesheet_idx(joker_id);
-    int joker_pb = s_joker_spritesheet_pb_map[joker_spritesheet_idx];
-    if (joker_pb != UNDEFINED)
+    if (pal == NULL)
     {
-        // Already allocated
-        return joker_pb;
+        return JOKER_BASE_PB;
     }
 
-    // Allocate a new palette
-    joker_pb = s_get_unused_joker_pb();
+    // Reuse an active palette bank already loaded with this exact ROM palette
+    for (int i = 0; i < NUM_JOKER_PBS; i++)
+    {
+        if (s_joker_pb_num_sprite_users[i] > 0 && s_joker_pb_pal_ptr[i] == pal)
+        {
+            return (i + JOKER_BASE_PB);
+        }
+    }
 
+    // Allocate a free palette bank
+    int joker_pb = s_get_unused_joker_pb();
     if (joker_pb == UNDEFINED)
     {
-        // Ran out of palettes, default to base and pray
-        joker_pb = JOKER_BASE_PB;
+        MGBA_FUNC_WARN("Ran out of joker palette banks, defaulting to JOKER_BASE_PB");
+        return JOKER_BASE_PB;
     }
-    else
-    {
-        s_joker_spritesheet_pb_map[joker_spritesheet_idx] = joker_pb;
-        memcpy16(
-            &pal_obj_mem[PAL_ROW_LEN * joker_pb],
-            joker_gfxPal[joker_spritesheet_idx],
-            NUM_ELEM_IN_ARR(joker_gfx0Pal)
-        );
-    }
+
+    s_joker_pb_pal_ptr[joker_pb - JOKER_BASE_PB] = pal;
+    memcpy16(&pal_obj_mem[PAL_ROW_LEN * joker_pb], pal, PAL_ROW_LEN);
 
     return joker_pb;
 }

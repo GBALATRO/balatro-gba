@@ -3,6 +3,7 @@
 #include "game_variables.h"
 #include "hand.h"
 #include "joker.h"
+#include "joker_gfx.h"
 #include "list.h"
 #include "random.h"
 #include "util.h"
@@ -155,104 +156,105 @@ DECLARE_JOKER_EFFECT_FUNC(hack_joker_effect)
 DECLARE_JOKER_EFFECT_FUNC(seltzer_joker_effect)
 DECLARE_JOKER_EFFECT_FUNC(sock_and_buskin_joker_effect)
 
-/* The index of a joker in the registry matches its ID.
- *
- * The joker sprites are matched by ID so the position in the registry
- * determines the joker's sprite.
- *
- * Each consecutive NUM_JOKERS_PER_SPRITESHEET (defined in joker.c) jokers
- * share a spritesheet and thus a color palette.
- *
- * To make better use of color palettes jokers may be rearranged here
- * (and put together in the matching spritesheet) to share a color palette.
- * Otherwise the order is similar to the wiki.
+/* Vanilla Jokers are placed in `.jokers.00_vanilla.<000..052>` so SORT_BY_NAME in
+ * `gba_cart.ld` preserves their exact IDs (`0..52`) regardless of compiler reordering
+ * or linked mod libraries.
  *
  * TODO: move Name and Description printing out of this when the CardInstance is implemented.
  */
+#define REGISTER_VANILLA_JOKER(       \
+    order,                            \
+    sym,                              \
+    name_,                            \
+    rarity_,                          \
+    base_value_,                      \
+    is_desc_dynamic_,                 \
+    sheet_num,                        \
+    sheet_idx_,                       \
+    desc_func_,                       \
+    effect_func_                      \
+)                                     \
+    REGISTER_JOKER_IN_SECTION(        \
+        ".jokers.00_vanilla." #order, \
+        sym,                          \
+        name_,                        \
+        rarity_,                      \
+        base_value_,                  \
+        is_desc_dynamic_,             \
+        true,                         \
+        joker_gfx##sheet_num##Tiles,  \
+        joker_gfx##sheet_num##Pal,    \
+        sheet_idx_,                   \
+        NULL,                         \
+        desc_func_,                   \
+        effect_func_                  \
+    )
+
 // clang-format off
-const JokerInfo joker_registry[] = 
-{
-    // Spritesheet 0
-    { "Joker",            COMMON_JOKER,    2, false, basic_joker_desc,            basic_joker_effect                }, // 0
-    { "Abstract Joker",   COMMON_JOKER,    4, false, abstract_joker_desc,         abstract_joker_effect             }, // 1
-    { "Half Joker",       COMMON_JOKER,    5, false, half_joker_desc,             half_joker_effect                 }, // 2
-    { "Misprint",         COMMON_JOKER,    4, true,  misprint_joker_desc,         misprint_joker_effect             }, // 3
-    { "Scary Face",       COMMON_JOKER,    4, false, scary_face_joker_desc,       scary_face_joker_effect           }, // 4
-    { "Sock and Buskin",  UNCOMMON_JOKER,  6, false, sock_and_buskin_joker_desc,  sock_and_buskin_joker_effect      }, // 5
-    { "Acrobat",          UNCOMMON_JOKER,  6, false, acrobat_joker_desc,          acrobat_joker_effect              }, // 6
-    { "Fibonacci",        UNCOMMON_JOKER,  8, false, fibonnaci_joker_desc,        fibonnaci_joker_effect            }, // 7
-    { "Scholar",          COMMON_JOKER,    4, false, scholar_joker_desc,          scholar_joker_effect              }, // 8
-    { "Crafty Joker",     COMMON_JOKER,    4, false, crafty_joker_desc,           crafty_joker_effect               }, // 9
-    { "Droll Joker",      COMMON_JOKER,    4, false, droll_joker_desc,            droll_joker_effect                }, // 10
-    { "Raised Fist",      COMMON_JOKER,    5, false, raised_fist_joker_desc,      raised_fist_joker_effect          }, // 11
-    { "Reserved Parking", COMMON_JOKER,    6, false, reserved_parking_joker_desc, reserved_parking_joker_effect     }, // 12
-    { "Business Card",    COMMON_JOKER,    4, false, business_card_joker_desc,    business_card_joker_effect        }, // 13
-    { "Hanging Chad",     COMMON_JOKER,    4, false, hanging_chad_joker_desc,     hanging_chad_joker_effect         }, // 14
-    { "Joker Stencil",    UNCOMMON_JOKER,  8, false, stencil_joker_desc,          stencil_joker_effect              }, // 15
-    { "Banner",           COMMON_JOKER,    5, false, banner_joker_desc,           banner_joker_effect               }, // 16
-    { "Shoot the Moon",   COMMON_JOKER,    5, false, shoot_the_moon_joker_desc,   shoot_the_moon_joker_effect,      }, // 17
-    // Spritesheet 1 
-    { "Greedy Joker",     COMMON_JOKER,    5, false, greedy_joker_desc,           greedy_joker_effect               }, // 18
-    { "Lusty Joker",      COMMON_JOKER,    5, false, lusty_joker_desc,            lusty_joker_effect                }, // 19
-    // Spritesheet 2
-    { "Wrathful Joker",   COMMON_JOKER,    5, false, wrathful_joker_desc,         wrathful_joker_effect             }, // 20
-    { "Gluttonous Joker", COMMON_JOKER,    5, false, gluttonous_joker_desc,       gluttonous_joker_effect           }, // 21
-    // Spritesheet 3
-    { "Crazy Joker",      COMMON_JOKER,    4, false, crazy_joker_desc,            crazy_joker_effect                }, // 22
-    { "Mad Joker",        COMMON_JOKER,    4, false, mad_joker_desc,              mad_joker_effect                  }, // 23
-    { "Clever Joker",     COMMON_JOKER,    4, false, clever_joker_desc,           clever_joker_effect               }, // 24
-    { "Devious Joker",    COMMON_JOKER,    4, false, devious_joker_desc,          devious_joker_effect              }, // 25
-    { "Even Steven",      COMMON_JOKER,    4, false, even_steven_joker_desc,      even_steven_joker_effect          }, // 26
-    // Spritesheet 4
-    { "Blackboard",       UNCOMMON_JOKER,  6, false, blackboard_joker_desc,       blackboard_joker_effect           }, // 27
-    { "Mystic Summit",    COMMON_JOKER,    5, false, mystic_summit_joker_desc,    mystic_summit_joker_effect        }, // 28
-    { "Walkie Talkie",    COMMON_JOKER,    4, false, walkie_talkie_joker_desc,    walkie_talkie_joker_effect        }, // 29
-    { "Zany Joker",       COMMON_JOKER,    4, false, zany_joker_desc,             zany_joker_effect                 }, // 30
-    { "Wily Joker",       COMMON_JOKER,    4, false, wily_joker_desc,             wily_joker_effect                 }, // 31
-    // Spritesheet 5
-    { "Sly Joker",        COMMON_JOKER,    3, false, sly_joker_desc,              sly_joker_effect                  }, // 32
-    { "Jolly Joker",      COMMON_JOKER,    3, false, jolly_joker_desc,            jolly_joker_effect                }, // 33
-    { "Blue Joker",       COMMON_JOKER,    5, false, blue_joker_desc,             blue_joker_effect                 }, // 34
-    { "Odd Todd",         COMMON_JOKER,    4, false, odd_todd_joker_desc,         odd_todd_joker_effect             }, // 35
-    // Spritesheet 6
-    { "The Duo",          RARE_JOKER,      8, false, the_duo_joker_desc,          the_duo_joker_effect              }, // 36
-    { "The Trio",         RARE_JOKER,      8, false, the_trio_joker_desc,         the_trio_joker_effect             }, // 37
-    { "The Order",        RARE_JOKER,      8, false, the_order_joker_desc,        the_order_joker_effect            }, // 38
-    { "The Tribe",        RARE_JOKER,      8, false, the_tribe_joker_desc,        the_tribe_joker_effect            }, // 39
-    // Spritesheet 7
-    { "The Family",       RARE_JOKER,      8, false, the_family_joker_desc,       the_family_joker_effect           }, // 40
-    { "Brainstorm",       RARE_JOKER,     10, false, brainstorm_joker_desc,       blueprint_brainstorm_joker_effect }, // 41
-    // Spritesheet 8
-    { "Smiley Face",      COMMON_JOKER,    4, false, smiley_face_joker_desc,      smiley_face_joker_effect          }, // 42
-    { "Bull",             UNCOMMON_JOKER,  6, false, bull_joker_desc,             bull_joker_effect                 }, // 43
-    // Individual Jokers (for now :3)
-    { "Photograph",       COMMON_JOKER,    5, false, photograph_joker_desc,       photograph_joker_effect,          }, // 44
-    { "Hack",             UNCOMMON_JOKER,  6, false, hack_joker_desc,             hack_joker_effect                 }, // 45
-    { "Pareidolia",       UNCOMMON_JOKER,  5, false, pareidolia_joker_desc,       joker_effect_noop                 }, // 46
-    { "Bootstraps",       UNCOMMON_JOKER,  7, false, bootstraps_joker_desc,       bootstraps_joker_effect           }, // 47
-    { "Shortcut",         UNCOMMON_JOKER,  7, false, shortcut_joker_desc,         joker_effect_noop,                }, // 48
-    { "Dusk",             UNCOMMON_JOKER,  5, false, dusk_joker_desc,             dusk_joker_effect                 }, // 49
-    { "Four Fingers",     UNCOMMON_JOKER,  7, false, four_fingers_joker_desc,     joker_effect_noop,                }, // 50
-    { "Seltzer",          UNCOMMON_JOKER,  6, false, seltzer_joker_desc,          seltzer_joker_effect,             }, // 51
-    { "Blueprint",        RARE_JOKER,     10, false, blueprint_joker_desc,        blueprint_brainstorm_joker_effect }, // 52
-};
+// Spritesheet 0
+REGISTER_VANILLA_JOKER(000, basic,            "Joker",            COMMON_JOKER,   2,  false, 0,  0,  basic_joker_desc,            basic_joker_effect);
+REGISTER_VANILLA_JOKER(001, abstract,         "Abstract Joker",   COMMON_JOKER,   4,  false, 0,  1,  abstract_joker_desc,         abstract_joker_effect);
+REGISTER_VANILLA_JOKER(002, half,             "Half Joker",       COMMON_JOKER,   5,  false, 0,  2,  half_joker_desc,             half_joker_effect);
+REGISTER_VANILLA_JOKER(003, misprint,         "Misprint",         COMMON_JOKER,   4,  true,  0,  3,  misprint_joker_desc,         misprint_joker_effect);
+REGISTER_VANILLA_JOKER(004, scary_face,       "Scary Face",       COMMON_JOKER,   4,  false, 0,  4,  scary_face_joker_desc,       scary_face_joker_effect);
+REGISTER_VANILLA_JOKER(005, sock_and_buskin,  "Sock and Buskin",  UNCOMMON_JOKER, 6,  false, 0,  5,  sock_and_buskin_joker_desc,  sock_and_buskin_joker_effect);
+REGISTER_VANILLA_JOKER(006, acrobat,          "Acrobat",          UNCOMMON_JOKER, 6,  false, 0,  6,  acrobat_joker_desc,          acrobat_joker_effect);
+REGISTER_VANILLA_JOKER(007, fibonacci,        "Fibonacci",        UNCOMMON_JOKER, 8,  false, 0,  7,  fibonnaci_joker_desc,        fibonnaci_joker_effect);
+REGISTER_VANILLA_JOKER(008, scholar,          "Scholar",          COMMON_JOKER,   4,  false, 0,  8,  scholar_joker_desc,          scholar_joker_effect);
+REGISTER_VANILLA_JOKER(009, crafty,           "Crafty Joker",     COMMON_JOKER,   4,  false, 0,  9,  crafty_joker_desc,           crafty_joker_effect);
+REGISTER_VANILLA_JOKER(010, droll,            "Droll Joker",      COMMON_JOKER,   4,  false, 0,  10, droll_joker_desc,            droll_joker_effect);
+REGISTER_VANILLA_JOKER(011, raised_fist,      "Raised Fist",      COMMON_JOKER,   5,  false, 0,  11, raised_fist_joker_desc,      raised_fist_joker_effect);
+REGISTER_VANILLA_JOKER(012, reserved_parking, "Reserved Parking", COMMON_JOKER,   6,  false, 0,  12, reserved_parking_joker_desc, reserved_parking_joker_effect);
+REGISTER_VANILLA_JOKER(013, business_card,    "Business Card",    COMMON_JOKER,   4,  false, 0,  13, business_card_joker_desc,    business_card_joker_effect);
+REGISTER_VANILLA_JOKER(014, hanging_chad,     "Hanging Chad",     COMMON_JOKER,   4,  false, 0,  14, hanging_chad_joker_desc,     hanging_chad_joker_effect);
+REGISTER_VANILLA_JOKER(015, stencil,          "Joker Stencil",    UNCOMMON_JOKER, 8,  false, 0,  15, stencil_joker_desc,          stencil_joker_effect);
+REGISTER_VANILLA_JOKER(016, banner,           "Banner",           COMMON_JOKER,   5,  false, 0,  16, banner_joker_desc,           banner_joker_effect);
+REGISTER_VANILLA_JOKER(017, shoot_the_moon,   "Shoot the Moon",   COMMON_JOKER,   5,  false, 0,  17, shoot_the_moon_joker_desc,   shoot_the_moon_joker_effect);
+// Spritesheet 1
+REGISTER_VANILLA_JOKER(018, greedy,           "Greedy Joker",     COMMON_JOKER,   5,  false, 1,  0,  greedy_joker_desc,           greedy_joker_effect);
+REGISTER_VANILLA_JOKER(019, lusty,            "Lusty Joker",      COMMON_JOKER,   5,  false, 1,  1,  lusty_joker_desc,            lusty_joker_effect);
+// Spritesheet 2
+REGISTER_VANILLA_JOKER(020, wrathful,         "Wrathful Joker",   COMMON_JOKER,   5,  false, 2,  0,  wrathful_joker_desc,         wrathful_joker_effect);
+REGISTER_VANILLA_JOKER(021, gluttonous,       "Gluttonous Joker", COMMON_JOKER,   5,  false, 2,  1,  gluttonous_joker_desc,       gluttonous_joker_effect);
+// Spritesheet 3
+REGISTER_VANILLA_JOKER(022, crazy,            "Crazy Joker",      COMMON_JOKER,   4,  false, 3,  0,  crazy_joker_desc,            crazy_joker_effect);
+REGISTER_VANILLA_JOKER(023, mad,              "Mad Joker",        COMMON_JOKER,   4,  false, 3,  1,  mad_joker_desc,              mad_joker_effect);
+REGISTER_VANILLA_JOKER(024, clever,           "Clever Joker",     COMMON_JOKER,   4,  false, 3,  2,  clever_joker_desc,           clever_joker_effect);
+REGISTER_VANILLA_JOKER(025, devious,          "Devious Joker",    COMMON_JOKER,   4,  false, 3,  3,  devious_joker_desc,          devious_joker_effect);
+REGISTER_VANILLA_JOKER(026, even_steven,      "Even Steven",      COMMON_JOKER,   4,  false, 3,  4,  even_steven_joker_desc,      even_steven_joker_effect);
+// Spritesheet 4
+REGISTER_VANILLA_JOKER(027, blackboard,       "Blackboard",       UNCOMMON_JOKER, 6,  false, 4,  0,  blackboard_joker_desc,       blackboard_joker_effect);
+REGISTER_VANILLA_JOKER(028, mystic_summit,    "Mystic Summit",    COMMON_JOKER,   5,  false, 4,  1,  mystic_summit_joker_desc,    mystic_summit_joker_effect);
+REGISTER_VANILLA_JOKER(029, walkie_talkie,    "Walkie Talkie",    COMMON_JOKER,   4,  false, 4,  2,  walkie_talkie_joker_desc,    walkie_talkie_joker_effect);
+REGISTER_VANILLA_JOKER(030, zany,             "Zany Joker",       COMMON_JOKER,   4,  false, 4,  3,  zany_joker_desc,             zany_joker_effect);
+REGISTER_VANILLA_JOKER(031, wily,             "Wily Joker",       COMMON_JOKER,   4,  false, 4,  4,  wily_joker_desc,             wily_joker_effect);
+// Spritesheet 5
+REGISTER_VANILLA_JOKER(032, sly,              "Sly Joker",        COMMON_JOKER,   3,  false, 5,  0,  sly_joker_desc,              sly_joker_effect);
+REGISTER_VANILLA_JOKER(033, jolly,            "Jolly Joker",      COMMON_JOKER,   3,  false, 5,  1,  jolly_joker_desc,            jolly_joker_effect);
+REGISTER_VANILLA_JOKER(034, blue,             "Blue Joker",       COMMON_JOKER,   5,  false, 5,  2,  blue_joker_desc,             blue_joker_effect);
+REGISTER_VANILLA_JOKER(035, odd_todd,         "Odd Todd",         COMMON_JOKER,   4,  false, 5,  3,  odd_todd_joker_desc,         odd_todd_joker_effect);
+// Spritesheet 6
+REGISTER_VANILLA_JOKER(036, the_duo,          "The Duo",          RARE_JOKER,     8,  false, 6,  0,  the_duo_joker_desc,          the_duo_joker_effect);
+REGISTER_VANILLA_JOKER(037, the_trio,         "The Trio",         RARE_JOKER,     8,  false, 6,  1,  the_trio_joker_desc,         the_trio_joker_effect);
+REGISTER_VANILLA_JOKER(038, the_order,        "The Order",        RARE_JOKER,     8,  false, 6,  2,  the_order_joker_desc,        the_order_joker_effect);
+REGISTER_VANILLA_JOKER(039, the_tribe,        "The Tribe",        RARE_JOKER,     8,  false, 6,  3,  the_tribe_joker_desc,        the_tribe_joker_effect);
+// Spritesheet 7
+REGISTER_VANILLA_JOKER(040, the_family,       "The Family",       RARE_JOKER,     8,  false, 7,  0,  the_family_joker_desc,       the_family_joker_effect);
+REGISTER_VANILLA_JOKER(041, brainstorm,       "Brainstorm",       RARE_JOKER,     10, false, 7,  1,  brainstorm_joker_desc,       blueprint_brainstorm_joker_effect);
+// Spritesheet 8
+REGISTER_VANILLA_JOKER(042, smiley_face,      "Smiley Face",      COMMON_JOKER,   4,  false, 8,  0,  smiley_face_joker_desc,      smiley_face_joker_effect);
+REGISTER_VANILLA_JOKER(043, bull,             "Bull",             UNCOMMON_JOKER, 6,  false, 8,  1,  bull_joker_desc,             bull_joker_effect);
+// Individual Jokers
+REGISTER_VANILLA_JOKER(044, photograph,       "Photograph",       COMMON_JOKER,   5,  false, 9,  0,  photograph_joker_desc,       photograph_joker_effect);
+REGISTER_VANILLA_JOKER(045, hack,             "Hack",             UNCOMMON_JOKER, 6,  false, 10, 0,  hack_joker_desc,             hack_joker_effect);
+REGISTER_VANILLA_JOKER(046, pareidolia,       "Pareidolia",       UNCOMMON_JOKER, 5,  false, 11, 0,  pareidolia_joker_desc,       joker_effect_noop);
+REGISTER_VANILLA_JOKER(047, bootstraps,       "Bootstraps",       UNCOMMON_JOKER, 7,  false, 12, 0,  bootstraps_joker_desc,       bootstraps_joker_effect);
+REGISTER_VANILLA_JOKER(048, shortcut,         "Shortcut",         UNCOMMON_JOKER, 7,  false, 13, 0,  shortcut_joker_desc,         joker_effect_noop);
+REGISTER_VANILLA_JOKER(049, dusk,             "Dusk",             UNCOMMON_JOKER, 5,  false, 14, 0,  dusk_joker_desc,             dusk_joker_effect);
+REGISTER_VANILLA_JOKER(050, four_fingers,     "Four Fingers",     UNCOMMON_JOKER, 7,  false, 15, 0,  four_fingers_joker_desc,     joker_effect_noop);
+REGISTER_VANILLA_JOKER(051, seltzer,          "Seltzer",          UNCOMMON_JOKER, 6,  false, 16, 0,  seltzer_joker_desc,          seltzer_joker_effect);
+REGISTER_VANILLA_JOKER(052, blueprint,        "Blueprint",        RARE_JOKER,     10, false, 17, 0,  blueprint_joker_desc,        blueprint_brainstorm_joker_effect);
 // clang-format on
-
-static const size_t joker_registry_size = NUM_ELEM_IN_ARR(joker_registry);
-
-const JokerInfo* get_joker_registry_entry(int joker_id)
-{
-    if (joker_id < 0 || (size_t)joker_id >= joker_registry_size)
-    {
-        return NULL;
-    }
-    return &joker_registry[joker_id];
-}
-
-size_t get_joker_registry_size(void)
-{
-    return joker_registry_size;
-}
 
 #pragma region JOKER DESCRIPTIONS
 
