@@ -16,6 +16,11 @@ We are limiting the scope of the project in order to not compete with the origin
 We limited the scope to 52 jokers and reached that limit so currently there is no plan to add more jokers.
 See [the scope discussion](https://github.com/GBALATRO/balatro-gba/discussions/355).
 
+## Modding
+Additional Jokers and custom packs can be developed externally using the static-library modding system (`mods/*/`).
+The default `make` build remains 100% pure vanilla (no mods linked); pass `MODS=all` or `MODS=<name>` to link mods discovered under `mods/*/`.
+See [mods/README.md](mods/README.md) for the full modding guide and API reference.
+
 ## Art
 Before contributing art or if you need art for a code contribution check the [existing additional art thread](https://github.com/GBALATRO/balatro-gba/discussions/131) and the [joker art discussion](https://github.com/GBALATRO/balatro-gba/discussions/69) (though as said no more jokers are currently planned).
 
