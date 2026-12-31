@@ -6,7 +6,34 @@ ifeq ($(strip $(DEVKITARM)),)
 $(error "Please set DEVKITARM in your environment. export DEVKITARM=<path to>devkitARM")
 endif
 
+ROOT_DIR := $(patsubst %/,%,$(dir $(abspath $(firstword $(MAKEFILE_LIST)))))
+
 include $(DEVKITARM)/gba_rules
+
+#---------------------------------------------------------------------------------
+# Modding support: static libraries (.a) auto-discovered from mods/*/
+#   MODS=              (default) build pure vanilla ROM (no mods linked)
+#   MODS=all           build & link every mod found under mods/*/
+#   MODS=mod_a,mod_b   build & link specific mods (comma- or space-separated)
+#---------------------------------------------------------------------------------
+MODS ?=
+MOD_COMMA := ,
+
+DISCOVERED_SRC_MODS := $(patsubst $(ROOT_DIR)/mods/%/Makefile,%,$(wildcard $(ROOT_DIR)/mods/*/Makefile))
+DISCOVERED_PREBUILT_MODS := $(patsubst $(ROOT_DIR)/mods/%/lib/,%,$(dir $(wildcard $(ROOT_DIR)/mods/*/lib/libmod_*.a)))
+ALL_AVAILABLE_MODS := $(sort $(DISCOVERED_SRC_MODS) $(DISCOVERED_PREBUILT_MODS))
+
+ifeq ($(strip $(MODS)),)
+	SELECTED_MODS :=
+else ifeq ($(strip $(MODS)),all)
+	SELECTED_MODS := $(ALL_AVAILABLE_MODS)
+else
+	SELECTED_MODS := $(subst $(MOD_COMMA), ,$(strip $(MODS)))
+endif
+
+$(foreach m,$(SELECTED_MODS),$(if $(or $(wildcard $(ROOT_DIR)/mods/$(m)/Makefile),$(wildcard $(ROOT_DIR)/mods/$(m)/lib/libmod_$(m).a)),,$(error Mod '$(m)' not found under mods/$(m)/)))
+
+MOD_LIBS := $(foreach m,$(SELECTED_MODS),$(ROOT_DIR)/mods/$(m)/lib/libmod_$(m).a)
 
 #---------------------------------------------------------------------------------
 # the LIBGBA path is defined in gba_rules, but we have to define LIBTONC ourselves
@@ -60,12 +87,15 @@ endif
 CXXFLAGS	:=	$(CFLAGS) -fno-rtti -fno-exceptions
 
 ASFLAGS	:=	-g $(ARCH)
-LDFLAGS	=	-g $(ARCH) -Wl,-Map,$(notdir $*.map),--undefined=gbalatro_version
+LDFLAGS	=	-g $(ARCH) -B$(ROOT_DIR)/ -Wl,-Map,$(notdir $*.map),--undefined=gbalatro_version
 
 #---------------------------------------------------------------------------------
 # any extra libraries we wish to link with the project
 #---------------------------------------------------------------------------------
 LIBS	:= -lmm -ltonc
+ifneq ($(strip $(MOD_LIBS)),)
+LIBS	:= -Wl,--whole-archive $(MOD_LIBS) -Wl,--no-whole-archive $(LIBS)
+endif
 
 
 #---------------------------------------------------------------------------------
@@ -137,13 +167,34 @@ export INCLUDE	:=	$(foreach dir,$(INCLUDES),-iquote $(CURDIR)/$(dir)) \
 
 export LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L$(dir)/lib)
 
-.PHONY: $(BUILD) clean
+MOD_BUILD_TARGETS := $(addprefix build-mod-,$(SELECTED_MODS))
+MOD_CLEAN_TARGETS := $(addprefix clean-mod-,$(DISCOVERED_SRC_MODS))
+
+.PHONY: all $(BUILD) $(MOD_BUILD_TARGETS) $(MOD_CLEAN_TARGETS) build-mods clean clean-mods
 
 #---------------------------------------------------------------------------------
-$(BUILD): build/gbalatro_sys8.s
+all: $(BUILD)
+
+#---------------------------------------------------------------------------------
+$(BUILD): build/gbalatro_sys8.s build-mods
 	@[ -d $@ ] || mkdir -p $@
+	@printf '%s\n' "$(SELECTED_MODS)" > $@/mods.stamp.tmp
+	@if ! cmp -s $@/mods.stamp.tmp $@/mods.stamp 2>/dev/null; then \
+		mv $@/mods.stamp.tmp $@/mods.stamp; \
+	else \
+		rm -f $@/mods.stamp.tmp; \
+	fi
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
 	@echo "$(GIT_HASH)$(GIT_DIRTY)" > $@/githash.txt
+
+#---------------------------------------------------------------------------------
+$(MOD_BUILD_TARGETS): build-mod-%:
+	@if [ -f "$(ROOT_DIR)/mods/$*/Makefile" ]; then \
+		echo "Building mod: $*"; \
+		$(MAKE) --no-print-directory -C "$(ROOT_DIR)/mods/$*" GBALATRO_ROOT="$(ROOT_DIR)" MGBA_LOGGING="$(MGBA_LOGGING)"; \
+	fi
+
+build-mods: $(MOD_BUILD_TARGETS)
 
 #---------------------------------------------------------------------------------
 build/%.s: $(FONT)/%.png
@@ -152,12 +203,14 @@ build/%.s: $(FONT)/%.png
 	@python3 scripts/generate_font.py -i $< -o $@
 
 #---------------------------------------------------------------------------------
-clean:
+$(MOD_CLEAN_TARGETS): clean-mod-%:
+	@$(MAKE) --no-print-directory -C "$(ROOT_DIR)/mods/$*" GBALATRO_ROOT="$(ROOT_DIR)" clean
+
+clean-mods: $(MOD_CLEAN_TARGETS)
+
+clean: clean-mods
 	@echo clean ...
 	@rm -fr $(BUILD) $(TARGET).elf $(TARGET).gba
-
-#---------------------------------------------------------------------------------
-all: $(BUILD)
 
 else
 
@@ -167,7 +220,7 @@ else
 
 $(OUTPUT).gba	:	$(OUTPUT).elf
 
-$(OUTPUT).elf	:	$(OFILES)
+$(OUTPUT).elf	:	$(OFILES) $(MOD_LIBS) mods.stamp $(ROOT_DIR)/gba_cart.ld
 
 $(OFILES_SOURCES) : $(HFILES)
 

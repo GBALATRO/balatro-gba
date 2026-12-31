@@ -9,6 +9,7 @@
 #include "game_variables.h"
 #include "joker.h"
 #include "list.h"
+#include "mod.h"
 #include "util.h"
 #include "version.h"
 
@@ -20,19 +21,25 @@
 //   - Memory is filled with 1s by default
 //     (at least in mgba, not sure about real HW)
 
-#define HEADER_ADDRESS  0x0
-#define OPTIONS_ADDRESS 0x10
-#define GAME_ADDRESS    0x30
+#define HEADER_ADDRESS     0x0
+#define OPTIONS_ADDRESS    0x10
+#define GAME_ADDRESS       0x30
+#define MOD_CONFIG_ADDRESS 0x400
 
-#define SAVE_SECTION_FLAG_NONE    0
-#define SAVE_SECTION_FLAG_OPTIONS (1 << 0)
-#define SAVE_SECTION_FLAG_GAME    (1 << 1)
+#define SAVE_SECTION_FLAG_NONE       0
+#define SAVE_SECTION_FLAG_OPTIONS    (1 << 0)
+#define SAVE_SECTION_FLAG_GAME       (1 << 1)
+#define SAVE_SECTION_FLAG_MOD_CONFIG (1 << 2)
 
 #define CHECK_MAGIC     0x4C414247 // Spells GBAL, used to determine if the save data is junk
 #define CHECK_HASH_SIZE 7
 #define GIT_HASH_START  17 // starts after "GBALATRO-VERSION:" in the gbalatro_version var
 
 #define SAVE_LABEL_SIZE 16
+
+// Standard 4-byte-aligned GBA save-type marker so flashcarts and emulators detect 32KB SRAM
+__attribute__((section(".sram_id"), aligned(4), used)) static const char s_gba_sram_id[] =
+    "SRAM_V113";
 
 // clang-format off
 /**
@@ -75,10 +82,10 @@ static const SaveHeader SaveHeader_default = {
  * 1    | 'T'    | 'I'    | 'O'    | 'N'    | -            | Spells "- OPTIONS DATA -"
  * 2    | 'S'    | ' '    | 'D'    | 'A'    | -            | -
  * 3    | 'T'    | 'A'    | ' '    | '-'    | -            | -
- * 4    | SPEED  | CNTRST | READBL | MUSIC  | OPTN_VALUES  | All 5 option values, followed by some padding,
- * 5    | SOUND  | UNDEF  | UNDEF  | UNDEF  | -            | so that the next section starts at the beginning of the
- * 6    | UNDEF  | UNDEF  | UNDEF  | UNDEF  | -            | next 4-word row in a hex viewer
- * 7    | UNDEF  | UNDEF  | UNDEF  | UNDEF  | -            | -
+ * 4    | SPEED  | CNTRST | READBL | MUSIC  | OPTN_VALUES  | All 5 option values, followed by reserved alignment bytes,
+ * 5    | SOUND  | UNDEF  | UNDEF  | UNDEF  | -            | and modpack toggle persistence:
+ * 6    | MOD[0] | MOD[1] | MOD[2] | MOD[3] | MOD_MASK     | 32-bit bitmask of enabled modpacks
+ * 7    | HSH[0] | HSH[1] | HSH[2] | HSH[3] | MOD_HASH     | 32-bit FNV-1a hash of linked modpack ID list
  */
 // clang-format on
 typedef struct SaveOptions
@@ -89,7 +96,9 @@ typedef struct SaveOptions
     bool cards_more_readable;
     u8 music_volume;
     u8 sound_volume;
-    s8 padding[11];
+    s8 reserved[3];
+    u32 enabled_mods_mask;
+    u32 mods_config_hash;
 } SaveOptions;
 
 /**
@@ -103,23 +112,35 @@ static const SaveOptions SaveOptions_default = {
     .cards_more_readable = DEFAULT_MORE_READABLE,
     .music_volume = VOLUME_OPTION_MAX,
     .sound_volume = VOLUME_OPTION_MAX,
-    .padding = {
-        UNDEFINED, UNDEFINED, UNDEFINED,
-        UNDEFINED, UNDEFINED, UNDEFINED,
-        UNDEFINED, UNDEFINED, UNDEFINED,
-        UNDEFINED, UNDEFINED
-    }
+    .reserved = {UNDEFINED, UNDEFINED, UNDEFINED},
+    .enabled_mods_mask = 0,
+    .mods_config_hash = 0
 };
 // clang-format on
 
+typedef struct SaveModConfig
+{
+    char tag_mod_cfg[SAVE_LABEL_SIZE];
+    u32 mods_config_hash;
+    s8 values[MAX_MOD_PACKS][MAX_MOD_CONFIG_OPTIONS];
+} SaveModConfig;
+
+static const SaveModConfig SaveModConfig_default = {
+    .tag_mod_cfg = "- MOD CONFIGS -",
+    .mods_config_hash = 0,
+    .values = {{0}}
+};
+
 /**
  * @brief JokerObjectSaveData will hold the minimal amount of data necessary to reconstruct a Joker.
- *         The `id` is a u8 in the base Joker struct, but I made it a u32 here to keep
- *         a better aligment when looking at the save file in a hex viewer.
+ *         The `id` is a u8 in the base Joker struct, but kept as a u32 here for 4-byte alignment
+ *         in SRAM. `name_hash` stores a 32-bit FNV-1a hash of the Joker's name so saves remain
+ *         safe if mods are added, removed, or reordered.
  */
 typedef struct JokerObjectSaveData
 {
     u32 id;
+    u32 name_hash;
     u32 persistent_state;
 } JokerObjectSaveData;
 
@@ -148,7 +169,8 @@ typedef struct JokerObjectSaveData
  * 14   | 'J'    | 'O'    | 'K'    | 'E'    | -            | -
  * 15   | 'R'    | 'S'    | ' '    | '-'    | -            | -
  * 16   | ID[0]  | ID[1]  | ID[2]  | ID[3]  | JOKER DATA 0 | Minimal necessary data to reconstruct a JokerObject
- * 17   | STT[0] | STT[1] | STT[2] | STT[3] | -            | Contains the Joker's `id` and `persistent_state`
+ * 17   | HSH[0] | HSH[1] | HSH[2] | HSH[3] | -            | 32-bit FNV-1a hash of Joker name for mod safety
+ * 18   | STT[0] | STT[1] | STT[2] | STT[3] | -            | Contains the Joker's `persistent_state`
  * ...  | ...    | ...    | ...    | ...    | ...          | ...
  * ...  | ...    | ...    | ...    | ...    | ...          | ...
  * ??   | '_'    | 'E'    | 'N'    | 'D'    | END_TAG      | Spells "_END", marks the end of the savefile
@@ -306,20 +328,36 @@ void save_options(void)
     options.cards_more_readable = get_cards_more_readable();
     options.music_volume = g_game_vars.music_volume;
     options.sound_volume = g_game_vars.sound_volume;
+    options.enabled_mods_mask = mod_get_enabled_mask();
+    options.mods_config_hash = mod_get_config_hash();
 
     write_sram(OPTIONS_ADDRESS, (const u8*)&options, sizeof(options));
     set_save_header(SAVE_SECTION_FLAG_OPTIONS);
+
+    if (mod_get_count() > 0)
+    {
+        SaveModConfig mod_cfg = SaveModConfig_default;
+        mod_cfg.mods_config_hash = mod_get_config_hash();
+        mod_config_copy_all(mod_cfg.values);
+        write_sram(MOD_CONFIG_ADDRESS, (const u8*)&mod_cfg, sizeof(mod_cfg));
+        set_save_header(SAVE_SECTION_FLAG_MOD_CONFIG);
+    }
 }
 
 void load_options(void)
 {
     SaveHeader header;
     SaveOptions options = SaveOptions_default;
+    bool loaded_from_sram = false;
+    bool header_valid = get_save_header(&header);
 
     // If options data doesn't exist or is invalid, just don't read from
     // SRAM and apply the default values
-    if (get_save_header(&header) && (header.valid_sections & SAVE_SECTION_FLAG_OPTIONS))
+    if (header_valid && (header.valid_sections & SAVE_SECTION_FLAG_OPTIONS))
+    {
         read_sram(OPTIONS_ADDRESS, (u8*)&options, sizeof(options));
+        loaded_from_sram = true;
+    }
 
     g_game_vars.game_speed = options.game_speed;
     g_game_vars.music_volume = options.music_volume;
@@ -328,6 +366,28 @@ void load_options(void)
     set_volume(volume_module_step_to_val(g_game_vars.music_volume));
     set_cards_high_contrast(options.cards_high_contrast);
     set_cards_more_readable(options.cards_more_readable);
+
+    // Restore per-mod config options BEFORE rebuilding the active registry so run-reset
+    // hooks (such as Cavendish unlock config) observe saved values immediately.
+    mod_config_reset_all();
+    if (header_valid && (header.valid_sections & SAVE_SECTION_FLAG_MOD_CONFIG))
+    {
+        SaveModConfig mod_cfg = SaveModConfig_default;
+        read_sram(MOD_CONFIG_ADDRESS, (u8*)&mod_cfg, sizeof(mod_cfg));
+        if (mod_cfg.mods_config_hash == mod_get_config_hash())
+        {
+            mod_config_apply_all(mod_cfg.values);
+        }
+    }
+
+    if (loaded_from_sram && options.mods_config_hash == mod_get_config_hash())
+    {
+        mod_set_enabled_mask(options.enabled_mods_mask);
+    }
+    else
+    {
+        mod_set_enabled_mask(mod_get_default_mask());
+    }
 }
 
 bool is_game_data_valid(void)
@@ -354,18 +414,24 @@ void save_game(void)
     int nb_jokers = list_get_len(jokers_list);
 
     int i = 0;
-    for (; i < nb_jokers; i++)
+    for (; i < nb_jokers && i < MAX_JOKERS_HELD_SIZE; i++)
     {
         JokerObject* joker_object = list_get_at_idx(jokers_list, (u32)i);
+        u8 joker_id = joker_object->joker->id;
         JokerObjectSaveData data = {
-            (u32)joker_object->joker->id,
-            joker_object->joker->persistent_state
+            .id = (u32)joker_id,
+            .name_hash = joker_get_name_hash(joker_id),
+            .persistent_state = (u32)joker_object->joker->persistent_state
         };
         game.jokers_data[i] = data;
     }
     for (; i < MAX_JOKERS_HELD_SIZE; i++)
     {
-        JokerObjectSaveData data = {UNDEFINED, UNDEFINED};
+        JokerObjectSaveData data = {
+            .id = (u32)UNDEFINED,
+            .name_hash = 0,
+            .persistent_state = (u32)UNDEFINED
+        };
         game.jokers_data[i] = data;
     }
 
@@ -389,5 +455,38 @@ void load_game(void)
     g_game_vars.ante = game.ante;
     g_game_vars.money = game.money;
 
-    // TODO: load Jokers from stored minimal data
+    // Restore owned Jokers safely, validating IDs and name hashes against the linked registry
+    for (int i = 0; i < MAX_JOKERS_HELD_SIZE; i++)
+    {
+        const JokerObjectSaveData* saved = &game.jokers_data[i];
+        if (saved->id == (u32)UNDEFINED)
+        {
+            continue;
+        }
+
+        int resolved_id = joker_resolve_saved_id(saved->id, saved->name_hash);
+        if (resolved_id == UNDEFINED)
+        {
+            continue;
+        }
+
+        Joker* joker = joker_new((u8)resolved_id);
+        if (joker == NULL)
+        {
+            continue;
+        }
+
+        joker->persistent_state = (s32)saved->persistent_state;
+
+        JokerObject* joker_object = joker_object_new(joker);
+        if (joker_object == NULL)
+        {
+            joker_destroy(&joker);
+            continue;
+        }
+
+        joker_set_rollable(resolved_id, false);
+        joker_object->is_owned = true;
+        joker_object_add_to_owned((Item*)joker_object);
+    }
 }

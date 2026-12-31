@@ -4,8 +4,11 @@
 #include "affine_background_gfx.h"
 #include "audio_utils.h"
 #include "game.h"
+#include "game/round.h"
 #include "game_variables.h"
+#include "joker.h"
 #include "layout.h"
+#include "list.h"
 #include "skip_tag.h"
 #include "soundbank.h"
 #include "state_machine.h"
@@ -23,6 +26,7 @@ enum GameRoundEndStates
     DISPLAY_REWARDS,
     DISPLAY_CASHOUT,
     DISMISS_ROUND_END_PANEL,
+    ROUND_END_JOKERS,
     ROUND_END_STATES_MAX
 };
 
@@ -31,6 +35,7 @@ enum RewardType
     REWARD_TYPE_HAND,
     REWARD_TYPE_INVESTMENT,
     REWARD_TYPE_INTEREST,
+    REWARD_TYPE_JOKERS,
     REWARD_TYPE_MAX
 };
 
@@ -119,6 +124,13 @@ static RewardTypeData s_reward_data[] = {
         .multiplier = 1,
         .count = 0,
         .remaining = 0
+    },
+    [REWARD_TYPE_JOKERS] = {
+        .text = "Jokers",
+        .text_color = TTE_YELLOW_PB,
+        .multiplier = 1,
+        .count = 0,
+        .remaining = 0
     }
 };
 // clang-format on
@@ -130,8 +142,15 @@ static int s_reward_y_offset = 1;
 static int s_blind_reward = 0;
 static int s_cashout = 0;
 
+static JokerObject* s_round_end_joker_snapshot[MAX_JOKERS_HELD_SIZE] = {NULL};
+static int s_round_end_joker_snapshot_len = 0;
+static int s_round_end_joker_idx = 0;
+static int s_round_end_joker_wait = 0;
+static int s_joker_round_end_money = 0;
+
 static int calculate_interest_reward(void);
 
+static void round_end_jokers(void);
 static void round_end_start(void);
 static void round_end_start_expand_popup(void);
 static void round_end_display_finished_blind(void);
@@ -147,6 +166,7 @@ static void round_end_extend_black_panel_down(int black_panel_bottom);
 // clang-format off
 static const StateInfo state_info[] =
 {
+    [ROUND_END_JOKERS]          = STATE_INFO_UPDATE_FN_ONLY(round_end_jokers),
     [ROUND_END_START]           = STATE_INFO_UPDATE_FN_ONLY(round_end_start),
     [START_EXPAND_POPUP]        = STATE_INFO_UPDATE_FN_ONLY(round_end_start_expand_popup),
     [DISPLAY_FINISHED_BLIND]    = STATE_INFO_UPDATE_FN_ONLY(round_end_display_finished_blind),
@@ -163,10 +183,48 @@ static StateMachine round_end_sm = STATE_MACHINE_DEFINE(state_info, ROUND_END_ST
 
 static int calculate_interest_reward(void)
 {
+    if (g_game_vars.money <= 0)
+        return 0;
     int reward = (g_game_vars.money / 5) * INTEREST_PER_5;
     if (reward > MAX_INTEREST)
         reward = MAX_INTEREST;
     return reward;
+}
+
+static void round_end_jokers(void)
+{
+    if (s_round_end_joker_wait > 0)
+    {
+        s_round_end_joker_wait--;
+        return;
+    }
+
+    List* owned_list = get_jokers_list();
+    while (s_round_end_joker_idx < s_round_end_joker_snapshot_len)
+    {
+        JokerObject* target = s_round_end_joker_snapshot[s_round_end_joker_idx++];
+        bool still_owned = false;
+        ListItr itr = list_itr_create(owned_list);
+        JokerObject* cur;
+        while ((cur = list_itr_next(&itr)))
+        {
+            if (cur == target)
+            {
+                still_owned = true;
+                break;
+            }
+        }
+
+        if (still_owned && round_score_joker_end_of_round(target, &s_joker_round_end_money))
+        {
+            s_round_end_joker_wait = FRAMES(30);
+            return;
+        }
+    }
+
+    round_clear_joker_score_text();
+    g_game_vars.timer = TM_ZERO;
+    state_machine_change_state(&round_end_sm, ROUND_END_START);
 }
 
 static void round_end_start(void)
@@ -189,6 +247,7 @@ static void round_end_start(void)
                                                         ? skip_tag_count(SKIP_TAG_TYPE_INVESTMENT)
                                                         : 0;
         s_reward_data[REWARD_TYPE_INTEREST].count = calculate_interest_reward();
+        s_reward_data[REWARD_TYPE_JOKERS].count = s_joker_round_end_money;
 
         s_cashout = blind_get_reward(g_game_vars.current_blind);
         for (enum RewardType i = 0; i < REWARD_TYPE_MAX; i++)
@@ -358,10 +417,11 @@ static inline bool s_should_increment_curr_reward(void)
 {
     switch (s_current_reward)
     {
-        // For Hands and Interest rewards, updating the values on screen
+        // For Hands, Interest, and Joker rewards, updating the values on screen
         // depends only on the timer
         case REWARD_TYPE_HAND:
         case REWARD_TYPE_INTEREST:
+        case REWARD_TYPE_JOKERS:
             return g_game_vars.timer % FRAMES(TM_REWARD_INCREMENT_INTERVAL) == 0;
 
         // For the Investment Tag reward, updating the values on screen will
@@ -381,15 +441,28 @@ static inline void round_end_print_current_reward(void)
     {
         round_end_extend_black_panel_down(reward_y);
 
-        tte_printf(
-            "#{P:%lu,%d; cx:0x%X000}%d #{cx:0x%X000}%s",
-            ROUND_END_REWARD_TEXT_X,
-            reward_y * TILE_SIZE,
-            s_reward_data[s_current_reward].text_color,
-            s_reward_data[s_current_reward].count,
-            TTE_WHITE_PB,
-            s_reward_data[s_current_reward].text
-        );
+        if (s_current_reward == REWARD_TYPE_JOKERS)
+        {
+            tte_printf(
+                "#{P:%lu,%d; cx:0x%X000}%s",
+                ROUND_END_REWARD_TEXT_X,
+                reward_y * TILE_SIZE,
+                s_reward_data[s_current_reward].text_color,
+                s_reward_data[s_current_reward].text
+            );
+        }
+        else
+        {
+            tte_printf(
+                "#{P:%lu,%d; cx:0x%X000}%d #{cx:0x%X000}%s",
+                ROUND_END_REWARD_TEXT_X,
+                reward_y * TILE_SIZE,
+                s_reward_data[s_current_reward].text_color,
+                s_reward_data[s_current_reward].count,
+                TTE_WHITE_PB,
+                s_reward_data[s_current_reward].text
+            );
+        }
 
         if (s_current_reward == REWARD_TYPE_INVESTMENT)
             skip_tag_process_start(SKIP_TAG_EVENT_ON_ROUND_END);
@@ -465,8 +538,8 @@ static inline void round_end_cashout(void)
     play_sfx(SFX_COIN1_MONEY_CHNG, MM_BASE_PITCH_RATE, SFX_DEFAULT_VOLUME);
     display_money();
 
-    g_game_vars.hands = MAX_HANDS;       // Reset the hands to the maximum
-    g_game_vars.discards = MAX_DISCARDS; // Reset the discards to the maximum
+    g_game_vars.hands = MAX_HANDS;                   // Reset the hands to the maximum
+    g_game_vars.discards = game_get_base_discards(); // Reset discards including passive bonuses
     // TODO: these can just be in one spot, passing global to global
     display_hands();    // Set the hands display
     display_discards(); // Set the discards display
@@ -539,12 +612,26 @@ void round_end_change_background(void)
 
 void round_end_on_init(void)
 {
-    // Reset hand size in case it was increased by the Juggle Tag
-    g_game_vars.hand_size = DEFAULT_HAND_SIZE;
+    // Reset hand size in case it was increased by the Juggle Tag, preserving permanent bonuses
+    // such as Juggler.
+    g_game_vars.hand_size = game_get_base_hand_size();
     g_game_vars.timer = 0;
     g_game_vars.nb_unused_discards += g_game_vars.discards;
+
+    s_round_end_joker_snapshot_len = 0;
+    s_round_end_joker_idx = 0;
+    s_round_end_joker_wait = 0;
+    s_joker_round_end_money = 0;
+
+    ListItr itr = list_itr_create(get_jokers_list());
+    JokerObject* jo;
+    while ((jo = list_itr_next(&itr)) && s_round_end_joker_snapshot_len < MAX_JOKERS_HELD_SIZE)
+    {
+        s_round_end_joker_snapshot[s_round_end_joker_snapshot_len++] = jo;
+    }
+
     state_machine_register(&round_end_sm);
-    state_machine_change_state(&round_end_sm, ROUND_END_START);
+    state_machine_change_state(&round_end_sm, ROUND_END_JOKERS);
 }
 
 void round_end_on_update(void)

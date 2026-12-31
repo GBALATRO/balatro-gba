@@ -522,9 +522,17 @@ static bool hand_contains_straight(u8* ranks)
 
 static bool hand_contains_flush(u8* suits)
 {
+    int req = get_straight_and_flush_size();
+    if (game_is_smeared_suits_active())
+    {
+        int red_count = suits[HEARTS] + suits[DIAMONDS];
+        int black_count = suits[SPADES] + suits[CLUBS];
+        return (red_count >= req || black_count >= req);
+    }
+
     for (int i = 0; i < NUM_SUITS; i++)
     {
-        if (suits[i] >= get_straight_and_flush_size())
+        if (suits[i] >= req)
         {
             return true;
         }
@@ -548,6 +556,32 @@ int find_flush_in_played_cards(CardObject** played, int top, int min_len, bool* 
         {
             suit_counts[played[i]->card->suit]++;
         }
+    }
+
+    if (game_is_smeared_suits_active())
+    {
+        int red_count = suit_counts[HEARTS] + suit_counts[DIAMONDS];
+        int black_count = suit_counts[SPADES] + suit_counts[CLUBS];
+        bool pick_red = (red_count >= black_count);
+        int best_color_count = pick_red ? red_count : black_count;
+
+        if (best_color_count >= min_len)
+        {
+            for (int i = 0; i <= top; i++)
+            {
+                if (played[i] && played[i]->card)
+                {
+                    bool is_red =
+                        (played[i]->card->suit == HEARTS || played[i]->card->suit == DIAMONDS);
+                    if (is_red == pick_red)
+                    {
+                        out_selection[i] = true;
+                    }
+                }
+            }
+            return best_color_count;
+        }
+        return 0;
     }
 
     int best_suit = -1;
