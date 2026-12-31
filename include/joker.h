@@ -211,6 +211,27 @@ const JokerInfo* get_joker_registry_entry(int joker_id);
 size_t get_joker_registry_size(void);
 
 /**
+ * @brief Total number of Jokers linked into the ROM `.jokers` section (including disabled packs).
+ */
+size_t get_joker_rom_registry_size(void);
+
+/**
+ * @brief Retrieve a raw ROM `.jokers` entry by ROM index, or NULL if out of bounds.
+ */
+const JokerInfo* get_joker_rom_registry_entry(int rom_idx);
+
+/**
+ * @brief Number of base/unowned Jokers (`owner_mod == NULL`) always present in the active bank.
+ */
+size_t joker_get_base_registry_count(void);
+
+/**
+ * @brief Rebuild the compacted active Joker bank (`<= MAX_DEFINABLE_JOKERS`) from base Jokers
+ *        plus currently enabled modpacks, excluding disabled modpacks entirely.
+ */
+void joker_rebuild_active_registry(void);
+
+/**
  * @brief Find a registered Joker's runtime ID from its static @ref JokerInfo pointer.
  *
  * @param info Pointer to the registered @ref JokerInfo entry.

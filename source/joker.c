@@ -4,6 +4,7 @@
 #include "graphic_utils.h"
 #include "item.h"
 #include "mgba_logger.h"
+#include "mod.h"
 #include "pool.h"
 #include "random.h"
 #include "util.h"
@@ -24,6 +25,11 @@
 // Linker-generated bounds of the `.jokers` ROM pointer table (see gba_cart.ld)
 extern const JokerInfo* const __jokers_start[];
 extern const JokerInfo* const __jokers_end[];
+
+// Compacted active Joker bank (<= 256) containing base Jokers + enabled modpacks only.
+// Disabled modpacks are excluded so toggling them off frees active bank slots.
+static EWRAM_DATA const JokerInfo* s_active_jokers[MAX_DEFINABLE_JOKERS];
+static size_t s_active_joker_count = 0;
 
 static JokerEffect s_shared_joker_effect = {0};
 
@@ -48,19 +54,87 @@ static int s_get_unused_joker_pb(void);
 static int s_allocate_pb_if_needed(const unsigned short* pal);
 static enum JokerRarity joker_get_random_rarity(enum RngSequence key);
 
+size_t get_joker_rom_registry_size(void)
+{
+    return (size_t)(__jokers_end - __jokers_start);
+}
+
+const JokerInfo* get_joker_rom_registry_entry(int rom_idx)
+{
+    if (rom_idx < 0 || (size_t)rom_idx >= get_joker_rom_registry_size())
+    {
+        return NULL;
+    }
+    return __jokers_start[rom_idx];
+}
+
+size_t joker_get_base_registry_count(void)
+{
+    size_t rom_count = get_joker_rom_registry_size();
+    size_t base_count = 0;
+    for (size_t i = 0; i < rom_count; i++)
+    {
+        const JokerInfo* info = __jokers_start[i];
+        if (info != NULL && info->owner_mod == NULL)
+        {
+            base_count++;
+        }
+    }
+    return base_count;
+}
+
+void joker_rebuild_active_registry(void)
+{
+    size_t rom_count = get_joker_rom_registry_size();
+    s_active_joker_count = 0;
+
+    // Pass 1: Vanilla and standalone Jokers (owner_mod == NULL) always keep fixed IDs 0..52+
+    for (size_t i = 0; i < rom_count && s_active_joker_count < MAX_DEFINABLE_JOKERS; i++)
+    {
+        const JokerInfo* info = __jokers_start[i];
+        if (info != NULL && info->owner_mod == NULL)
+        {
+            s_active_jokers[s_active_joker_count++] = info;
+        }
+    }
+
+    // Pass 2: Append only Jokers belonging to currently enabled modpacks
+    for (size_t i = 0; i < rom_count; i++)
+    {
+        const JokerInfo* info = __jokers_start[i];
+        if (info == NULL || info->owner_mod == NULL || !mod_is_enabled_ptr(info->owner_mod))
+        {
+            continue;
+        }
+
+        if (s_active_joker_count >= MAX_DEFINABLE_JOKERS)
+        {
+            MGBA_FUNC_WARN(
+                "Active joker bank reached MAX_DEFINABLE_JOKERS (%d); skipping '%s'",
+                MAX_DEFINABLE_JOKERS,
+                info->name != NULL ? info->name : "?"
+            );
+            break;
+        }
+
+        s_active_jokers[s_active_joker_count++] = info;
+    }
+
+    joker_reset_rollable_jokers();
+}
+
 size_t get_joker_registry_size(void)
 {
-    size_t count = (size_t)(__jokers_end - __jokers_start);
-    return (count > MAX_DEFINABLE_JOKERS) ? MAX_DEFINABLE_JOKERS : count;
+    return s_active_joker_count;
 }
 
 const JokerInfo* get_joker_registry_entry(int joker_id)
 {
-    if (joker_id < 0 || (size_t)joker_id >= get_joker_registry_size())
+    if (joker_id < 0 || (size_t)joker_id >= s_active_joker_count)
     {
         return NULL;
     }
-    return __jokers_start[joker_id];
+    return s_active_jokers[joker_id];
 }
 
 int joker_find_id_by_info(const JokerInfo* info)
@@ -70,10 +144,9 @@ int joker_find_id_by_info(const JokerInfo* info)
         return UNDEFINED;
     }
 
-    size_t count = get_joker_registry_size();
-    for (size_t i = 0; i < count; i++)
+    for (size_t i = 0; i < s_active_joker_count; i++)
     {
-        if (__jokers_start[i] == info)
+        if (s_active_jokers[i] == info)
         {
             return (int)i;
         }
@@ -89,10 +162,9 @@ int joker_find_id_by_name(const char* name)
         return UNDEFINED;
     }
 
-    size_t count = get_joker_registry_size();
-    for (size_t i = 0; i < count; i++)
+    for (size_t i = 0; i < s_active_joker_count; i++)
     {
-        const JokerInfo* info = __jokers_start[i];
+        const JokerInfo* info = s_active_jokers[i];
         if (info != NULL && info->name != NULL && strcmp(info->name, name) == 0)
         {
             return (int)i;
@@ -132,10 +204,9 @@ u32 joker_get_name_hash(int joker_id)
 
 int joker_resolve_saved_id(u32 saved_id, u32 saved_name_hash)
 {
-    size_t count = get_joker_registry_size();
-    if (saved_id < count)
+    if (saved_id < s_active_joker_count)
     {
-        const JokerInfo* info = __jokers_start[saved_id];
+        const JokerInfo* info = s_active_jokers[saved_id];
         if (info != NULL &&
             (saved_name_hash == 0 || s_hash_joker_name(info->name) == saved_name_hash))
         {
@@ -145,9 +216,9 @@ int joker_resolve_saved_id(u32 saved_id, u32 saved_name_hash)
 
     if (saved_name_hash != 0)
     {
-        for (size_t i = 0; i < count; i++)
+        for (size_t i = 0; i < s_active_joker_count; i++)
         {
-            const JokerInfo* info = __jokers_start[i];
+            const JokerInfo* info = s_active_jokers[i];
             if (info != NULL && s_hash_joker_name(info->name) == saved_name_hash)
             {
                 return (int)i;
@@ -156,7 +227,7 @@ int joker_resolve_saved_id(u32 saved_id, u32 saved_name_hash)
     }
 
     MGBA_FUNC_WARN(
-        "Saved joker id %lu (hash 0x%08lX) not found in registry",
+        "Saved joker id %lu (hash 0x%08lX) not found in active registry",
         (unsigned long)saved_id,
         (unsigned long)saved_name_hash
     );
@@ -177,7 +248,7 @@ void joker_init(void)
         s_joker_pb_num_sprite_users[i] = 0;
     }
 
-    joker_reset_rollable_jokers();
+    joker_rebuild_active_registry();
 }
 
 Joker* joker_new(u8 id)
@@ -509,6 +580,8 @@ void joker_reset_rollable_jokers(void)
             bitset_set_idx(&s_rollable_jokers_bitset, (int)i, true);
         }
     }
+
+    mod_notify_run_reset();
 }
 
 int joker_roll_id(enum JokerRarity joker_rarity, enum RngSequence key)

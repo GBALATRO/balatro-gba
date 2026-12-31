@@ -7,6 +7,7 @@
 #include "graphic_utils.h"
 #include "joker.h"
 #include "mgba_logger.h"
+#include "mod.h"
 #include "random.h"
 #include "save.h"
 #include "soundbank_bin.h"
@@ -83,6 +84,7 @@ void init()
                   DCNT_WIN1;
     // Initialize subsystems
     mmInitDefault((mm_addr)soundbank_bin, GBAL_MM_NUM_CHANNELS);
+    mod_init();
     load_options();
     affine_background_init();
     sprite_init();
