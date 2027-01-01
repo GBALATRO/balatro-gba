@@ -7,6 +7,7 @@
 
 #include "audio_utils.h"
 #include "background_gfx.h"
+#include "background_shop_gfx.h"
 #include "button.h"
 #include "game.h"
 #include "game/common_ui.h"
@@ -24,6 +25,7 @@
 #include "util.h"
 
 #include <stdlib.h>
+#include <string.h>
 #include <tonc.h>
 
 /*******************************************************************************
@@ -53,7 +55,28 @@
 #define NUM_SCORE_LERP_STEPS   16
 #define TM_SCORE_LERP_INTERVAL 2
 
+#define GAME_OWNED_JOKERS_SEL_Y 0
 #define GAME_PLAYING_HAND_SEL_Y 1
+
+// Owned Joker description overlay (reuses Shop 9-patch box tiles in free BG1 VRAM tail)
+#define ROUND_DESC_SHOW_WAIT                8
+#define ROUND_DESC_OWNED_HIDE_Y_OFFSET      60
+#define ROUND_DESC_HAND_HIDE_Y              176
+#define ROUND_DESC_PAL_BASE                 64
+#define ROUND_DESC_PAL_END                  96
+#define ROUND_DESC_MAX_UNIQUE_TILES         24
+#define ROUND_DESC_MAX_BG1_8BPP_TILES       256
+#define ROUND_DESC_RARITY_MAIN_SRC_PAL_IDX  27
+#define ROUND_DESC_RARITY_SHAD_SRC_PAL_IDX  28
+#define ROUND_DESC_PATCH_LEFT               27
+#define ROUND_DESC_PATCH_TOP                25
+#define ROUND_DESC_PATCH_WIDTH              5
+#define ROUND_DESC_PATCH_HEIGHT             7
+#define ROUND_DESC_PATCH_MARGIN_X           2
+#define ROUND_DESC_PATCH_MARGIN_Y           3
+#define ROUND_DESC_RIGHT_VIEWPORT_COL_START 9
+#define ROUND_DESC_RIGHT_VIEWPORT_COLS      21
+#define ROUND_DESC_VIEWPORT_ROWS            20
 
 // Pixel sizes
 #define CARD_FOCUSED_UNSEL_Y   10
@@ -103,6 +126,13 @@ static const BG_POINT CARD_DRAW_POS              = {208,     110};
 static const BG_POINT CARD_DISCARD_PNT           = {240,     70};
 static const BG_POINT HAND_START_POS             = {120,     90};
 static const BG_POINT HAND_PLAY_POS              = {120,     70};
+
+static const Rect     ROUND_DESC_BOX_RECT        = {9,       6,      28,     18  };
+static const int      ROUND_DESC_MAX_TEXT_HEIGHT = (18 - 6 + 1) - (ROUND_DESC_PATCH_MARGIN_Y * 2);
+static const Rect     ROUND_DESC_NAME_TEXT_RECT  = {10,      7,      27,     7   };
+static const Rect     ROUND_DESC_TEXT_RECT       = {11,      9,      26,     18  };
+static const BG_POINT ROUND_DESC_SPRITE_POS      = {135,     9};
+static const Rect     ROUND_RIGHT_VIEWPORT_RECT  = {9,       0,      29,     19  };
 // clang-format on
 
 /*******************************************************************************
@@ -252,6 +282,13 @@ EWRAM_DATA static bool s_discarded_card = false;
 EWRAM_DATA static int s_cards_drawn = 0;
 EWRAM_DATA static int s_cards_played = 0;
 EWRAM_DATA static int s_cards_discarded = 0;
+
+// Hold-B owned Joker description state
+static Item* s_desc_item = NULL;
+static FIXED s_desc_item_orig_x = 0;
+static FIXED s_desc_item_orig_y = 0;
+static u32 s_desc_timer = 0;
+static bool s_force_ui_text_redraw = false;
 
 /*******************************************************************************
  * UTILS FUNCTIONS
@@ -727,9 +764,286 @@ static inline int hand_sel_idx_to_card_idx(int selection_index)
     return hand_nb_held_cards() - selection_index - 1;
 }
 
+static inline u8 round_desc_remap_pal_idx(
+    u8 src_pal_idx,
+    u8 pal_remap[64],
+    int* next_pal,
+    ItemDescSubtypeInfo subtype_info
+)
+{
+    if (src_pal_idx == 0 || src_pal_idx >= 64)
+    {
+        return 0;
+    }
+
+    if (pal_remap[src_pal_idx] == 0 && *next_pal < ROUND_DESC_PAL_END)
+    {
+        pal_remap[src_pal_idx] = (u8)(*next_pal);
+        COLOR clr = background_shop_gfxPal[src_pal_idx];
+        if (src_pal_idx == ROUND_DESC_RARITY_MAIN_SRC_PAL_IDX)
+        {
+            clr = subtype_info.main_color;
+        }
+        else if (src_pal_idx == ROUND_DESC_RARITY_SHAD_SRC_PAL_IDX)
+        {
+            clr = subtype_info.shadow_color;
+        }
+        pal_bg_mem[(*next_pal)++] = clr;
+    }
+
+    return pal_remap[src_pal_idx];
+}
+
+static void round_desc_draw_panel(Item* item)
+{
+    const char* item_name = item_get_name(item);
+    int name_pad = (rect_width(&ROUND_DESC_NAME_TEXT_RECT) - (int)strlen(item_name)) / 2;
+    if (name_pad < 0)
+    {
+        name_pad = 0;
+    }
+    tte_printf(
+        TTE_WHITE_TAG "#{P:%d,%d}%*s%s",
+        ROUND_DESC_NAME_TEXT_RECT.left * TILE_SIZE,
+        ROUND_DESC_NAME_TEXT_RECT.top * TILE_SIZE,
+        name_pad,
+        "",
+        item_name
+    );
+
+    int nb_printed_lines = item_print_description(item, ROUND_DESC_TEXT_RECT);
+    int desc_bottom_offset = ROUND_DESC_MAX_TEXT_HEIGHT - nb_printed_lines;
+
+    ItemDescSubtypeInfo subtype_info = item_get_subtype_info(item);
+    const char* subtype_str = subtype_info.name_str;
+    int subtype_pad = (rect_width(&ROUND_DESC_TEXT_RECT) - (int)strlen(subtype_str)) / 2;
+    if (subtype_pad < 0)
+    {
+        subtype_pad = 0;
+    }
+    tte_printf(
+        TTE_WHITE_TAG "#{P:%d,%d}%*s%s",
+        ROUND_DESC_TEXT_RECT.left * TILE_SIZE,
+        (ROUND_DESC_TEXT_RECT.bottom - desc_bottom_offset - 1) * TILE_SIZE,
+        subtype_pad,
+        "",
+        subtype_str
+    );
+
+    // Load the Shop 9-patch tiles into unused tail of BG1 charblock 1 with remapped palette
+    // slots in pal_bg_mem[64..95] so the left Blind sidebar palette [0..63] stays untouched.
+    const int base_tile = (int)(background_gfxTilesLen / sizeof(TILE8));
+    const u8* src_tiles_bytes = (const u8*)background_shop_gfxTiles;
+    u16 src_tids[ROUND_DESC_MAX_UNIQUE_TILES];
+    int unique_count = 0;
+    u8 pal_remap[64];
+    memset(pal_remap, 0, sizeof(pal_remap));
+    int next_pal = ROUND_DESC_PAL_BASE;
+
+    SE patch_se[ROUND_DESC_PATCH_HEIGHT][ROUND_DESC_PATCH_WIDTH];
+    for (int py = 0; py < ROUND_DESC_PATCH_HEIGHT; py++)
+    {
+        for (int px = 0; px < ROUND_DESC_PATCH_WIDTH; px++)
+        {
+            SE src_entry = background_shop_gfxMap
+                [(ROUND_DESC_PATCH_TOP + py) * SE_ROW_LEN + (ROUND_DESC_PATCH_LEFT + px)];
+            u16 src_tid = src_entry & SE_ID_MASK;
+            u16 flips = src_entry & (SE_HFLIP | SE_VFLIP);
+
+            int slot = UNDEFINED;
+            for (int i = 0; i < unique_count; i++)
+            {
+                if (src_tids[i] == src_tid)
+                {
+                    slot = i;
+                    break;
+                }
+            }
+
+            if (slot == UNDEFINED)
+            {
+                if (unique_count >= ROUND_DESC_MAX_UNIQUE_TILES ||
+                    base_tile + unique_count >= ROUND_DESC_MAX_BG1_8BPP_TILES)
+                {
+                    patch_se[py][px] = 0;
+                    continue;
+                }
+
+                slot = unique_count++;
+                src_tids[slot] = src_tid;
+                const u8* src_tile = src_tiles_bytes + (size_t)src_tid * sizeof(TILE8);
+                u16* dst16 = (u16*)&tile8_mem[MAIN_BG_CBB][base_tile + slot];
+                for (int b = 0; b < (int)sizeof(TILE8); b += 2)
+                {
+                    u8 r0 = round_desc_remap_pal_idx(
+                        src_tile[b],
+                        pal_remap,
+                        &next_pal,
+                        subtype_info
+                    );
+                    u8 r1 = round_desc_remap_pal_idx(
+                        src_tile[b + 1],
+                        pal_remap,
+                        &next_pal,
+                        subtype_info
+                    );
+                    dst16[b / 2] = (u16)(r0 | (r1 << 8));
+                }
+            }
+
+            patch_se[py][px] = (SE)((base_tile + slot) | flips);
+        }
+    }
+
+    Rect dest = ROUND_DESC_BOX_RECT;
+    dest.bottom -= desc_bottom_offset;
+    for (int dy = dest.top; dy <= dest.bottom; dy++)
+    {
+        int py;
+        if (dy - dest.top < ROUND_DESC_PATCH_MARGIN_Y)
+        {
+            py = dy - dest.top;
+        }
+        else if (dest.bottom - dy < ROUND_DESC_PATCH_MARGIN_Y)
+        {
+            py = (ROUND_DESC_PATCH_HEIGHT - 1) - (dest.bottom - dy);
+        }
+        else
+        {
+            py = ROUND_DESC_PATCH_MARGIN_Y;
+        }
+
+        for (int dx = dest.left; dx <= dest.right; dx++)
+        {
+            int px;
+            if (dx - dest.left < ROUND_DESC_PATCH_MARGIN_X)
+            {
+                px = dx - dest.left;
+            }
+            else if (dest.right - dx < ROUND_DESC_PATCH_MARGIN_X)
+            {
+                px = (ROUND_DESC_PATCH_WIDTH - 1) - (dest.right - dx);
+            }
+            else
+            {
+                px = ROUND_DESC_PATCH_MARGIN_X;
+            }
+
+            se_mat[MAIN_BG_SBB][dy][dx] = patch_se[py][px];
+        }
+    }
+}
+
+static void round_show_item_desc_start(Item* item)
+{
+    s_desc_item = item;
+    s_desc_item_orig_x = item->tx;
+    s_desc_item_orig_y = item->ty;
+    s_desc_timer = 0;
+
+    toggle_windows(false, false);
+    main_bg_se_clear_rect(ROUND_RIGHT_VIEWPORT_RECT);
+    tte_erase_rect_wrapper(PLAYING_SCREEN_RECT);
+
+    ListItr itr = list_itr_create(get_jokers_list());
+    Item* tmp_item;
+    while ((tmp_item = (Item*)list_itr_next(&itr)))
+    {
+        if (tmp_item != s_desc_item)
+        {
+            tmp_item->ty -= int2fx(ROUND_DESC_OWNED_HIDE_Y_OFFSET);
+        }
+    }
+
+    CardObject** hand = get_hand_array();
+    for (int i = 0; i <= get_hand_top(); i++)
+    {
+        if (hand[i] != NULL)
+        {
+            hand[i]->ty = int2fx(ROUND_DESC_HAND_HIDE_Y);
+        }
+    }
+
+    set_owned_skip_tags_moved_offscreen(true);
+
+    s_desc_item->tx = int2fx(ROUND_DESC_SPRITE_POS.x);
+    s_desc_item->ty = int2fx(ROUND_DESC_SPRITE_POS.y);
+}
+
+static void round_show_item_desc_close(void)
+{
+    tte_erase_rect_wrapper(PLAYING_SCREEN_RECT);
+
+    for (int y = 0; y < ROUND_DESC_VIEWPORT_ROWS; y++)
+    {
+        memcpy16(
+            &se_mat[MAIN_BG_SBB][y][ROUND_DESC_RIGHT_VIEWPORT_COL_START],
+            &background_gfxMap[y * SE_ROW_LEN + ROUND_DESC_RIGHT_VIEWPORT_COL_START],
+            ROUND_DESC_RIGHT_VIEWPORT_COLS
+        );
+    }
+
+    toggle_windows(true, true);
+
+    ListItr itr = list_itr_create(get_jokers_list());
+    Item* tmp_item;
+    while ((tmp_item = (Item*)list_itr_next(&itr)))
+    {
+        if (tmp_item != s_desc_item)
+        {
+            tmp_item->ty = int2fx(HELD_JOKERS_POS.y);
+        }
+    }
+
+    s_desc_item->tx = s_desc_item_orig_x;
+    s_desc_item->ty = s_desc_item_orig_y;
+
+    set_owned_skip_tags_moved_offscreen(false);
+
+    if (!key_is_down(KEY_CARD_SELECT))
+    {
+        sprite_object_print_price_under(
+            (SpriteObject*)s_desc_item,
+            item_get_sell_price(s_desc_item)
+        );
+    }
+
+    s_desc_item = NULL;
+    s_desc_timer = 0;
+    s_force_ui_text_redraw = true;
+}
+
+static void round_show_item_desc_update(void)
+{
+    s_desc_timer++;
+
+    if (s_desc_timer == ROUND_DESC_SHOW_WAIT)
+    {
+        round_desc_draw_panel(s_desc_item);
+    }
+
+    if (!key_held(KEY_SHOW_DESCRIPTION))
+    {
+        round_show_item_desc_close();
+    }
+}
+
 static inline void round_process_hand_select_input(void)
 {
     selection_grid_process_input(&game_round_selection_grid);
+
+    if (game_round_selection_grid.selection.y == GAME_OWNED_JOKERS_SEL_Y &&
+        !key_is_down(KEY_CARD_SELECT) && key_held(KEY_SHOW_DESCRIPTION))
+    {
+        Item* item = (Item*)list_get_at_idx(
+            get_jokers_list(),
+            game_round_selection_grid.selection.x
+        );
+        if (item != NULL)
+        {
+            round_show_item_desc_start(item);
+        }
+    }
 }
 
 static inline void card_in_hand_loop_handle_discard_and_shuffling(
@@ -1466,9 +1780,11 @@ static inline void round_ui_text_update(void)
     static int s_last_hand_max_size = UNDEFINED;
     static int s_last_deck_size = UNDEFINED;
 
-    if (g_game_vars.timer == 1 || s_last_hand_size != hand_nb_held_cards() ||
+    if (g_game_vars.timer == 1 || s_force_ui_text_redraw ||
+        s_last_hand_size != hand_nb_held_cards() ||
         s_last_hand_max_size != g_game_vars.hand_size || s_last_deck_size != deck_get_size())
     {
+        s_force_ui_text_redraw = false;
         // TODO: Clean this code up a bit
         // Print hand size/max size at correct height depending on background state
         switch (get_current_background())
@@ -2198,6 +2514,9 @@ void round_on_init(void)
     s_cards_drawn = 0;
     s_cards_discarded = 0;
     s_cards_played = 0;
+    s_desc_item = NULL;
+    s_desc_timer = 0;
+    s_force_ui_text_redraw = false;
 
     sprite_destroy(&g_game_vars.playing_blind_token);
     g_game_vars.playing_blind_token = blind_token_new(
@@ -2268,6 +2587,13 @@ void round_on_init(void)
 
 void round_on_update(void)
 {
+    if (s_desc_item != NULL)
+    {
+        round_show_item_desc_update();
+        round_process_flaming_score();
+        return;
+    }
+
     // Background logic (thissss might be moved to the card'ssss logic later. I'm a sssssnake)
     if (get_hand_state() == HAND_TAGS || get_hand_state() == HAND_DRAW ||
         get_hand_state() == HAND_DISCARD || get_hand_state() == HAND_SELECT)
@@ -2280,6 +2606,10 @@ void round_on_update(void)
     }
 
     round_process_input_and_state();
+    if (s_desc_item != NULL)
+    {
+        return;
+    }
 
     // Card logic
 
