@@ -1,6 +1,7 @@
 /.vscode
 /.idea
 /build
+.venv/
 /saved_builds
 /.vs
 _codeql_detected_source_root

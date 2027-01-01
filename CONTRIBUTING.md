@@ -142,7 +142,7 @@ const table_of_tables =
 ### Custom Scripts
 In the repo we use custom scripts located in the [`scripts`](https://github.com/GBALATRO/balatro-gba/tree/main/scripts) directory.
 
-🟡 **Note**: `python3` and `bash` are required for these scripts.
+🟡 **Note**: `python3` and `bash` are required for these scripts. The ROM build also runs `generate_font.py`, which needs Pillow.
 
 - **get_hash.py**: Get git hash from ROM.
 - **generate_font.py**: Generate a font manually.
@@ -218,15 +218,31 @@ Video Tutorial: https://youtu.be/72Zzo1VDYzQ?si=UDmEdbST1Cx1zZV2
 
 2.) Search for `MSys2` in the Start Menu and open it.
 
-3.) Install `python-pillow` from the `mingw64` repo by copying the following script into your `MSys2` terminal and hitting **Enter** to run:
+3.) Install Python and Pillow from the `mingw64` repo. Copy this script into the MSYS2 window and press **Enter**. It is safe to run again. The `[mingw64]` repository and the `PATH` line are written only when they are missing, and packages that are already installed are left alone. It does not upgrade the rest of devkitPro.
+
+Pillow has to come from this package. MinGW Python cannot install the PyPI wheel, and `pip install pillow` fails with `externally-managed-environment` or by trying to compile Pillow.
+
+If a previous run added `[mingw64]` more than once, delete the extra block in `/etc/pacman.conf` first. Pacman reports that as `database already registered`.
 
 > ```sh
-> pacman-key --populate devkitpro
-> echo -e "[mingw64]\nServer = https://mirror.msys2.org/mingw/mingw64" >> /etc/pacman.conf
-> pacman -Syu --noconfirm
-> pacman -S --noconfirm mingw-w64-x86_64-python-pillow
-> echo "export PATH="/mingw64/bin:$PATH"" >> /etc/bash.bashrc
-> source /etc/bash.bashrc 
+> # Keep these options in a subshell so a failure does not change the rest of this window.
+> (
+>     set -euo pipefail
+>     pacman-key --populate devkitpro
+>     if ! grep -q '^\[mingw64\]' /etc/pacman.conf; then
+>         printf '\n[mingw64]\nServer = https://mirror.msys2.org/mingw/mingw64\n' >> /etc/pacman.conf
+>     fi
+>     pacman -Sy --needed --noconfirm mingw-w64-x86_64-python mingw-w64-x86_64-python-pillow
+>     if ! grep -q '/mingw64/bin' /etc/bash.bashrc; then
+>         printf '%s\n' 'export PATH="/mingw64/bin:$PATH"' >> /etc/bash.bashrc
+>     fi
+> )
+> if [ $? -eq 0 ]; then
+>     case ":$PATH:" in
+>         *:/mingw64/bin:*) ;;
+>         *) export PATH="/mingw64/bin:$PATH" ;;
+>     esac
+> fi
 > ```
 
 4.) Install `Git` by typing this command: `pacman -S git` if you don't have it already installed
@@ -235,7 +251,18 @@ Video Tutorial: https://youtu.be/72Zzo1VDYzQ?si=UDmEdbST1Cx1zZV2
 
 6.) Use `cd` and drag the new folder into the window to add the file path and press Enter.
 
-7.) Type `make` into the window and press Enter to start building the rom.
+7.) On Windows, create a virtual environment in the project directory and build from it. `--system-site-packages` lets that environment import the Pillow package from step 3. MSYS2 creates this environment in `.venv/bin`. Running these commands again reuses `.venv`.
+
+> ```sh
+> python3 -m venv --system-site-packages .venv
+> source .venv/bin/activate
+> python3 -c "import PIL"
+> make
+> ```
+
+In a later MSYS2 window, `cd` to the project and run `source .venv/bin/activate` before `make`.
+
+On macOS, skip the virtual environment commands above and run `make` from the project directory.
 
 8.) After it completes, navigate through the `build` directory in the project folder and look for `balatro-gba.gba` and load it on an emulator or flashcart.
 #### Without `Git`
@@ -305,7 +332,7 @@ These instructions will be only for Debian (**Ubuntu**) and Arch based systems.
 - export DEVKITARM=$DEVKITPRO/devkitARM
 - export PATH=$PATH:$DEVKITPRO/tools/bin:$DEVKITPRO/pacman/bin
 
-5.) Follow instructions from Windows tutorial step 5
+5.) Follow instructions from Windows tutorial step 5. In step 7, run `make` only and skip the virtual environment commands. Those commands are for the MSYS2 Python install on Windows.
 
 </details>
 
@@ -322,3 +349,6 @@ These instructions will be only for Debian (**Ubuntu**) and Arch based systems.
 
 #### 4. It says I don't have `Git` or `Make` installed!
 - Please verify you ran all the instructions required for your operating system. They will have the commands to install all required commands.
+
+#### 5. The build stops with `No module named 'PIL'`
+- On Windows, run step 3 again, then from the project directory run step 7. `make` calls `python3`, so `.venv` has to be activated in that same window first.
