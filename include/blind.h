@@ -8,10 +8,6 @@
 
 #include "sprite.h"
 
-// The GBA's max uint value is around 4 billion, so we're going to not add endless mode for
-// simplicity's sake
-#define MAX_ANTE 8
-
 /**
  * @enum BlindTokens
  * @brief The sprites that display the blinds when in "GAME_BLIND_SELECT" state.

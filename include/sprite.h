@@ -31,7 +31,12 @@
 #define MAX_HAND_SIZE      16
 #define MAX_SELECTION_SIZE 5
 #define MAX_BLIND_TOKEN    5
-#define MAX_SKIP_TAGS      16
+
+#define MAX_ANTE            8 // Endless mode is outside the project's scope
+#define NB_SKIPPABLE_BLINDS 2
+
+// 2 tags for each skippable blind per ante + extra to always allow room for the next unowned tags
+#define MAX_SKIP_TAGS (NB_SKIPPABLE_BLINDS * (MAX_ANTE + 1))
 
 /** @} */
 
