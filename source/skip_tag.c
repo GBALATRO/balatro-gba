@@ -19,7 +19,7 @@
 #include <stdlib.h> //#include "random.h"
 #include <tonc.h>
 
-#define MAX_OWNED_TAGS                 (MAX_SKIP_TAGS)
+#define MAX_OWNED_TAGS                 (MAX_SKIP_TAGS - NB_SKIPPABLE_BLINDS)
 #define MAX_NON_OVERLAPING_TAG_SPRITES 5
 #define SKIP_TAG_HIDE_X_OFFSET         20
 
